@@ -208,6 +208,7 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 │   ├── hexstrike-assert-loopback.sh         # cases over the bind check
 │   ├── mkproj.sh                            # cases over the scaffolder
 │   ├── config-syntax.sh                     # parses every tracked config
+│   ├── readme-counts.sh                     # README's LSP/formatter/DAP tallies still match the config
 │   ├── dotfiles-check.sh                    # cases over the health check
 │   ├── github-mcp.sh                        # the launcher never starts tokenless, never prints it
 │   ├── fwupd-check.sh                       # the firmware notice retries until delivered
