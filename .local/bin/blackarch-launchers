@@ -5,10 +5,13 @@
 # Writes two kinds of .desktop entry into
 # ${XDG_DATA_HOME:-~/.local/share}/applications/blackarch/ :
 #
-#   * one "Install BlackArch: <group>" entry per BlackArch pacman group, each
+#   * one "Install BlackArch: <group>" entry per BlackArch pacman group (except
+#     the `blackarch` union group -- a one-click "install everything"), each
 #     running `sudo pacman -S blackarch-<group>` in a held kitty window; and
-#   * one launch entry per *installed* BlackArch tool, opening it in a held
-#     kitty window, tagged with the group(s) it belongs to.
+#   * one launch entry per *installed* BlackArch tool that has no launcher of
+#     its own, opening it in a held kitty window tagged with its group(s). A
+#     tool that ships its own .desktop (a GUI app) is already in the launcher,
+#     so it is left alone rather than duplicated or wrapped in a terminal.
 #
 # BlackArch tools are CLI, so this is what puts them in Noctalia's launcher.
 # `kitty --hold` keeps the window open after the tool (or pacman) exits so its
@@ -72,19 +75,14 @@ EOF
 # ── Per-group installers ────────────────────────────────────────────────────
 installers=0
 for g in "${groups[@]}"; do
-  if [ "$g" = "blackarch" ]; then
-    label="ALL"
-    comment="Install the entire BlackArch toolset (thousands of packages)"
-    short="all"
-  else
-    short=${g#blackarch-}
-    label=${short//-/ }
-    comment="Install the $g tool group with pacman"
-  fi
+  # Skip the bare `blackarch` union group: installing it is every tool at once
+  # (~thousands of packages), which has no place behind a launcher click.
+  [ "$g" = "blackarch" ] && continue
+  short=${g#blackarch-}
   write_desktop \
     "blackarch-install-$g.desktop" \
-    "Install BlackArch: $label" \
-    "$comment" \
+    "Install BlackArch: ${short//-/ }" \
+    "Install the $g tool group with pacman" \
     "kitty --hold -e sudo pacman -S $g" \
     "system-software-install" \
     "System;Security;" \
@@ -98,7 +96,7 @@ done
 declare -A pkg_groups=()
 while read -r grp pkg; do
   case $grp in
-    blackarch) short="all" ;;
+    blackarch) continue ;; # the union group tags every tool -- no information
     blackarch-*) short=${grp#blackarch-} ;;
     *) continue ;;
   esac
@@ -107,11 +105,14 @@ done < <(pacman -Qg 2>/dev/null)
 
 tools=0
 for pkg in "${!pkg_groups[@]}"; do
-  # The tool's own executables. A library-only package has none -- skip it,
-  # there is nothing to launch.
-  mapfile -t bins < <(
-    pacman -Ql "$pkg" 2>/dev/null | awk '{print $2}' | grep -E '^/usr/s?bin/[^/]+$'
-  )
+  mapfile -t files < <(pacman -Ql "$pkg" 2>/dev/null | awk '{print $2}')
+  # A package that ships its own .desktop is a GUI app already in the launcher;
+  # leave it alone rather than duplicate it or wrap a GUI in a held terminal.
+  if printf '%s\n' "${files[@]}" | grep -qE '/share/applications/[^/]+\.desktop$'; then
+    continue
+  fi
+  # Its executables. A library-only package has none -- nothing to launch.
+  mapfile -t bins < <(printf '%s\n' "${files[@]}" | grep -E '^/usr/s?bin/[^/]+$')
   [ "${#bins[@]}" -eq 0 ] && continue
   # Prefer the executable named exactly like the package; else the first.
   chosen=""

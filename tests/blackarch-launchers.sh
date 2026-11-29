@@ -60,6 +60,7 @@ PAC_QG="$WORK/qg"
 cat >"$PAC_QG" <<'EOF'
 base bash
 blackarch-scanner nmap
+blackarch nmap
 blackarch-webapp sqlmap
 blackarch-webapp burpsuite
 blackarch-forensic autopsy
@@ -71,7 +72,8 @@ mkdir -p "$PAC_QL_DIR"
 printf '%s\n' 'nmap /usr/bin/nmap' 'nmap /usr/share/man/man1/nmap.1.gz' >"$PAC_QL_DIR/nmap"
 printf '%s\n' 'sqlmap /usr/bin/sqlmap'       >"$PAC_QL_DIR/sqlmap"
 printf '%s\n' 'burpsuite /usr/bin/burpsuite' >"$PAC_QL_DIR/burpsuite"
-printf '%s\n' 'autopsy /usr/sbin/autopsy'    >"$PAC_QL_DIR/autopsy"
+# autopsy has a binary but ships its own .desktop -> a GUI app, skipped.
+printf '%s\n' 'autopsy /usr/sbin/autopsy' 'autopsy /usr/share/applications/autopsy.desktop' >"$PAC_QL_DIR/autopsy"
 printf '%s\n' 'libghost /usr/lib/libghost.so' >"$PAC_QL_DIR/libghost"  # no binary
 
 export PAC_SG PAC_QG PAC_QL_DIR
@@ -100,29 +102,32 @@ grep_has() { if grep -qF -- "$2" "$1"; then good; else bad "'$2' missing from ${
 X1="$WORK/x1"
 run_gen "$X1"
 OUT="$X1/applications/blackarch"
-# installers: one per blackarch* group, none for base/powerdevil
-has "$OUT/blackarch-install-blackarch.desktop"
+# installers: one per blackarch-* group; NOT the bare `blackarch` union group,
+# NOT the non-blackarch groups
 has "$OUT/blackarch-install-blackarch-scanner.desktop"
 has "$OUT/blackarch-install-blackarch-webapp.desktop"
+hasnt "$OUT/blackarch-install-blackarch.desktop"
 hasnt "$OUT/blackarch-install-base.desktop"
 hasnt "$OUT/blackarch-install-powerdevil.desktop"
-# tools: installed members with a binary; not the library-only or non-blackarch
+# tools: installed CLI members with a binary and no .desktop of their own; not
+# the GUI app (autopsy, ships its own .desktop), library-only, or non-blackarch
 has "$OUT/blackarch-tool-nmap.desktop"
 has "$OUT/blackarch-tool-sqlmap.desktop"
 has "$OUT/blackarch-tool-burpsuite.desktop"
-has "$OUT/blackarch-tool-autopsy.desktop"
+hasnt "$OUT/blackarch-tool-autopsy.desktop"
 hasnt "$OUT/blackarch-tool-libghost.desktop"
 hasnt "$OUT/blackarch-tool-bash.desktop"
-# exact tally: 3 installers + 4 tools
+# exact tally: 2 installers + 3 tools
 got="$(find "$OUT" -name '*.desktop' | wc -l)"
-if [ "$got" -eq 7 ]; then good; else bad "expected 7 .desktop files, got $got"; fi
+if [ "$got" -eq 5 ]; then good; else bad "expected 5 .desktop files, got $got"; fi
 # content
 grep_has "$OUT/blackarch-install-blackarch-scanner.desktop" \
   "Exec=kitty --hold -e sudo pacman -S blackarch-scanner"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Exec=kitty --hold -e nmap"
-grep_has "$OUT/blackarch-tool-autopsy.desktop" "Exec=kitty --hold -e autopsy"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Categories=System;Security;"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Type=Application"
+# the bare `blackarch` union group is noise: nmap is tagged scanner, not "all"
+grep_has "$OUT/blackarch-tool-nmap.desktop" "Comment=BlackArch: scanner"
 
 # ── Case 2: regeneration wipes withdrawn entries ────────────────────────────
 touch "$OUT/blackarch-tool-zombie.desktop"
