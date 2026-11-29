@@ -294,11 +294,19 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
             "No AMD XDNA NPU on this host — skipping XRT/FastFlowLM and the amdxdna memlock policy",
         ),
     }
-    ensure_pacman_pkg(
+    // Warn-and-continue, not `?`, like every other optional package here. It is
+    // ungated and runs on every host, but it is the tablet sensor daemon (inert
+    // without an accelerometer) — not one of the critical few (niri/kitty/fuzzel/
+    // git). A transient pacman failure on it used to abort `install()`, and under
+    // `dotctl all` the `install(...)?` in `main` then skipped `deploy()` too,
+    // leaving a half-installed desktop with no configs — the same anti-invariant
+    // the chaotic-aur/blackarch note below spells out.
+    optional_pacman_pkg(
         "iio-sensor-proxy",
         "iio-sensor-proxy",
         &["iio-sensor-proxy"],
-    )?;
+        "tablet auto-rotation and ambient-light sensing are unavailable",
+    );
     // The two AUR members of this pack are deferred to after the chaotic-aur
     // bootstrap below — see the note there.
 
