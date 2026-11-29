@@ -214,6 +214,7 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 │   ├── fwupd-check.sh                       # the firmware notice retries until delivered
 │   ├── bin-helpers.sh                       # sddm-theme, gclone, proj, dev, cheat and the rest
 │   ├── blackarch-launchers.sh               # the BlackArch launcher-entry generator's edges
+│   ├── blackarch-install-all.sh             # the resilient BlackArch bulk installer's loop + guards
 │   ├── hexstrike-host-guard.py              # the Host guard against a real Flask
 │   └── dotctl-selfupdate.sh                 # dotctl's self-rebuild, on the built binary
 ├── .github/workflows/ci.yml                 # rust; shell (shellcheck + the suites); configs (every parser, in Arch)
