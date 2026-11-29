@@ -242,11 +242,14 @@ pub(crate) fn ensure_cargo_git(
 /// A crate version as (major, minor, patch): tuples order the way versions do.
 type Version = (u32, u32, u32);
 
-/// The oldest grogu the tracked Noctalia config works with. 0.2.0 is the first
-/// to write v5's palettes/Grogu.json, which .config/noctalia/config.toml
-/// selects. 0.1.x writes only v4's files, and its first step fails without
-/// v4's settings.json, taking every other theme target down with it.
-pub(crate) const GROGU_MIN_VERSION: Version = (0, 2, 0);
+/// The oldest grogu the tracked setup requires. 0.2.0 was the first to write
+/// v5's palettes/Grogu.json, which .config/noctalia/config.toml selects (0.1.x
+/// writes only v4's files, and its first step fails without v4's settings.json,
+/// taking every other theme target down with it). 0.2.1 adds a busy_timeout on
+/// teleia's sqlite so a wallpaper repaint can't abort when teleia is mid-write;
+/// the floor is raised to it so dotctl force-rebuilds the 0.2.0 binaries that
+/// report as current yet silently lack the fix.
+pub(crate) const GROGU_MIN_VERSION: Version = (0, 2, 1);
 
 /// The version `<bin> --version` reports, or None when it will not say.
 fn installed_version(bin: &str) -> Option<Version> {
@@ -858,8 +861,9 @@ mod tests {
     #[test]
     fn needs_update_compares_numerically_and_distrusts_an_unreadable_version() {
         assert!(needs_update(Some((0, 1, 0)), GROGU_MIN_VERSION));
-        assert!(!needs_update(Some((0, 2, 0)), GROGU_MIN_VERSION));
-        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.2.0".
+        assert!(needs_update(Some((0, 2, 0)), GROGU_MIN_VERSION));
+        assert!(!needs_update(Some((0, 2, 1)), GROGU_MIN_VERSION));
+        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.2.1".
         assert!(!needs_update(Some((0, 10, 0)), GROGU_MIN_VERSION));
         assert!(needs_update(None, GROGU_MIN_VERSION));
     }
