@@ -65,6 +65,7 @@ blackarch-scanner nmap
 blackarch nmap
 blackarch-webapp sqlmap
 blackarch-webapp burpsuite
+blackarch-cracker hashcat
 blackarch-forensic autopsy
 blackarch-crypto libghost
 EOF
@@ -73,6 +74,7 @@ PAC_QL_DIR="$WORK/ql"
 mkdir -p "$PAC_QL_DIR"
 printf '%s\n' 'nmap /usr/bin/nmap' 'nmap /usr/share/man/man1/nmap.1.gz' >"$PAC_QL_DIR/nmap"
 printf '%s\n' 'sqlmap /usr/bin/sqlmap'       >"$PAC_QL_DIR/sqlmap"
+printf '%s\n' 'hashcat /usr/bin/hashcat'     >"$PAC_QL_DIR/hashcat"
 printf '%s\n' 'burpsuite /usr/bin/burpsuite' >"$PAC_QL_DIR/burpsuite"
 # autopsy has a binary but ships its own .desktop -> a GUI app, skipped.
 printf '%s\n' 'autopsy /usr/sbin/autopsy' 'autopsy /usr/share/applications/autopsy.desktop' >"$PAC_QL_DIR/autopsy"
@@ -116,18 +118,22 @@ hasnt "$OUT/blackarch-install-powerdevil.desktop"
 has "$OUT/blackarch-tool-nmap.desktop"
 has "$OUT/blackarch-tool-sqlmap.desktop"
 has "$OUT/blackarch-tool-burpsuite.desktop"
+has "$OUT/blackarch-tool-hashcat.desktop"
 hasnt "$OUT/blackarch-tool-autopsy.desktop"
 hasnt "$OUT/blackarch-tool-libghost.desktop"
 hasnt "$OUT/blackarch-tool-bash.desktop"
-# exact tally: 2 installers + 3 tools
+# exact tally: 2 installers + 4 tools
 got="$(find "$OUT" -name '*.desktop' | wc -l)"
-if [ "$got" -eq 5 ]; then good; else bad "expected 5 .desktop files, got $got"; fi
+if [ "$got" -eq 6 ]; then good; else bad "expected 6 .desktop files, got $got"; fi
 # content
 grep_has "$OUT/blackarch-install-blackarch-scanner.desktop" \
   "Exec=kitty --hold -e sudo pacman -S blackarch-scanner"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Exec=kitty --hold -e nmap"
-grep_has "$OUT/blackarch-tool-nmap.desktop" "Categories=System;Security;"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Type=Application"
+# category mapping: scanner -> Network section, cracker -> Development; the
+# token is placed first so Noctalia sections the tool there
+grep_has "$OUT/blackarch-tool-nmap.desktop" "Categories=Network;Security;"
+grep_has "$OUT/blackarch-tool-hashcat.desktop" "Categories=Development;Security;"
 # the bare `blackarch` union group is noise: nmap is tagged scanner, not "all"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Comment=BlackArch: scanner"
 

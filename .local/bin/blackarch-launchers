@@ -74,6 +74,49 @@ write_desktop() {
     >"$out/$1"
 }
 
+# Noctalia's launcher maps .desktop Categories to a FIXED 9-section set (first
+# recognised token wins; src/launcher/app_provider.cpp) and ignores the rest --
+# there is no custom or "Security" section. So each tool gets the launcher
+# section token its BlackArch group best fits, placed first. Groups not listed
+# fall to Utility. Offensive/network work -> Network (the "internet" section),
+# exploit + reverse-engineering -> Development, the rest -> System/Utility.
+declare -A GSECTION=(
+  [scanner]=Network [recon]=Network [reocn]=Network [sniffer]=Network
+  [fingerprint]=Network [proxy]=Network [webapp]=Network [wireless]=Network
+  [bluetooth]=Network [radio]=Network [nfc]=Network [voip]=Network
+  [tunnel]=Network [networking]=Network [dos]=Network [spoof]=Network
+  [honeypot]=Network [ids]=Network [social]=Network [drone]=Network
+  [mobile]=Network [automobile]=Network
+  [exploitation]=Development [reversing]=Development [disassembler]=Development
+  [debugger]=Development [decompiler]=Development [binary]=Development
+  [fuzzer]=Development [code-audit]=Development [cracker]=Development
+  [crypto]=Development [backdoor]=Development [malware]=Development
+  [packer]=Development [unpacker]=Development [firmware]=Development
+  [hardware]=Development
+  [forensic]=System [anti-forensic]=System [database]=System [keylogger]=System
+  [threat-model]=System [defensive]=System [windows]=System [gpu]=System
+  [ai]=System [config]=System
+  [automation]=Utility [misc]=Utility [wordlist]=Utility [stego]=Utility
+)
+# When a tool is in several groups, the lowest rank wins (most offensive first).
+declare -A SRANK=([Network]=0 [Development]=1 [Graphics]=2 [System]=3 [Utility]=4)
+
+# section_for <space-separated group shorts> -> sets SECTION_OUT (no fork)
+section_for() {
+  local g sec rank best=9
+  local -a gs
+  SECTION_OUT=Utility
+  read -ra gs <<<"$1"
+  for g in "${gs[@]}"; do
+    sec=${GSECTION[$g]:-Utility}
+    rank=${SRANK[$sec]:-9}
+    if [ "$rank" -lt "$best" ]; then
+      best=$rank
+      SECTION_OUT=$sec
+    fi
+  done
+}
+
 # ── Per-group installers ────────────────────────────────────────────────────
 installers=0
 for g in "${groups[@]}"; do
@@ -115,13 +158,14 @@ done < <(pacman -Qg 2>/dev/null)
 tools=0
 while IFS=$'\t' read -r pkg cmd; do
   grps=${pkg_groups[$pkg]# }  # values are " g1 g2"; strip the one leading space
+  section_for "$grps"
   write_desktop \
     "blackarch-tool-$cmd.desktop" \
     "$cmd" \
     "BlackArch: ${grps// /, }" \
     "kitty --hold -e $cmd" \
     "utilities-terminal" \
-    "System;Security;" \
+    "$SECTION_OUT;Security;" \
     "blackarch;pentest;security;${grps// /;};"
   tools=$((tools + 1))
 done < <(
