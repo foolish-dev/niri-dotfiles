@@ -676,6 +676,21 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
                     Err(e) => warn(&format!("gsettings {schema_key} not set to {val}: {e}")),
                 }
             }
+            // color-scheme is an enum, not a string copy: derive it from the
+            // GTK3 prefer-dark flag so GTK4/libadwaita apps follow the dark mode
+            // the config asks for (a fresh account defaults to "default").
+            if let Some(flag) = gtk_setting(&ini, "gtk-application-prefer-dark-theme") {
+                let scheme = color_scheme_for(&flag);
+                match run(
+                    "gsettings",
+                    &["set", "org.gnome.desktop.interface", "color-scheme", scheme],
+                ) {
+                    Ok(()) => ok(&format!(
+                        "gsettings color-scheme = {scheme} (matches the GTK config)"
+                    )),
+                    Err(e) => warn(&format!("gsettings color-scheme not set to {scheme}: {e}")),
+                }
+            }
         }
     }
 
@@ -695,6 +710,17 @@ fn gtk_setting(contents: &str, key: &str) -> Option<String> {
         let v = v.trim();
         (!v.is_empty()).then(|| v.to_string())
     })
+}
+
+/// Map the GTK3 `gtk-application-prefer-dark-theme` flag to the `color-scheme`
+/// enum GTK4/libadwaita apps read from gsettings: anything truthy is dark, the
+/// rest is the explicit light preference.
+fn color_scheme_for(flag: &str) -> &'static str {
+    if flag == "1" || flag.eq_ignore_ascii_case("true") {
+        "prefer-dark"
+    } else {
+        "prefer-light"
+    }
 }
 
 /// `systemctl --user enable --now UNIT`, but first verify the unit's
@@ -856,6 +882,16 @@ mod tests {
             gtk_setting("gtk-icon-theme-name-x=Bar", "gtk-icon-theme-name"),
             None
         );
+    }
+
+    #[test]
+    fn color_scheme_for_maps_the_prefer_dark_flag() {
+        assert_eq!(color_scheme_for("1"), "prefer-dark");
+        assert_eq!(color_scheme_for("true"), "prefer-dark");
+        assert_eq!(color_scheme_for("True"), "prefer-dark");
+        assert_eq!(color_scheme_for("0"), "prefer-light");
+        assert_eq!(color_scheme_for("false"), "prefer-light");
+        assert_eq!(color_scheme_for(""), "prefer-light");
     }
 
     // ── link_item ────────────────────────────────────────────────────────
