@@ -520,6 +520,23 @@ expect_file_is "$BASE/sub/dir/README.md" "# sub/dir"
 expect_commits "$BASE/sub/dir" 1
 end_case
 
+start_case "a_shell_project_with_a_subdirectory_name_scaffolds_in_the_leaf_dir"
+arena_fixture
+bin_fixture
+# The shell arm is the one type that puts $NAME in the output path, so a sub-dir
+# name (supported above) has to land the script in the leaf dir and still
+# commit -- not resolve into a nested path and abort mid-scaffold under set -e.
+in_base nest/util shell
+expect_rc 0
+expect_out "Created shell project."
+expect_dir "$BASE/nest/util"
+expect_file_is "$BASE/nest/util/README.md" "# nest/util"
+if [[ ! -x "$BASE/nest/util/util.sh" ]]; then
+  note "expected an executable $BASE/nest/util/util.sh"
+fi
+expect_commits "$BASE/nest/util" 1
+end_case
+
 start_case "a_trailing_slash_on_the_name_still_names_one_project_inside_the_base"
 arena_fixture
 bin_fixture

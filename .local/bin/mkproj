@@ -157,7 +157,12 @@ MK
     ;;
 
   shell|sh)
-    cat > "$NAME.sh" << 'SH'
+    # Name the script after the project's own leaf, not the whole $NAME: cwd is
+    # already $DIR (= $BASE/$NAME), so a $NAME with a '/' — a supported sub-dir
+    # name — would resolve the write into a non-existent nested path and abort.
+    # `${NAME##*/}` strips any leading path, in pure bash (no external command).
+    script="${NAME##*/}.sh"
+    cat > "$script" << 'SH'
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -167,7 +172,7 @@ main() {
 
 main "$@"
 SH
-    chmod +x "$NAME.sh"
+    chmod +x "$script"
     echo "Created shell project."
     ;;
 
