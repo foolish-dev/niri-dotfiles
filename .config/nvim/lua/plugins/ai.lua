@@ -120,6 +120,20 @@ return {
     },
     dependencies = { "nvim-lua/plenary.nvim", "nvim-treesitter/nvim-treesitter" },
     opts = {
+      adapters = {
+        -- Fetch the key from the keyring, not $ANTHROPIC_API_KEY (which this
+        -- setup never exports — see the avante note above). CodeCompanion's
+        -- anthropic adapter defaults to the env var, so without this its chat
+        -- and inline actions can't authenticate on a fresh install. `cmd:`
+        -- runs the command for the value, mirroring avante's `api_key_name`.
+        http = {
+          anthropic = function()
+            return require("codecompanion.adapters").extend("anthropic", {
+              env = { api_key = "cmd:secret-tool lookup service anthropic" },
+            })
+          end,
+        },
+      },
       strategies = {
         chat   = { adapter = "anthropic" },
         inline = { adapter = "anthropic" },
