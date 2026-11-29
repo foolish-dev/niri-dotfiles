@@ -109,6 +109,10 @@ jobs:
       # binary, a full rebuild each run, a no-op off a BlackArch host). Hermetic:
       # a fake pacman first on PATH, a temp HOME/XDG, nothing real installed.
       - run: tests/blackarch-launchers.sh
+      # blackarch-install-all installs every BlackArch package on its own; the
+      # loop must survive a broken package (its whole reason to exist) and the
+      # guards must fire off a BlackArch host. Hermetic: fake pacman/sudo/launcher.
+      - run: tests/blackarch-install-all.sh
       # The README advertises exact tallies ("34 LSPs", ...) whose only source
       # of truth is the Neovim config; this fails when the two drift apart.
       - run: tests/readme-counts.sh
