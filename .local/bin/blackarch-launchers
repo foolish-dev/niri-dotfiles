@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# =============================================================================
+# blackarch-launchers -- XDG/Noctalia launcher entries for BlackArch groups
+#
+# Writes two kinds of .desktop entry into
+# ${XDG_DATA_HOME:-~/.local/share}/applications/blackarch/ :
+#
+#   * one "Install BlackArch: <group>" entry per BlackArch pacman group, each
+#     running `sudo pacman -S blackarch-<group>` in a held kitty window; and
+#   * one launch entry per *installed* BlackArch tool, opening it in a held
+#     kitty window, tagged with the group(s) it belongs to.
+#
+# BlackArch tools are CLI, so this is what puts them in Noctalia's launcher.
+# `kitty --hold` keeps the window open after the tool (or pacman) exits so its
+# output stays readable; pacman's own `[Y/n]` prompt gates every install, so a
+# misclicked group entry installs nothing on its own.
+#
+# The generator is the tracked source of truth; the .desktop files are output,
+# like grogu's palette -- regenerated whole each run, so a tool uninstalled or
+# a group withdrawn upstream drops out on the next run. `dotctl deploy` runs it
+# best-effort; run it by hand after `pacman -S`ing tools to refresh the menu.
+# A clean no-op off a BlackArch host (no pacman, or the repo not configured).
+#
+# Usage: blackarch-launchers [--quiet]
+# =============================================================================
+set -euo pipefail
+
+quiet=0
+[ "${1:-}" = "--quiet" ] && quiet=1
+log() { [ "$quiet" = 1 ] || printf '%s\n' "$*"; }
+
+out="${XDG_DATA_HOME:-$HOME/.local/share}/applications/blackarch"
+
+if ! command -v pacman >/dev/null 2>&1; then
+  log "pacman not found -- nothing to do"
+  rm -rf "$out"
+  exit 0
+fi
+
+# BlackArch groups available to pacman (sorted, unique). The anchored match
+# keeps a group like `blackarch-scanner` while never matching a package that
+# merely has "blackarch" in its name.
+mapfile -t groups < <(pacman -Sg 2>/dev/null | awk '$1 ~ /^blackarch/ {print $1}' | sort -u)
+if [ "${#groups[@]}" -eq 0 ]; then
+  log "no BlackArch groups available (repo not configured) -- nothing to do"
+  rm -rf "$out"
+  exit 0
+fi
+
+# Regeneration is the only cleanup path: drop the whole dir and rebuild, so
+# withdrawn entries never linger. Scoped to our own subdir -- no other app's
+# .desktop is ever touched.
+rm -rf "$out"
+mkdir -p "$out"
+
+# write_desktop <file> <name> <comment> <exec> <icon> <categories> <keywords>
+write_desktop() {
+  cat >"$out/$1" <<EOF
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=$2
+Comment=$3
+Exec=$4
+Icon=$5
+Terminal=false
+Categories=$6
+Keywords=$7
+EOF
+}
+
+# ── Per-group installers ────────────────────────────────────────────────────
+installers=0
+for g in "${groups[@]}"; do
+  if [ "$g" = "blackarch" ]; then
+    label="ALL"
+    comment="Install the entire BlackArch toolset (thousands of packages)"
+    short="all"
+  else
+    short=${g#blackarch-}
+    label=${short//-/ }
+    comment="Install the $g tool group with pacman"
+  fi
+  write_desktop \
+    "blackarch-install-$g.desktop" \
+    "Install BlackArch: $label" \
+    "$comment" \
+    "kitty --hold -e sudo pacman -S $g" \
+    "system-software-install" \
+    "System;Security;" \
+    "blackarch;pentest;security;install;$short;"
+  installers=$((installers + 1))
+done
+
+# ── Per-tool launchers (installed tools only) ───────────────────────────────
+# `pacman -Qg` lists "group package" for every installed group member; keep the
+# ones whose group is a BlackArch group, collecting each tool's group shorts.
+declare -A pkg_groups=()
+while read -r grp pkg; do
+  case $grp in
+    blackarch) short="all" ;;
+    blackarch-*) short=${grp#blackarch-} ;;
+    *) continue ;;
+  esac
+  pkg_groups[$pkg]="${pkg_groups[$pkg]:-} $short"
+done < <(pacman -Qg 2>/dev/null)
+
+tools=0
+for pkg in "${!pkg_groups[@]}"; do
+  # The tool's own executables. A library-only package has none -- skip it,
+  # there is nothing to launch.
+  mapfile -t bins < <(
+    pacman -Ql "$pkg" 2>/dev/null | awk '{print $2}' | grep -E '^/usr/s?bin/[^/]+$'
+  )
+  [ "${#bins[@]}" -eq 0 ] && continue
+  # Prefer the executable named exactly like the package; else the first.
+  chosen=""
+  for b in "${bins[@]}"; do
+    if [ "${b##*/}" = "$pkg" ]; then
+      chosen=$b
+      break
+    fi
+  done
+  [ -z "$chosen" ] && chosen=${bins[0]}
+  cmd=${chosen##*/}
+
+  grps=$(printf '%s' "${pkg_groups[$pkg]}" | awk '{$1=$1};1')  # trim/normalize
+  write_desktop \
+    "blackarch-tool-$cmd.desktop" \
+    "$cmd" \
+    "BlackArch: ${grps// /, }" \
+    "kitty --hold -e $cmd" \
+    "utilities-terminal" \
+    "System;Security;" \
+    "blackarch;pentest;security;${grps// /;};"
+  tools=$((tools + 1))
+done
+
+log "blackarch-launchers: wrote $installers group installers + $tools tool launchers to $out"

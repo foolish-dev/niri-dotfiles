@@ -630,6 +630,22 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
         "run `dotctl install` to pacman -S fwupd",
     );
 
+    // Regenerate the BlackArch launcher entries from this box's installed tools
+    // and the groups the repo offers, so Noctalia's launcher can browse and
+    // install them. The generator (just linked into ~/.local/bin) is the tracked
+    // source of truth; the .desktop files are its output, like grogu's palette,
+    // and it is a clean no-op off a BlackArch host. Best-effort: a box whose
+    // ~/.local/share/applications is not user-writable should not fail the whole
+    // deploy over a launcher menu.
+    let ba_gen = h.join(".local/bin/blackarch-launchers");
+    if ba_gen.exists() {
+        if let Err(e) = run(ba_gen.to_string_lossy().as_ref(), &["--quiet"]) {
+            warn(&format!(
+                "blackarch-launchers failed: {e} — BlackArch launcher entries not refreshed"
+            ));
+        }
+    }
+
     ok("Deploy complete");
     Ok(())
 }

@@ -104,6 +104,11 @@ jobs:
       # the bridge two MCP clients start, cheat documents keybinds that can drift.
       # Stand-ins for every tool; nothing reaches /etc, tmux or the network.
       - run: tests/bin-helpers.sh
+      # blackarch-launchers generates the Noctalia launcher's BlackArch menu; its
+      # edges are what matter (only blackarch* groups, only installed tools with a
+      # binary, a full rebuild each run, a no-op off a BlackArch host). Hermetic:
+      # a fake pacman first on PATH, a temp HOME/XDG, nothing real installed.
+      - run: tests/blackarch-launchers.sh
       # The README advertises exact tallies ("34 LSPs", ...) whose only source
       # of truth is the Neovim config; this fails when the two drift apart.
       - run: tests/readme-counts.sh
