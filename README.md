@@ -168,6 +168,8 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 
 [**Noctalia**](https://github.com/noctalia-dev/noctalia) v5 is a Wayland shell: bar, dock, panels, notifications, lock screen, app launcher. `config.toml` selects the `Grogu` palette, which grogu writes to `palettes/Grogu.json` (gitignored, like all of grogu's output) on every wallpaper change and once at first start; it also blurs the wallpaper into niri's overview backdrop and shows the tracked avatar. Bar tuned to transparency-blur (`background_opacity = 0.2` over the compositor blur), with no active-window title.
 
+**Live (video) wallpapers** — optional, via Noctalia's [Video Wallpaper plugin](https://noctalia.dev/plugins/official/mpvpaper) (`noctalia/mpvpaper`, needs `mpvpaper` + `mpv`; `socat` for live tile state). Point its `video_directory` at `~/Videos/wallpapers` and pick a clip in the plugin's picker. The plugin plays the mp4 on its own layer-shell surface and does **not** fire Noctalia's `wallpaper_changed` hook, so grogu wouldn't retheme — `.local/bin/live-wallpaper-theme` bridges that: it samples a frame (40% into the clip) and runs `grogu apply --extract --reload`, so the palette tracks the video. Run it with a clip path, or with no argument to theme from the newest clip in the directory (override with `$LIVE_WALLPAPER_DIR`).
+
 **fastfetch** — a Tokyo-Night-tinted `config.jsonc` for [fastfetch](https://github.com/fastfetch-cli/fastfetch) — terminal banner with OS, kernel, shell, and color blocks.
 
 ## Layout
