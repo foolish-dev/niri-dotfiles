@@ -646,24 +646,33 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
         }
     }
 
-    // gsettings' icon-theme is what non-GTK shells read -- Noctalia resolves app
-    // icons through it, not through the GTK settings.ini this repo tracks. A
-    // fresh account leaves gsettings at its default (Adwaita) while the tracked
-    // config sets Papirus-Dark, so the shell renders with Adwaita and every icon
-    // Adwaita lacks (all ~2600 BlackArch launcher entries among them) falls back.
-    // Mirror the tracked gtk-icon-theme-name into gsettings so the two agree.
-    // Best-effort: no gsettings, no schema, or no gtk file -> warn and move on.
+    // gsettings carries what non-GTK shells read: Noctalia resolves its icons,
+    // cursor and theme through org.gnome.desktop.interface, not through the GTK
+    // settings.ini this repo tracks (gsettings-honouring GTK apps read it too). A
+    // fresh account leaves gsettings at its defaults -- so the shell renders with
+    // Adwaita while the config sets Papirus-Dark, and every icon Adwaita lacks
+    // (all ~2600 BlackArch launcher entries among them) falls back. Mirror each
+    // tracked gtk-*-name into its gsettings key so the two agree. Best-effort per
+    // key: no gsettings, no schema, or no gtk file -> warn and move on.
     if command_exists("gsettings") {
         if let Ok(ini) = fs::read_to_string(repo.join(".config/gtk-3.0/settings.ini")) {
-            if let Some(theme) = gtk_setting(&ini, "gtk-icon-theme-name") {
+            for (gtk_key, schema_key) in [
+                ("gtk-icon-theme-name", "icon-theme"),
+                ("gtk-theme-name", "gtk-theme"),
+                ("gtk-cursor-theme-name", "cursor-theme"),
+                ("gtk-cursor-theme-size", "cursor-size"),
+            ] {
+                let Some(val) = gtk_setting(&ini, gtk_key) else {
+                    continue;
+                };
                 match run(
                     "gsettings",
-                    &["set", "org.gnome.desktop.interface", "icon-theme", &theme],
+                    &["set", "org.gnome.desktop.interface", schema_key, &val],
                 ) {
                     Ok(()) => ok(&format!(
-                        "gsettings icon-theme = {theme} (matches the GTK config)"
+                        "gsettings {schema_key} = {val} (matches the GTK config)"
                     )),
-                    Err(e) => warn(&format!("gsettings icon-theme not set to {theme}: {e}")),
+                    Err(e) => warn(&format!("gsettings {schema_key} not set to {val}: {e}")),
                 }
             }
         }
@@ -803,7 +812,9 @@ mod tests {
     fn gtk_setting_reads_a_value_and_handles_the_edges() {
         let ini = "[Settings]\n\
                    gtk-theme-name=Tokyonight-Dark\n\
-                   gtk-icon-theme-name=Papirus-Dark\n";
+                   gtk-icon-theme-name=Papirus-Dark\n\
+                   gtk-cursor-theme-name=Bibata-Modern-Classic\n\
+                   gtk-cursor-theme-size=24\n";
         assert_eq!(
             gtk_setting(ini, "gtk-icon-theme-name").as_deref(),
             Some("Papirus-Dark")
@@ -812,8 +823,17 @@ mod tests {
             gtk_setting(ini, "gtk-theme-name").as_deref(),
             Some("Tokyonight-Dark")
         );
+        assert_eq!(
+            gtk_setting(ini, "gtk-cursor-theme-name").as_deref(),
+            Some("Bibata-Modern-Classic")
+        );
+        // a numeric value (cursor size) comes back as its string, for gsettings
+        assert_eq!(
+            gtk_setting(ini, "gtk-cursor-theme-size").as_deref(),
+            Some("24")
+        );
         // absent key
-        assert_eq!(gtk_setting(ini, "gtk-cursor-theme-name"), None);
+        assert_eq!(gtk_setting(ini, "gtk-font-name"), None);
         // spaces around '=' are trimmed
         assert_eq!(
             gtk_setting("gtk-icon-theme-name =  Foo ", "gtk-icon-theme-name").as_deref(),
