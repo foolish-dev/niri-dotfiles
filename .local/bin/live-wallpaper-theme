@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# live-wallpaper-theme -- retheme the desktop from a VIDEO wallpaper.
+#
+# Noctalia's wallpaper_changed hook runs grogu on the still IMAGE it sets
+# (.config/noctalia/config.toml), so the palette tracks every image rotation.
+# The Video Wallpaper plugin (noctalia/mpvpaper) plays an mp4 on its own
+# layer-shell surface and never fires that hook -- so a live wallpaper would
+# leave the palette stuck on whichever image was applied last. This grabs a
+# representative frame from the clip and feeds it to the same grogu path, so
+# the neon palette matches the video you're playing.
+#
+# Usage:
+#   live-wallpaper-theme <video>   # theme from this clip
+#   live-wallpaper-theme           # theme from the newest clip in the dir
+#
+# The clip directory defaults to ~/Videos/wallpapers (point the Noctalia
+# plugin's video_directory at the same place); override with
+# LIVE_WALLPAPER_DIR. Pick the actual video in the plugin's picker, then run
+# this with the same file.
+set -euo pipefail
+
+grogu="$HOME/.cargo/bin/grogu"
+dir="${LIVE_WALLPAPER_DIR:-$HOME/Videos/wallpapers}"
+cache="$HOME/.cache/grogu"
+frame="$cache/live-frame.png"
+
+command -v ffmpeg >/dev/null 2>&1 || { echo "live-wallpaper-theme: ffmpeg not on PATH" >&2; exit 1; }
+command -v ffprobe >/dev/null 2>&1 || { echo "live-wallpaper-theme: ffprobe not on PATH" >&2; exit 1; }
+[ -x "$grogu" ] || { echo "live-wallpaper-theme: grogu not found at $grogu" >&2; exit 1; }
+
+video="${1:-}"
+if [ -z "$video" ]; then
+  # Newest clip in the wallpaper dir, by mtime.
+  video=$(find "$dir" -maxdepth 1 -type f \
+            \( -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.mov' \) \
+            -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -n1 | cut -d' ' -f2-)
+fi
+if [ -z "$video" ] || [ ! -f "$video" ]; then
+  echo "live-wallpaper-theme: no video found -- pass a path or put clips in $dir" >&2
+  exit 1
+fi
+
+# Sample a frame at 40% of the clip: past any fade-in, before any fade-out.
+dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$video" 2>/dev/null || echo 0)
+ts=$(awk -v d="$dur" 'BEGIN { printf "%.2f", (d > 0 ? d * 0.4 : 0) }')
+mkdir -p "$cache"
+ffmpeg -nostdin -v error -y -ss "$ts" -i "$video" -frames:v 1 "$frame"
+
+echo "live-wallpaper-theme: $(basename "$video") @ ${ts}s -> grogu apply --extract"
+exec "$grogu" apply --extract="$frame" --reload
