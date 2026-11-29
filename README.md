@@ -15,7 +15,7 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 | **Binary** | `dotctl` — one Rust crate, three subcommands |
 | **Editor** | Neovim with **102 plugins**, **34 LSPs**, 21 formatters/linters, 4 DAP adapters |
 | **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · hexstrike-ai · playwright · sequential-thinking · memory · weather) |
-| **Offsec** | HexStrike AI on a sandboxed systemd unit + BlackArch repo (5,000+ packages, `pacman -S` away); `blackarch-launchers` adds group installers + installed tools to the Noctalia launcher |
+| **Offsec** | HexStrike AI on a sandboxed systemd unit + BlackArch repo (5,000+ packages); `blackarch-install-all` installs the whole set resiliently, `blackarch-launchers` wires group installers + installed tools into the Noctalia launcher |
 | **Theming** | `grogu` repaints **9 targets** from the current wallpaper, in one shot |
 | **Palette** | Grogu — extracted from the current wallpaper, so it changes whenever the wallpaper does |
 

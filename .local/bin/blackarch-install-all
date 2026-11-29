@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# =============================================================================
+# blackarch-install-all -- install every BlackArch tool, resilient to breakage
+#
+# `pacman -S blackarch` installs the whole ~2800-package group as ONE
+# transaction, so a single broken or conflicting package aborts all of them.
+# This installs each package on its own instead, so a failure skips only that
+# one. It syncs + upgrades first (a stale mirror DB 404s on package versions
+# that have rotated out), then refreshes the Noctalia launcher menu.
+#
+# Run it in a real terminal: it prompts for sudo and for the upgrade. Safe to
+# re-run -- `--needed` skips whatever is already installed.
+#
+# Two tools need a manual step this deliberately will not force; it prints the
+# how-to for both at the end.
+#
+# Usage: blackarch-install-all
+# =============================================================================
+set -euo pipefail
+
+command -v pacman >/dev/null 2>&1 || {
+  echo "pacman not found -- not an Arch-family host" >&2
+  exit 1
+}
+
+mapfile -t pkgs < <(pacman -Sqg blackarch 2>/dev/null | sort -u)
+if [ "${#pkgs[@]}" -eq 0 ]; then
+  echo "the BlackArch repo is not configured -- run 'dotctl install' first" >&2
+  exit 1
+fi
+
+echo "==> sync + full upgrade first (answer the prompts; a stale DB 404s on install)"
+sudo pacman -Syu
+
+echo "==> installing ${#pkgs[@]} BlackArch packages one at a time (a failure skips only that one)"
+# One sudo wraps the whole loop (no per-package password prompt); the package
+# list is positional args, so pacman's stdin is free (</dev/null keeps it so).
+sudo bash -s -- "${pkgs[@]}" <<'ROOT'
+ok=0 fail=0
+for p in "$@"; do
+  if pacman -S --needed --noconfirm "$p" </dev/null; then ok=$((ok + 1)); else fail=$((fail + 1)); fi
+done
+printf '==> pacman done: %d installed/present, %d skipped\n' "$ok" "$fail"
+ROOT
+
+if command -v blackarch-launchers >/dev/null 2>&1; then
+  echo "==> refreshing the Noctalia launcher menu"
+  blackarch-launchers
+fi
+
+cat <<'NOTES'
+
+==> Two tools are left for you -- this will not force either:
+  * stepic, anti-xss need python2-pillow6, which conflicts with python2-pillow.
+    pillow6 Provides python2-pillow (same version), so the swap is safe:
+      sudo pacman -Rdd --noconfirm python2-pillow \
+        && sudo pacman -S --needed --noconfirm python2-pillow6 stepic anti-xss
+  * sentrypeer is skipped: its dep opendht-c re-ships simdutf's files (a
+    packaging bug; simdutf backs chromium and vte3). Build it in a clean chroot
+    if you need it, rather than --overwrite over system files.
+NOTES
