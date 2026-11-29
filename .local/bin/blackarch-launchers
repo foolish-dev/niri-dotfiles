@@ -57,19 +57,21 @@ rm -rf "$out"
 mkdir -p "$out"
 
 # write_desktop <file> <name> <comment> <exec> <icon> <categories> <keywords>
+# printf (a builtin), not `cat <<EOF`: at ~2600 entries a cat fork each is most
+# of the runtime.
 write_desktop() {
-  cat >"$out/$1" <<EOF
-[Desktop Entry]
-Type=Application
-Version=1.0
-Name=$2
-Comment=$3
-Exec=$4
-Icon=$5
-Terminal=false
-Categories=$6
-Keywords=$7
-EOF
+  printf '%s\n' \
+    '[Desktop Entry]' \
+    'Type=Application' \
+    'Version=1.0' \
+    "Name=$2" \
+    "Comment=$3" \
+    "Exec=$4" \
+    "Icon=$5" \
+    'Terminal=false' \
+    "Categories=$6" \
+    "Keywords=$7" \
+    >"$out/$1"
 }
 
 # ── Per-group installers ────────────────────────────────────────────────────
@@ -112,7 +114,7 @@ done < <(pacman -Qg 2>/dev/null)
 # skipped GUI app emits nothing.
 tools=0
 while IFS=$'\t' read -r pkg cmd; do
-  grps=$(printf '%s' "${pkg_groups[$pkg]}" | awk '{$1=$1};1')  # trim/normalize
+  grps=${pkg_groups[$pkg]# }  # values are " g1 g2"; strip the one leading space
   write_desktop \
     "blackarch-tool-$cmd.desktop" \
     "$cmd" \
@@ -145,3 +147,11 @@ done < <(
 )
 
 log "blackarch-launchers: wrote $installers group installers + $tools tool launchers to $out"
+
+# Refresh the XDG desktop database so a launcher that reads the cache (rather
+# than watching the directory, as Quickshell/Noctalia does) reflects the added
+# and removed entries at once. Best-effort; absent on a box without
+# desktop-file-utils.
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database "${out%/*}" >/dev/null 2>&1 || true
+fi
