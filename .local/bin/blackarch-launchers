@@ -103,28 +103,15 @@ while read -r grp pkg; do
   pkg_groups[$pkg]="${pkg_groups[$pkg]:-} $short"
 done < <(pacman -Qg 2>/dev/null)
 
+# A single `pacman -Ql` over every candidate (xargs batches a huge list),
+# parsed in one awk pass -- instead of a `pacman -Ql` fork per package, which
+# at ~2800 installed tools took minutes. Per package the awk drops it if it
+# ships its own /share/applications/*.desktop (a GUI app already in the
+# launcher), else picks its executable (the namesake binary, or the first
+# /usr/*bin entry) and emits "<pkg><TAB><binary>". A library-only package or a
+# skipped GUI app emits nothing.
 tools=0
-for pkg in "${!pkg_groups[@]}"; do
-  mapfile -t files < <(pacman -Ql "$pkg" 2>/dev/null | awk '{print $2}')
-  # A package that ships its own .desktop is a GUI app already in the launcher;
-  # leave it alone rather than duplicate it or wrap a GUI in a held terminal.
-  if printf '%s\n' "${files[@]}" | grep -qE '/share/applications/[^/]+\.desktop$'; then
-    continue
-  fi
-  # Its executables. A library-only package has none -- nothing to launch.
-  mapfile -t bins < <(printf '%s\n' "${files[@]}" | grep -E '^/usr/s?bin/[^/]+$')
-  [ "${#bins[@]}" -eq 0 ] && continue
-  # Prefer the executable named exactly like the package; else the first.
-  chosen=""
-  for b in "${bins[@]}"; do
-    if [ "${b##*/}" = "$pkg" ]; then
-      chosen=$b
-      break
-    fi
-  done
-  [ -z "$chosen" ] && chosen=${bins[0]}
-  cmd=${chosen##*/}
-
+while IFS=$'\t' read -r pkg cmd; do
   grps=$(printf '%s' "${pkg_groups[$pkg]}" | awk '{$1=$1};1')  # trim/normalize
   write_desktop \
     "blackarch-tool-$cmd.desktop" \
@@ -135,6 +122,26 @@ for pkg in "${!pkg_groups[@]}"; do
     "System;Security;" \
     "blackarch;pentest;security;${grps// /;};"
   tools=$((tools + 1))
-done
+done < <(
+  printf '%s\n' "${!pkg_groups[@]}" | xargs -r pacman -Ql 2>/dev/null | awk '
+    {
+      pkg  = $1
+      path = substr($0, index($0, " ") + 1)
+      if (path ~ /\/share\/applications\/[^/]+\.desktop$/)
+        gui[pkg] = 1
+      else if (path ~ /^\/usr\/s?bin\/[^/]+$/) {
+        bin = path; sub(/.*\//, "", bin)
+        if (!(pkg in firstbin)) firstbin[pkg] = bin
+        if (bin == pkg) exactbin[pkg] = bin
+      }
+    }
+    END {
+      for (pkg in firstbin) {
+        if (pkg in gui) continue
+        print pkg "\t" ((pkg in exactbin) ? exactbin[pkg] : firstbin[pkg])
+      }
+    }
+  '
+)
 
 log "blackarch-launchers: wrote $installers group installers + $tools tool launchers to $out"

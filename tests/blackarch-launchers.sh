@@ -30,7 +30,7 @@ trap cleanup EXIT INT TERM
 # The real tools the generator (and the fake pacman) call, and nothing else.
 REAL="$WORK/real"
 mkdir -p "$REAL"
-for t in awk sort grep mkdir rm cat; do
+for t in awk sort grep mkdir rm cat xargs; do
   ln -s "$(command -v "$t")" "$REAL/$t"
 done
 
@@ -44,7 +44,9 @@ mkdir -p "$FAKES"
 case "$1" in
   -Sg) cat "$PAC_SG" ;;
   -Qg) cat "$PAC_QG" ;;
-  -Ql) cat "$PAC_QL_DIR/$2" 2>/dev/null || true ;;
+  # -Ql takes one or many packages (the generator batches them); emit each
+  # package's "pkg /path" fixture, like real pacman -Ql over several targets.
+  -Ql) shift; for p in "$@"; do cat "$PAC_QL_DIR/$p" 2>/dev/null || true; done ;;
   *)   exit 2 ;;
 esac
 EOF
