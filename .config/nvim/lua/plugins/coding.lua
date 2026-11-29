@@ -258,8 +258,12 @@ return {
   -- ── venv-selector: pick a Python venv per project ──────────────────────
   {
     "linux-cultist/venv-selector.nvim",
-    -- Its default branch again: `regexp` ends in a commit that only raises an
-    -- error on every Python buffer, telling users to move to `main`.
+    -- Pin `main` explicitly. This plugin's default branch is volatile: the old
+    -- default `regexp` ended on a commit that only raised an error on every
+    -- Python buffer, telling users to move to `main`. Upstream has since made
+    -- `main` the default, but pinning stops a future default-branch flip from
+    -- regressing it — the same reason telescope/neo-tree/harpoon pin above.
+    branch = "main",
     dependencies = { "neovim/nvim-lspconfig", "nvim-telescope/telescope.nvim", "mfussenegger/nvim-dap-python" },
     ft   = "python",
     cmd  = "VenvSelect",
