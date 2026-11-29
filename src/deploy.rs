@@ -659,6 +659,7 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
             for (gtk_key, schema_key) in [
                 ("gtk-icon-theme-name", "icon-theme"),
                 ("gtk-theme-name", "gtk-theme"),
+                ("gtk-font-name", "font-name"),
                 ("gtk-cursor-theme-name", "cursor-theme"),
                 ("gtk-cursor-theme-size", "cursor-size"),
             ] {
@@ -813,6 +814,7 @@ mod tests {
         let ini = "[Settings]\n\
                    gtk-theme-name=Tokyonight-Dark\n\
                    gtk-icon-theme-name=Papirus-Dark\n\
+                   gtk-font-name=Cantarell 11\n\
                    gtk-cursor-theme-name=Bibata-Modern-Classic\n\
                    gtk-cursor-theme-size=24\n";
         assert_eq!(
@@ -827,13 +829,18 @@ mod tests {
             gtk_setting(ini, "gtk-cursor-theme-name").as_deref(),
             Some("Bibata-Modern-Classic")
         );
+        // a value with a space survives intact (font name)
+        assert_eq!(
+            gtk_setting(ini, "gtk-font-name").as_deref(),
+            Some("Cantarell 11")
+        );
         // a numeric value (cursor size) comes back as its string, for gsettings
         assert_eq!(
             gtk_setting(ini, "gtk-cursor-theme-size").as_deref(),
             Some("24")
         );
         // absent key
-        assert_eq!(gtk_setting(ini, "gtk-font-name"), None);
+        assert_eq!(gtk_setting(ini, "no-such-key"), None);
         // spaces around '=' are trimmed
         assert_eq!(
             gtk_setting("gtk-icon-theme-name =  Foo ", "gtk-icon-theme-name").as_deref(),
