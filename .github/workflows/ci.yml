@@ -116,6 +116,9 @@ jobs:
       # The README advertises exact tallies ("34 LSPs", ...) whose only source
       # of truth is the Neovim config; this fails when the two drift apart.
       - run: tests/readme-counts.sh
+      # The tests/ layout block in the README says "all run in CI"; this fails
+      # if that listing and the actual tests/*.{sh,py} files drift apart.
+      - run: tests/readme-tree.sh
       # The HexStrike Host guard against a real Flask, the version HexStrike's
       # venv runs. A venv because ubuntu's system Python is externally managed;
       # REQUIRE_FLASK so a failed install fails the step instead of skipping it.
