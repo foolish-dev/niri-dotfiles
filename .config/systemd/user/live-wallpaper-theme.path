@@ -1,0 +1,18 @@
+[Unit]
+Description=Watch the Noctalia video-wallpaper assignment and resync grogu
+# Noctalia's wallpaper_changed hook rethemes on every IMAGE change, but the
+# Video Wallpaper plugin plays an mp4 without firing it. The plugin records the
+# current clip in assignments.json, so watching that file closes the gap: pick
+# a new live wallpaper and the palette follows, hands-free.
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Path]
+# Rewritten by the plugin on every assignment change. PathChanged catches the
+# atomic replace (temp + rename); PathModified catches an in-place rewrite.
+PathChanged=%h/.local/state/noctalia/mpvpaper/assignments.json
+PathModified=%h/.local/state/noctalia/mpvpaper/assignments.json
+Unit=live-wallpaper-theme.service
+
+[Install]
+WantedBy=default.target

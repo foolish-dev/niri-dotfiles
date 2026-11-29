@@ -11,34 +11,67 @@
 #
 # Usage:
 #   live-wallpaper-theme <video>   # theme from this clip
-#   live-wallpaper-theme           # theme from the newest clip in the dir
+#   live-wallpaper-theme           # theme from the plugin's current pick,
+#                                  #   else the newest clip in the dir
+#   live-wallpaper-theme --active  # theme from the plugin's current pick only,
+#                                  #   no-op if no video is assigned (the mode
+#                                  #   the live-wallpaper-theme.path unit uses)
 #
 # The clip directory defaults to ~/Videos/wallpapers (point the Noctalia
 # plugin's video_directory at the same place); override with
-# LIVE_WALLPAPER_DIR. Pick the actual video in the plugin's picker, then run
-# this with the same file.
+# LIVE_WALLPAPER_DIR. The current pick is read from the plugin's
+# assignments.json, so a bare run resyncs whatever is playing.
 set -euo pipefail
 
 grogu="$HOME/.cargo/bin/grogu"
 dir="${LIVE_WALLPAPER_DIR:-$HOME/Videos/wallpapers}"
 cache="$HOME/.cache/grogu"
 frame="$cache/live-frame.png"
+assign="${NOCTALIA_MPVPAPER_ASSIGNMENTS:-$HOME/.local/state/noctalia/mpvpaper/assignments.json}"
 
 command -v ffmpeg >/dev/null 2>&1 || { echo "live-wallpaper-theme: ffmpeg not on PATH" >&2; exit 1; }
 command -v ffprobe >/dev/null 2>&1 || { echo "live-wallpaper-theme: ffprobe not on PATH" >&2; exit 1; }
 [ -x "$grogu" ] || { echo "live-wallpaper-theme: grogu not found at $grogu" >&2; exit 1; }
 
-video="${1:-}"
+# The clip the Noctalia Video Wallpaper plugin currently has assigned (the
+# all-outputs "*" entry, else the first per-output one). Empty when nothing is
+# assigned or jq is missing.
+noctalia_assigned() {
+  command -v jq >/dev/null 2>&1 || return 0
+  [ -r "$assign" ] || return 0
+  jq -r '.assignments["*"] // (.assignments | to_entries | map(.value)[0]) // empty' \
+     "$assign" 2>/dev/null
+}
+
+active_only=false
+video=""
+case "${1:-}" in
+  --active) active_only=true ;;
+  '')       ;;
+  -*)       echo "live-wallpaper-theme: unknown option: $1" >&2; exit 2 ;;
+  *)        video="$1" ;;
+esac
+
+# Resolve the clip: explicit path wins; else the plugin's current pick; else
+# (manual runs only) the newest clip in the directory.
 if [ -z "$video" ]; then
-  # Newest clip in the wallpaper dir, by mtime.
+  video="$(noctalia_assigned)"
+  [ -n "$video" ] && [ ! -f "$video" ] && video=""
+fi
+if [ -z "$video" ] && ! "$active_only"; then
   video=$(find "$dir" -maxdepth 1 -type f \
             \( -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.mov' \) \
             -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -n1 | cut -d' ' -f2-)
 fi
-if [ -z "$video" ] || [ ! -f "$video" ]; then
+if [ -z "$video" ]; then
+  if "$active_only"; then
+    echo "live-wallpaper-theme: no active video wallpaper -- nothing to resync"
+    exit 0
+  fi
   echo "live-wallpaper-theme: no video found -- pass a path or put clips in $dir" >&2
   exit 1
 fi
+[ -f "$video" ] || { echo "live-wallpaper-theme: not a file: $video" >&2; exit 1; }
 
 # Sample a frame at 40% of the clip: past any fade-in, before any fade-out.
 dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$video" 2>/dev/null || echo 0)

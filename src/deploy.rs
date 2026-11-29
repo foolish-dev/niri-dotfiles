@@ -629,6 +629,20 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
         Path::new("/usr/bin/fwupdmgr"),
         "run `dotctl install` to pacman -S fwupd",
     );
+    // Keep the palette in step with live (video) wallpapers. Noctalia's
+    // wallpaper_changed hook rethemes on image changes, but the Video Wallpaper
+    // plugin plays an mp4 without firing it; the .path unit watches the
+    // plugin's assignment file and runs live-wallpaper-theme (both just linked)
+    // so a video switch repaints the desktop the same way. The *path* unit is
+    // what gets enabled — live-wallpaper-theme.service has no [Install] and
+    // exists only as the path's Unit=. The prereq is mpvpaper, the player the
+    // plugin needs, so a box without it stays dormant instead of watching a
+    // file that will never change.
+    enable_user_unit(
+        "live-wallpaper-theme.path",
+        Path::new("/usr/bin/mpvpaper"),
+        "install mpvpaper (pacman -S mpvpaper) and enable Noctalia's Video Wallpaper plugin",
+    );
 
     // Regenerate the BlackArch launcher entries from this box's installed tools
     // and the groups the repo offers, so Noctalia's launcher can browse and

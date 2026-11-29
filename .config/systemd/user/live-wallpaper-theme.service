@@ -1,0 +1,12 @@
+[Unit]
+Description=Resync the grogu palette from the active Noctalia video wallpaper
+# Triggered by live-wallpaper-theme.path when the Video Wallpaper plugin's
+# assignment changes. --active themes from the clip that is actually playing
+# and no-ops when none is assigned, so clearing a video (Noctalia restores its
+# image wallpaper and its own wallpaper_changed hook runs grogu) is left alone.
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/live-wallpaper-theme --active
