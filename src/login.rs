@@ -263,6 +263,42 @@ pub(crate) fn setup_noctalia_login() -> Result<()> {
         ));
     }
 
+    // Let grogu keep the greeter in sync without sudo. Run as the user from
+    // Noctalia's wallpaper hook, grogu retints the noctalia theme's `theme.conf`
+    // and copies the current wallpaper into `Assets/background.png` — but
+    // sddm-theme-noctalia-git ships both root-owned, and a package update resets
+    // them, so re-assert the writable perms grogu documents on every install.
+    // theme.conf stays root-owned 666 (a config it edits); background.png is
+    // chowned to the user, 644 (an asset it overwrites). Best-effort: on failure
+    // the login screen just won't track the wallpaper until the next install.
+    let greeter = std::path::Path::new("/usr/share/sddm/themes/noctalia");
+    if greeter.is_dir() {
+        let conf = greeter.join("theme.conf");
+        if conf.is_file() {
+            let p = conf.to_string_lossy().into_owned();
+            if let Err(e) = run("sudo", &["chmod", "666", &p]) {
+                warn(&format!(
+                    "could not make {p} writable: {e} — grogu can't retint the login screen"
+                ));
+            }
+        }
+        let bg = greeter.join("Assets/background.png");
+        if bg.is_file() {
+            let p = bg.to_string_lossy().into_owned();
+            let user = std::env::var("USER").unwrap_or_default();
+            let res = if user.is_empty() {
+                run("sudo", &["chmod", "666", &p])
+            } else {
+                run("sudo", &["chown", &user, &p]).and_then(|()| run("sudo", &["chmod", "644", &p]))
+            };
+            if let Err(e) = res {
+                warn(&format!(
+                    "could not make {p} user-writable: {e} — the login screen won't track the wallpaper"
+                ));
+            }
+        }
+    }
+
     match login_action(current_display_manager(), greetd_replaceable) {
         LoginAction::AlreadySddm => ok("sddm is already the active display manager"),
         LoginAction::OtherDm(other) => warn(&format!(
