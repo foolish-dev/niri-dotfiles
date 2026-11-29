@@ -646,8 +646,45 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
         }
     }
 
+    // gsettings' icon-theme is what non-GTK shells read -- Noctalia resolves app
+    // icons through it, not through the GTK settings.ini this repo tracks. A
+    // fresh account leaves gsettings at its default (Adwaita) while the tracked
+    // config sets Papirus-Dark, so the shell renders with Adwaita and every icon
+    // Adwaita lacks (all ~2600 BlackArch launcher entries among them) falls back.
+    // Mirror the tracked gtk-icon-theme-name into gsettings so the two agree.
+    // Best-effort: no gsettings, no schema, or no gtk file -> warn and move on.
+    if command_exists("gsettings") {
+        if let Ok(ini) = fs::read_to_string(repo.join(".config/gtk-3.0/settings.ini")) {
+            if let Some(theme) = gtk_setting(&ini, "gtk-icon-theme-name") {
+                match run(
+                    "gsettings",
+                    &["set", "org.gnome.desktop.interface", "icon-theme", &theme],
+                ) {
+                    Ok(()) => ok(&format!(
+                        "gsettings icon-theme = {theme} (matches the GTK config)"
+                    )),
+                    Err(e) => warn(&format!("gsettings icon-theme not set to {theme}: {e}")),
+                }
+            }
+        }
+    }
+
     ok("Deploy complete");
     Ok(())
+}
+
+/// Pull a `key=value` out of a GTK `settings.ini`, trimming whitespace around
+/// both. Returns the first match's value, or None when the key is absent or its
+/// value is empty.
+fn gtk_setting(contents: &str, key: &str) -> Option<String> {
+    contents.lines().find_map(|line| {
+        let (k, v) = line.split_once('=')?;
+        if k.trim() != key {
+            return None;
+        }
+        let v = v.trim();
+        (!v.is_empty()).then(|| v.to_string())
+    })
 }
 
 /// `systemctl --user enable --now UNIT`, but first verify the unit's
@@ -761,6 +798,38 @@ mod tests {
     use std::env;
     use std::path::PathBuf;
     use tempfile::TempDir;
+
+    #[test]
+    fn gtk_setting_reads_a_value_and_handles_the_edges() {
+        let ini = "[Settings]\n\
+                   gtk-theme-name=Tokyonight-Dark\n\
+                   gtk-icon-theme-name=Papirus-Dark\n";
+        assert_eq!(
+            gtk_setting(ini, "gtk-icon-theme-name").as_deref(),
+            Some("Papirus-Dark")
+        );
+        assert_eq!(
+            gtk_setting(ini, "gtk-theme-name").as_deref(),
+            Some("Tokyonight-Dark")
+        );
+        // absent key
+        assert_eq!(gtk_setting(ini, "gtk-cursor-theme-name"), None);
+        // spaces around '=' are trimmed
+        assert_eq!(
+            gtk_setting("gtk-icon-theme-name =  Foo ", "gtk-icon-theme-name").as_deref(),
+            Some("Foo")
+        );
+        // an empty value is not a theme
+        assert_eq!(
+            gtk_setting("gtk-icon-theme-name=", "gtk-icon-theme-name"),
+            None
+        );
+        // a key that only shares a prefix must not match
+        assert_eq!(
+            gtk_setting("gtk-icon-theme-name-x=Bar", "gtk-icon-theme-name"),
+            None
+        );
+    }
 
     // ── link_item ────────────────────────────────────────────────────────
     //
