@@ -263,38 +263,68 @@ pub(crate) fn setup_noctalia_login() -> Result<()> {
         ));
     }
 
-    // Let grogu keep the greeter in sync without sudo. Run as the user from
-    // Noctalia's wallpaper hook, grogu retints the noctalia theme's `theme.conf`
-    // and copies the current wallpaper into `Assets/background.png` — but
-    // sddm-theme-noctalia-git ships both root-owned, and a package update resets
-    // them, so re-assert the writable perms grogu documents on every install.
-    // theme.conf stays root-owned 666 (a config it edits); background.png is
-    // chowned to the user, 644 (an asset it overwrites). Best-effort: on failure
-    // the login screen just won't track the wallpaper until the next install.
+    // Greeter sync vs. pin. By default grogu keeps the SDDM greeter in step with
+    // the wallpaper: run as the user from Noctalia's hook, it retints the noctalia
+    // theme's `theme.conf` and copies the current wallpaper into
+    // `Assets/background.png`. sddm-theme-noctalia-git ships both root-owned and a
+    // package update resets them, so re-assert the writable perms grogu documents
+    // on every install — theme.conf root-owned 666 (a config it edits),
+    // background.png chowned to the user + 644 (an asset it overwrites).
+    //
+    // Unless the greeter is PINNED: `~/.config/noctalia/greeter-pinned` means the
+    // user has locked the login to a fixed wallpaper (root-owned, read-only to
+    // grogu). Then do the opposite and re-assert the LOCK, so a package update
+    // that re-opened the files can't let the next wallpaper change overwrite the
+    // pinned login. Remove that marker to resume live tracking. Best-effort both
+    // ways: a failure just leaves the login as it was until the next install.
     let greeter = std::path::Path::new("/usr/share/sddm/themes/noctalia");
     if greeter.is_dir() {
+        let pinned = std::env::var("HOME")
+            .map(|h| {
+                std::path::Path::new(&h)
+                    .join(".config/noctalia/greeter-pinned")
+                    .exists()
+            })
+            .unwrap_or(false);
         let conf = greeter.join("theme.conf");
-        if conf.is_file() {
-            let p = conf.to_string_lossy().into_owned();
-            if let Err(e) = run("sudo", &["chmod", "666", &p]) {
-                warn(&format!(
-                    "could not make {p} writable: {e} — grogu can't retint the login screen"
-                ));
-            }
-        }
         let bg = greeter.join("Assets/background.png");
-        if bg.is_file() {
-            let p = bg.to_string_lossy().into_owned();
-            let user = std::env::var("USER").unwrap_or_default();
-            let res = if user.is_empty() {
-                run("sudo", &["chmod", "666", &p])
-            } else {
-                run("sudo", &["chown", &user, &p]).and_then(|()| run("sudo", &["chmod", "644", &p]))
-            };
-            if let Err(e) = res {
-                warn(&format!(
-                    "could not make {p} user-writable: {e} — the login screen won't track the wallpaper"
-                ));
+        if pinned {
+            info(
+                "SDDM greeter is pinned (~/.config/noctalia/greeter-pinned) — locking it read-only",
+            );
+            for f in [&conf, &bg] {
+                if f.is_file() {
+                    let p = f.to_string_lossy().into_owned();
+                    if let Err(e) = run("sudo", &["chown", "root:root", &p])
+                        .and_then(|()| run("sudo", &["chmod", "644", &p]))
+                    {
+                        warn(&format!("could not lock pinned greeter file {p}: {e}"));
+                    }
+                }
+            }
+        } else {
+            if conf.is_file() {
+                let p = conf.to_string_lossy().into_owned();
+                if let Err(e) = run("sudo", &["chmod", "666", &p]) {
+                    warn(&format!(
+                        "could not make {p} writable: {e} — grogu can't retint the login screen"
+                    ));
+                }
+            }
+            if bg.is_file() {
+                let p = bg.to_string_lossy().into_owned();
+                let user = std::env::var("USER").unwrap_or_default();
+                let res = if user.is_empty() {
+                    run("sudo", &["chmod", "666", &p])
+                } else {
+                    run("sudo", &["chown", &user, &p])
+                        .and_then(|()| run("sudo", &["chmod", "644", &p]))
+                };
+                if let Err(e) = res {
+                    warn(&format!(
+                        "could not make {p} user-writable: {e} — the login screen won't track the wallpaper"
+                    ));
+                }
             }
         }
     }
