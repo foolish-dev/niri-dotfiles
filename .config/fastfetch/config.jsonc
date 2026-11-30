@@ -14,10 +14,12 @@
   // Torch emblem as coloured braille (20x16, total render ~68 cols so it fits
   // narrow/split terminals). Plain text + ANSI, so it renders everywhere —
   // kitty, ghostty, inside tmux, and a bare TTY — no image protocol needed.
-  // Regenerated from thanatos-torch.png (kept alongside as the source).
+  // grogu recolours the braille to each wallpaper's hue, writing grogu-logo.txt
+  // (gitignored); thanatos-torch-braille.txt is grogu's crimson source and the
+  // pre-grogu fallback (dotctl deploy seeds grogu-logo.txt from it).
   "logo": {
     "type": "file-raw",
-    "source": "~/.config/fastfetch/thanatos-torch-braille.txt",
+    "source": "~/.config/fastfetch/grogu-logo.txt",
     "padding": {
       "top": 1,
       "left": 2,

@@ -20,6 +20,10 @@
 # (.gitconfig names it; thanatos_night.tmTheme is the committed fallback)
 .config/bat/themes/grogu.tmTheme
 
+# fastfetch — grogu recolours the torch braille to the wallpaper hue at runtime
+# (config.jsonc names it; thanatos-torch-braille.txt is the source + fallback)
+.config/fastfetch/grogu-logo.txt
+
 # Go — local telemetry counters, per-machine
 .config/go/
 

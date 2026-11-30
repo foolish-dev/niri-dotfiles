@@ -570,6 +570,19 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
             ));
         }
     }
+
+    // fastfetch's logo (config.jsonc) points at grogu-logo.txt, which grogu
+    // recolours to each wallpaper's hue; seed it from the committed crimson
+    // braille so the torch shows before grogu's first run.
+    let ff_logo = repo.join(".config/fastfetch/grogu-logo.txt");
+    let ff_src = repo.join(".config/fastfetch/thanatos-torch-braille.txt");
+    if !ff_logo.exists() && ff_src.exists() {
+        match fs::copy(&ff_src, &ff_logo) {
+            Ok(_) => ok("Seeded fastfetch grogu-logo.txt (grogu recolours it per pick)"),
+            Err(e) => warn(&format!("fastfetch logo seed failed: {e}")),
+        }
+    }
+
     let h = home.to_path_buf();
 
     if let Err(e) = run("systemctl", &["--user", "daemon-reload"]) {
