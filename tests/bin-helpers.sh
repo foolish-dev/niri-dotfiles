@@ -2,14 +2,14 @@
 # =============================================================================
 # tests/bin-helpers.sh -- the small .local/bin helpers no other suite covers
 #
-# sddm-theme writes the login screen's config through sudo; gclone and proj
-# drive git and fzf; hexstrike-mcp is the stdio bridge two MCP
+# sddm-theme writes the login screen's config through sudo; gclone, proj and
+# dev drive git, fzf and tmux; hexstrike-mcp is the stdio bridge two MCP
 # clients start; cheat documents keybinds that can drift from the configs;
 # colorblocks, colorbars and pipes paint the terminal.
 #
 # Each runs for real, against stand-ins on a PATH that holds nothing else,
 # with a HOME, a working directory and a filesystem root made for the case.
-# No case can reach the real /etc, sudo or the network.
+# No case can reach the real /etc, a real tmux server, sudo or the network.
 #
 # Usage: tests/bin-helpers.sh
 # =============================================================================
@@ -60,6 +60,8 @@ fake() {  # fake <name> <body line>...
   fake git \
     '[[ "${GIT_RC:-0}" == 0 ]] || exit "$GIT_RC"' \
     'mkdir -p "$(basename "${*: -1}" .git)"'
+  # Every session exists only if $TMUX_HAS says so.
+  fake tmux '[[ "$1" == has-session ]] && exit "${TMUX_HAS:-1}"' 'exit 0'
   fake tput 'case "$1" in cols) echo 120 ;; lines) echo 40 ;; esac'
   fake fake-shell 'echo "shell in $PWD" >>'"\"$CALLS\""
 }
@@ -105,6 +107,16 @@ run() {
   OUT="$(cd "$CWD" && env -i HOME="$FHOME" PATH="$CASE_PATH" SHELL="$FAKES/fake-shell" \
     TERM=dumb "${vars[@]}" "$BASH_BIN" "$BIN/$script" "$@" 2>&1)" || RC=$?
   OUT="$(printf '%s\n' "$OUT" | sed "s/$(printf '\033')\[[0-9;]*m//g")"
+}
+
+# A PATH with every stand-in but one.
+path_without() {
+  local dir="$WORK/path-without.$CASES" f
+  mkdir -p "$dir"
+  for f in "$FAKES"/*; do
+    [[ "${f##*/}" == "$1" ]] || ln -s "$f" "$dir/${f##*/}"
+  done
+  CASE_PATH="$dir:$REAL"
 }
 
 expect_rc() { [[ "$RC" == "$1" ]] || note "expected rc $1, got $RC"; }
@@ -251,10 +263,54 @@ run proj -- tool
 expect_call "--query=tool"
 end_case
 
-start_case "proj_opens_the_selected_project_in_a_shell"
+start_case "proj_inside_tmux_opens_a_session_named_after_the_repo"
 seed_projects
-run proj
-expect_call "shell in $FHOME/Projects/my.app"
+run proj TMUX=1
+expect_rc 0
+expect_call "tmux new-session -ds my_app -c $FHOME/Projects/my.app"
+expect_call "tmux switch-client -t my_app"
+expect_no_call "shell in"
+end_case
+
+start_case "proj_inside_tmux_switches_to_an_existing_session"
+seed_projects
+run proj TMUX=1 TMUX_HAS=0
+expect_call "tmux switch-client -t my_app"
+expect_no_call "new-session"
+end_case
+
+# =============================================================================
+# dev
+# =============================================================================
+start_case "dev_without_tmux_says_so"
+path_without tmux
+run dev
+expect_rc 1
+expect_out "tmux not installed"
+end_case
+
+start_case "dev_attaches_to_an_existing_session_without_rebuilding_it"
+run dev TMUX_HAS=0 -- work "$CWD"
+expect_rc 0
+[[ "$(calls)" == $'tmux has-session -t=work\ntmux attach-session -t work' ]] ||
+  note "expected has-session then attach, nothing else"
+end_case
+
+start_case "dev_builds_the_editor_layout_in_a_new_session"
+run dev -- my.app "$CWD"
+expect_rc 0
+expect_call "tmux new-session -d -s my_app -c $CWD -x 120 -y 40"
+expect_call "tmux split-window -h -t my_app:1 -c $CWD -l 35%"
+expect_call "tmux split-window -v -t my_app:1.2 -c $CWD -l 40%"
+expect_call "tmux send-keys -t my_app:1.1 nvim . Enter"
+expect_call "tmux attach-session -t my_app"
+end_case
+
+# The directory's own name, with tmux's forbidden dot made an underscore.
+start_case "dev_defaults_to_the_current_directory"
+run dev
+SESSION_NAME="${CWD##*/}"
+expect_call "tmux new-session -d -s ${SESSION_NAME//./_} -c $CWD"
 end_case
 
 # =============================================================================
@@ -281,7 +337,7 @@ start_case "every_topic_cheats_help_lists_has_its_own_sheet"
 run cheat -- help
 HELP="$OUT"
 mapfile -t TOPICS < <(printf '%s\n' "$HELP" | sed -n 's/^  cheat \([a-z]*\) .*/\1/p')
-((${#TOPICS[@]} >= 9)) || note "found only ${#TOPICS[@]} topics in the help"
+((${#TOPICS[@]} >= 10)) || note "found only ${#TOPICS[@]} topics in the help"
 for t in "${TOPICS[@]}"; do
   run cheat -- "$t"
   [[ -n "$OUT" && "$OUT" != "$HELP" ]] || note "cheat $t falls through to the help"
@@ -295,6 +351,31 @@ for pair in ba:blackarch pe:privesc activedirectory:ad; do
   run cheat -- "${pair#*:}"
   [[ "$short" == "$OUT" ]] || note "cheat ${pair%%:*} differs from cheat ${pair#*:}"
 done
+end_case
+
+start_case "the_tmux_sheet_names_only_keys_tmux_conf_leaves_bound"
+TMUX_CONF="$REPO_ROOT/.config/tmux/tmux.conf"
+declare -A BOUND=() UNBOUND=()
+while read -r cmd a b _; do
+  case "$cmd" in
+    bind | bind-key)
+      [[ "$a" == -r ]] && a="$b"
+      [[ "$a" == -T ]] || BOUND["$a"]=1
+      ;;
+    unbind | unbind-key)
+      a="${a#\'}"
+      UNBOUND["${a%\'}"]=1
+      ;;
+  esac
+done <"$TMUX_CONF"
+# tmux's own bindings for the keys the sheet relies on.
+declare -A DEFAULTS=([c]=1 [d]=1 [n]=1 [p]=1 [s]=1 ['$']=1)
+run cheat -- tmux
+while read -r key; do
+  [[ -n "${BOUND[$key]:-}" ]] && continue
+  [[ -n "${DEFAULTS[$key]:-}" && -z "${UNBOUND[$key]:-}" ]] && continue
+  note "the sheet advertises C-a $key, which tmux.conf neither binds nor leaves at its default"
+done < <(printf '%s\n' "$OUT" | sed -n 's/^  C-a \([^ ]*\) .*/\1/p' | tr '/' '\n')
 end_case
 
 start_case "the_nvim_sheet_names_only_keys_the_config_maps"

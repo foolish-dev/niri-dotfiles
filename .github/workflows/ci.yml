@@ -81,7 +81,7 @@ jobs:
           echo "$SHELLCHECK_SHA256  $RUNNER_TEMP/shellcheck.tar.xz" | sha256sum -c -
           tar -xJf "$RUNNER_TEMP/shellcheck.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/shellcheck-$SHELLCHECK_VERSION" >> "$GITHUB_PATH"
-      - run: shellcheck --version && shellcheck install.sh .local/bin/* tests/*.sh docs/*.sh
+      - run: shellcheck --version && shellcheck install.sh .local/bin/* tests/*.sh .config/tmux/scripts/*.sh docs/*.sh
       # `hexstrike-assert-loopback` is the one script whose failure mode is an
       # unauthenticated command API left reachable, so its behaviour is pinned
       # rather than only linted. The suite is hermetic — a fake `ss` first on
@@ -100,9 +100,9 @@ jobs:
       # server. The shipped notify() against a fake notify-send.
       - run: tests/fwupd-check.sh
       # The small .local/bin helpers: sddm-theme writes the login screen's config
-      # through sudo, gclone/proj drive git and fzf, hexstrike-mcp is
+      # through sudo, gclone/proj/dev drive git, fzf and tmux, hexstrike-mcp is
       # the bridge two MCP clients start, cheat documents keybinds that can drift.
-      # Stand-ins for every tool; nothing reaches /etc or the network.
+      # Stand-ins for every tool; nothing reaches /etc, tmux or the network.
       - run: tests/bin-helpers.sh
       # blackarch-launchers generates the Noctalia launcher's BlackArch menu; its
       # edges are what matter (only blackarch* groups, only installed tools with a
@@ -148,9 +148,9 @@ jobs:
     container: archlinux:latest@sha256:375a401bb3c6376b37f40b6dfa25067db37ec78d0b7af67ae6315f43a0184a9d
     steps:
       # git before checkout, or actions/checkout fetches a tarball and the
-      # suite's `git ls-files` has no repo. zsh for the still-tracked .zshrc
-      # fallback.
-      - run: pacman -Syu --noconfirm --needed git niri kitty zsh luajit python python-yaml systemd
+      # suite's `git ls-files` has no repo. zsh because tmux.conf names it as
+      # the default shell, which tmux checks when the file is sourced.
+      - run: pacman -Syu --noconfirm --needed git niri kitty tmux zsh luajit python python-yaml systemd
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The workspace belongs to the runner's user; the container runs as root.
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"

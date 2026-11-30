@@ -61,11 +61,11 @@ end    = ["tray", "notifications", "battery", "volume", "brightness", "control-c
 [hooks]
 # Repaint the desktop from each new wallpaper: grogu (0.2+, which `dotctl
 # install` ensures) rewrites the palette and has this shell reload it, and
-# --reload repaints running kitty and teleia.
-wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --no-tmux --extract="$NOCTALIA_WALLPAPER_PATH" --reload'
+# --reload repaints running kitty, tmux and teleia.
+wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --extract="$NOCTALIA_WALLPAPER_PATH" --reload'
 # A fresh clone has no palette until that first runs, so make one from the
 # wallpaper on screen; --extract with no path asks this shell for it.
-started = '[ -e "$HOME/.config/noctalia/palettes/Grogu.json" ] || "$HOME/.cargo/bin/grogu" apply --no-tmux --extract --reload'
+started = '[ -e "$HOME/.config/noctalia/palettes/Grogu.json" ] || "$HOME/.cargo/bin/grogu" apply --extract --reload'
 
 # Bar control-center ("home") button -> thanatos torch. The launcher/search
 # widget keeps its default glyph.

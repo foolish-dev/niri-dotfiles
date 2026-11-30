@@ -14,7 +14,7 @@
 # they are always parsed. The rest need a tool this suite will not install and
 # so gates on: `niri validate` for KDL, LuaJIT -- standalone or the copy inside
 # nvim -- for Lua, `systemd-analyze verify` for units, PyYAML for YAML, and
-# kitty's own parser for its config. Where the tool is missing
+# kitty's and tmux's own parsers for their configs. Where the tool is missing
 # the files are named in an explicit SKIP giving the reason, because the
 # failure this file exists to prevent is a green run that quietly checked
 # nothing. REQUIRE_PARSERS=1 makes each such SKIP a FAIL: CI sets it in an
@@ -299,6 +299,24 @@ check_kitty() {  # check_kitty <path>
   fi
 }
 
+# tmux, executed rather than only parsed: parsing alone cannot tell a real
+# option from a typo. A throwaway server on its own socket starts with no
+# config, then the file is sourced into it as a command, and errors from a
+# command-line source-file come back to this client (rc 1, a line each), where
+# a startup config's errors would wait for an attach that never comes.
+check_tmux() {  # check_tmux <path>
+  local out sock="config-syntax-$$"
+  present "$1" || return 0
+  if out="$(env -u TMUX tmux -L "$sock" -f /dev/null new-session -d -s check "sleep 30" \; \
+    source-file "$1" 2>&1)"; then
+    ok "$1"
+  else
+    bad "$1" "$out"
+  fi
+  env -u TMUX tmux -L "$sock" kill-server 2>/dev/null || true
+  rm -f "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)/$sock"
+}
+
 # PyYAML, probed the same way and for the same reason. It is not stdlib, and
 # this suite installs nothing, so a runner without it gets a SKIP naming the
 # files rather than a silent pass.
@@ -418,6 +436,13 @@ while IFS= read -r -d '' f; do
         check_kitty "$f"
       else
         missing_tool "$f" "kitty not installed; its own loader is the only parser for its dialect"
+      fi
+      ;;
+    .config/tmux/*)
+      if command -v tmux >/dev/null 2>&1; then
+        check_tmux "$f"
+      else
+        missing_tool "$f" "tmux not installed; only tmux can execute its config"
       fi
       ;;
     *)

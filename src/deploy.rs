@@ -413,6 +413,7 @@ fn link_dotfiles(repo: &Path, home: &Path) -> Result<()> {
         "nvim",
         "noctalia",
         "fastfetch",
+        "tmux",
         "fuzzel",
         "gtk-3.0",
         "gtk-4.0",

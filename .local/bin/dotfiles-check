@@ -45,7 +45,7 @@ DOTFILES="${DOTFILES_REPO:-${DOTFILES:-$HOME/thanatos-linux}}"
 # Mirrors of the two by-name lists in link_dotfiles() (src/deploy.rs), in the
 # same order as the Rust so a drift diff reads cleanly.
 CONFIG_ITEMS=(
-  teleia nvim noctalia fastfetch fuzzel gtk-3.0 gtk-4.0 kitty
+  teleia nvim noctalia fastfetch tmux fuzzel gtk-3.0 gtk-4.0 kitty
   lazygit niri opencode qt5ct qt6ct bat starship.toml
 )
 HOME_ITEMS=(.zshrc .editorconfig .gitignore_global)
@@ -232,13 +232,13 @@ TOOLS=(
   "npx|teleia's and opencode's npx-launched MCP servers"
   "github-mcp-server|the GitHub MCP server (~/.local/bin/github-mcp)"
   "secret-tool|the keyring lookups for the GitHub token and avante's key"
-  "lazygit|Neovim's <leader>gG"
+  "lazygit|Neovim's <leader>gG and tmux's C-a g"
   "clangd|teleia's C/C++ language server"
   "pkgfile|zsh's command-not-found package hints"
   "delta|git's pager: every paged git command fails without it"
-  "fzf|proj and sddm-theme's picker"
-  "bat|fzf's preview and zsh's cat"
-  "btop|system monitor"
+  "fzf|tmux's C-a f, proj and sddm-theme's picker"
+  "bat|the C-a f preview and zsh's cat"
+  "btop|tmux's C-a b"
   "rg|telescope's live grep (<leader>fg)"
   "unzip|Mason's language-server installs"
 )

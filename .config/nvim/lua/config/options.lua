@@ -56,7 +56,7 @@ opt.timeoutlen  = 400
 
 -- ── Clipboard (system) ───────────────────────────────────────────────────
 -- Pin the wl-clipboard provider explicitly when wl-copy is on $PATH.
--- Avoids nvim's auto-detect picking the wrong invocation and
+-- Avoids nvim's auto-detect picking the wrong invocation under tmux and
 -- the "clipboard: error invoking 'wl-copy'" failure when wl-paste tries
 -- to decode non-text MIME types. cache_enabled stops wl-paste being
 -- respawned on every paste call.

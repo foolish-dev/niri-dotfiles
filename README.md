@@ -16,7 +16,7 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 | **Editor** | Neovim with **102 plugins**, **34 LSPs**, 21 formatters/linters, 4 DAP adapters |
 | **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · hexstrike-ai · playwright · sequential-thinking · memory · weather) |
 | **Offsec** | HexStrike AI on a sandboxed systemd unit + BlackArch repo (5,000+ packages); `blackarch-install-all` installs the whole set resiliently, `blackarch-launchers` wires group installers + installed tools into the Noctalia launcher |
-| **Theming** | `grogu` repaints **8 targets** from the current wallpaper, in one shot |
+| **Theming** | `grogu` repaints **9 targets** from the current wallpaper, in one shot |
 | **Palette** | Grogu — extracted from the current wallpaper, so it changes whenever the wallpaper does |
 
 ## Showcase
@@ -33,7 +33,7 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 
 ## Install
 
-> **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, ghostty, zsh + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
+> **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, tmux, ghostty, zsh + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
 
 **Thanatos Linux — one line on an Arch/CachyOS base:**
 
@@ -73,7 +73,7 @@ Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-syml
 
 - **Repos:** BlackArch everywhere, plus Chaotic AUR on non-CachyOS hosts (both idempotent), and an AUR helper: `yay` from `[cachyos]` on CachyOS, from Chaotic AUR on Arch, or whichever of `yay`/`paru` is already present.
 - **Base desktop** (`pacman -S`): niri, fuzzel, ghostty and kitty, plus what `config.kdl` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, zsh, starship, pkgfile (with its daily database timer, which zsh's command-not-found reads), the JetBrainsMono Nerd font, and the Qt 5 and 6 Wayland plugins the session's `QT_QPA_PLATFORM` asks for.
-- **Tools:** fastfetch, neovim, lazygit, fwupd, `noctalia` (Noctalia v5, from Arch `extra`), and what the configs call with no fallback: `git-delta` (git's pager), `fzf`, `bat`, `btop`, `ripgrep` and `unzip`.
+- **Tools:** tmux, fastfetch, neovim, lazygit, fwupd, `noctalia` (Noctalia v5, from Arch `extra`), and what the configs call with no fallback: `git-delta` (git's pager), `fzf`, `bat`, `btop`, `ripgrep` and `unzip`.
 - **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.2.0, the first to write Noctalia v5's palette, is rebuilt.
 - **For teleia:** clangd, rust-analyzer + `rust-src` (rustup components under rustup), Node.js + npm for the `npx`-launched MCP servers, and GitHub's own `github-mcp-server` (AUR).
 - **HexStrike AI:** cloned, its venv built, its server made to bind loopback and answer only loopback names.
@@ -82,7 +82,7 @@ Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-syml
 
 **`dotctl deploy`**
 
-- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces.
+- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces.
 - Clears the links an older deploy left for anything the repo has since dropped.
 - Rebuilds bat's theme cache, so delta (git's pager) finds the Tokyo Night theme `.gitconfig` names.
 - Copies the images in `wallpapers/` into `~/Pictures/Wallpapers` as real files, so a stray `cp` (the greeter's background sync) cannot write back into the repo.
@@ -130,7 +130,7 @@ instance CachyOS's `noctalia-greeter` — is left alone, config and unit both.
 
 ## Architecture
 
-`dotctl` is the only thing that needs to run. What you end up with: `teleia` driving 9 MCP servers (the `hexstrike-ai` edge is the offsec one), and `grogu` repainting Neovim · Noctalia · ghostty every time the wallpaper changes.
+`dotctl` is the only thing that needs to run. What you end up with: `teleia` driving 9 MCP servers (the `hexstrike-ai` edge is the offsec one), and `grogu` repainting Neovim · tmux · Noctalia · ghostty every time the wallpaper changes.
 
 ## Components
 
@@ -138,7 +138,7 @@ instance CachyOS's `noctalia-greeter` — is left alone, config and unit both.
 
 [**teleia**](https://github.com/foolish-dev/teleia) (τέλεια — "perfect") is a single-binary TUI coding agent. `.config/teleia/config.toml` wires `context7`, `filesystem`, `github`, `fetch`, `hexstrike-ai`, `playwright`, `sequential-thinking`, `memory`, and `weather` — drop-in compatible with any other MCP client. Its `filesystem` server reaches the project folders, not all of `~`. `dotctl install` cargo-installs it from upstream, the same way it installs grogu; before that it was deployed as a keybind and a config with no binary behind them.
 
-[**grogu**](https://github.com/foolish-dev/grogu) extracts a palette from the current wallpaper and writes themed fragments for niri, kitty, ghostty, Neovim, teleia, Noctalia, the SDDM greeter background, and the keyboard backlight in one shot. `dotctl install` cargo-installs it from upstream.
+[**grogu**](https://github.com/foolish-dev/grogu) extracts a palette from the current wallpaper and writes themed fragments for niri, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, and the keyboard backlight in one shot. `dotctl install` cargo-installs it from upstream.
 
 [**HexStrike AI**](https://github.com/0x4m4/hexstrike-ai) is a Flask MCP backend exposing 150+ offensive-security tools, shipped as a systemd user unit plus the `hexstrike-mcp` stdio bridge MCP clients call. **The API is unauthenticated — `/api/command` executes arbitrary shell as your user — so it must never be reachable off loopback.** The layers, each failing closed:
 
@@ -162,6 +162,8 @@ Do not rely on systemd's `IPAddress*` directives here: a *user* manager cannot i
 
 Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored). `nvim-treesitter` and `-textobjects` pinned to `master` so the legacy `configs.setup()` API stays available.
 
+**tmux** — `C-a` prefix, Tokyo Night powerline status, RAM-bar fragment under `.config/tmux/scripts/mem.sh`, and a `grogu.conf` slot (gitignored) the wallpaper-driven theme propagator writes to.
+
 [**Noctalia**](https://github.com/noctalia-dev/noctalia) v5 is a Wayland shell: bar, dock, panels, notifications, lock screen, app launcher. `config.toml` selects the `Grogu` palette, which grogu writes to `palettes/Grogu.json` (gitignored, like all of grogu's output) on every wallpaper change and once at first start; it also blurs the wallpaper into niri's overview backdrop and shows the tracked avatar. Bar tuned to transparency-blur (`background_opacity = 0.2` over the compositor blur), with no active-window title.
 
 **Live (video) wallpapers** — optional, via Noctalia's [Video Wallpaper plugin](https://noctalia.dev/plugins/official/mpvpaper) (`noctalia/mpvpaper`, needs `mpvpaper` + `mpv`; `socat` for live tile state). Point its `video_directory` at `~/Videos/wallpapers` and pick a clip in the plugin's picker. The plugin plays the mp4 on its own layer-shell surface and does **not** fire Noctalia's `wallpaper_changed` hook, so grogu wouldn't retheme — `.local/bin/live-wallpaper-theme` bridges that: it samples a frame (40% into the clip) and runs `grogu apply --extract --reload`, so the palette tracks the video. The `live-wallpaper-theme.path` user unit (enabled by `dotctl deploy`, gated on `mpvpaper`) watches the plugin's `assignments.json` and runs it on `--active` whenever the live wallpaper changes, so the palette follows hands-free — exactly as image wallpapers do via the hook. Run the helper by hand with a clip path to retheme on demand; no argument resyncs whatever is currently assigned (override the search dir with `$LIVE_WALLPAPER_DIR`).
@@ -177,6 +179,7 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 ├── .config/
 │   ├── teleia/config.toml                   # 9 MCP servers
 │   ├── nvim/                                # lazy.nvim + Mason, 102 plugins, 34 LSPs
+│   ├── tmux/                                # tmux.conf, scripts/mem.sh
 │   ├── noctalia/                            # config.toml (v5), avatar.jpg → assets/; grogu writes palettes/Grogu.json
 │   ├── fastfetch/config.jsonc               # terminal banner
 │   ├── bat/themes/                          # Tokyo Night for delta's diffs (tokyonight.nvim, Apache-2.0)
@@ -210,7 +213,7 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 │   ├── dotfiles-check.sh                    # cases over the health check
 │   ├── github-mcp.sh                        # the launcher never starts tokenless, never prints it
 │   ├── fwupd-check.sh                       # the firmware notice retries until delivered
-│   ├── bin-helpers.sh                       # sddm-theme, gclone, proj, cheat and the rest
+│   ├── bin-helpers.sh                       # sddm-theme, gclone, proj, dev, cheat and the rest
 │   ├── blackarch-launchers.sh               # the BlackArch launcher-entry generator's edges
 │   ├── blackarch-install-all.sh             # the resilient BlackArch bulk installer's loop + guards
 │   ├── hexstrike-host-guard.py              # the Host guard against a real Flask
