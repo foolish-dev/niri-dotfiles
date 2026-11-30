@@ -19,6 +19,18 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 | **Theming** | `grogu` repaints **8 targets** from the current wallpaper, in one shot |
 | **Palette** | Grogu — extracted from the current wallpaper, so it changes whenever the wallpaper does |
 
+## Showcase
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/shots/fastfetch.png" alt="fastfetch showing the angel-reaper logo and Thanatos Linux system specs"><br><sub><b>fastfetch</b> — the angel-reaper logo + system info</sub></td>
+    <td width="50%" valign="top"><img src="docs/shots/launcher.png" alt="Noctalia app launcher listing BlackArch tools over the thanatos wallpaper"><br><sub><b>launcher</b> — Noctalia app launcher + BlackArch tools</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/shots/nvim.png" alt="Neovim editing install.rs with rust-analyzer and Mason installing linters"><br><sub><b>nvim</b> — rust-analyzer + Mason auto-installing the toolchain</sub></td>
+  </tr>
+</table>
+
 ## Install
 
 > **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, ghostty, fish + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
