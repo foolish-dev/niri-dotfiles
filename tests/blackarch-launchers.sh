@@ -130,10 +130,12 @@ grep_has "$OUT/blackarch-install-blackarch-scanner.desktop" \
   "Exec=kitty --hold -e sudo pacman -S blackarch-scanner"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Exec=kitty --hold -e nmap"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Type=Application"
-# category mapping: scanner -> Network section, cracker -> Development; the
-# token is placed first so Noctalia sections the tool there
+# category mapping (balanced so no section swamps the launcher): scanner ->
+# Network, webapp -> Development, cracker -> System; the section token is placed
+# first so Noctalia sections the tool there
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Categories=Network;Security;"
-grep_has "$OUT/blackarch-tool-hashcat.desktop" "Categories=Development;Security;"
+grep_has "$OUT/blackarch-tool-sqlmap.desktop" "Categories=Development;Security;"
+grep_has "$OUT/blackarch-tool-hashcat.desktop" "Categories=System;Security;"
 # the bare `blackarch` union group is noise: nmap is tagged scanner, not "all"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Comment=BlackArch: scanner"
 

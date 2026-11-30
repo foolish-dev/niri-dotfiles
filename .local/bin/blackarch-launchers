@@ -78,28 +78,37 @@ write_desktop() {
 # recognised token wins; src/launcher/app_provider.cpp) and ignores the rest --
 # there is no custom or "Security" section. So each tool gets the launcher
 # section token its BlackArch group best fits, placed first. Groups not listed
-# fall to Utility. Offensive/network work -> Network (the "internet" section),
-# exploit + reverse-engineering -> Development, the rest -> System/Utility.
+# fall to Utility. The map is balanced so no one section swamps the launcher
+# (the old all-offensive->Network put ~1650 tools in "internet", burying real
+# apps): genuine network recon/comms/offense -- scanners included -- stays in
+# Network; exploit / web-app / reverse-engineering / binary / crypto work ->
+# Development; host / forensics / Windows / credentials / proxy / social-eng ->
+# System; general scripting -> Utility.
 declare -A GSECTION=(
+  # Network (Internet): remote network recon / comms / offense.
   [scanner]=Network [recon]=Network [reocn]=Network [sniffer]=Network
-  [fingerprint]=Network [proxy]=Network [webapp]=Network [wireless]=Network
-  [bluetooth]=Network [radio]=Network [nfc]=Network [voip]=Network
-  [tunnel]=Network [networking]=Network [dos]=Network [spoof]=Network
-  [honeypot]=Network [ids]=Network [social]=Network [drone]=Network
+  [networking]=Network [fingerprint]=Network [wireless]=Network [bluetooth]=Network
+  [radio]=Network [nfc]=Network [voip]=Network [tunnel]=Network [dos]=Network
+  [spoof]=Network [honeypot]=Network [ids]=Network [drone]=Network
   [mobile]=Network [automobile]=Network
-  [exploitation]=Development [reversing]=Development [disassembler]=Development
-  [debugger]=Development [decompiler]=Development [binary]=Development
-  [fuzzer]=Development [code-audit]=Development [cracker]=Development
-  [crypto]=Development [backdoor]=Development [malware]=Development
-  [packer]=Development [unpacker]=Development [firmware]=Development
-  [hardware]=Development
-  [forensic]=System [anti-forensic]=System [database]=System [keylogger]=System
-  [threat-model]=System [defensive]=System [windows]=System [gpu]=System
-  [ai]=System [config]=System
+  # Development: exploit / web-app / reverse-engineering / binary / crypto.
+  [webapp]=Development [exploitation]=Development [fuzzer]=Development
+  [reversing]=Development [disassembler]=Development [debugger]=Development
+  [decompiler]=Development [binary]=Development [code-audit]=Development
+  [backdoor]=Development [malware]=Development [packer]=Development
+  [unpacker]=Development [firmware]=Development [hardware]=Development
+  [crypto]=Development
+  # System: host / forensics / Windows / credentials / proxy / social-eng.
+  [proxy]=System [social]=System [cracker]=System [forensic]=System
+  [anti-forensic]=System [database]=System [keylogger]=System [threat-model]=System
+  [defensive]=System [windows]=System [gpu]=System [ai]=System [config]=System
+  # Utility: general / scripting.
   [automation]=Utility [misc]=Utility [wordlist]=Utility [stego]=Utility
 )
-# When a tool is in several groups, the lowest rank wins (most offensive first).
-declare -A SRANK=([Network]=0 [Development]=1 [Graphics]=2 [System]=3 [Utility]=4)
+# When a tool is in several groups, the lowest rank wins. Specific work
+# (Development/System) surfaces over generic Network recon, so a scanner that is
+# also an exploit lands in Development rather than swamping the Internet section.
+declare -A SRANK=([Development]=0 [System]=1 [Network]=2 [Graphics]=3 [Utility]=4)
 
 # section_for <space-separated group shorts> -> sets SECTION_OUT (no fork)
 section_for() {
