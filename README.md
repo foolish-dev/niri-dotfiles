@@ -2,10 +2,6 @@
 
 [![ci](https://github.com/foolish-dev/thanatos-linux/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foolish-dev/thanatos-linux/actions/workflows/ci.yml?query=branch%3Amain)
 
-<p align="center">
-  <img src="assets/desktop.png" alt="Desktop — niri scrolling-tile Wayland session, tmux running nvim + teleia side-by-side under the Tokyo Night palette" width="900"/>
-</p>
-
 An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP backend, and the editor / multiplexer / shell / banner that round out the desktop — all installed and deployed by a single Rust binary.
 
 ## At a glance
@@ -120,28 +116,6 @@ instance CachyOS's `noctalia-greeter` — is left alone, config and unit both.
 
 `dotctl` is the only thing that needs to run. What you end up with: `teleia` driving 9 MCP servers (the `hexstrike-ai` edge is the offsec one), and `grogu` repainting Neovim · tmux · Noctalia · kitty every time the wallpaper changes.
 
-## Showcase
-
-<p align="center">
-  <img src="assets/teleia.png" alt="teleia — minimal TUI coding agent on the Janus-35B model, Tokyo Night with translucent wallpaper bleed-through" width="900"/>
-</p>
-
-<p align="center">
-  <img src="assets/nvim.png" alt="Neovim — Neo-tree sidebar, Tokyo Night, treesitter highlighting on init.lua, lualine status bar" width="900"/>
-</p>
-
-<p align="center">
-  <img src="assets/tmux.png" alt="tmux — multi-pane session under kitty, Tokyo Night powerline status bar" width="900"/>
-</p>
-
-<p align="center">
-  <img src="assets/fastfetch.png" alt="fastfetch — terminal banner with Arch logo, kernel, niri/zsh/tmux versions, AMD Ryzen AI MAX+ 395, Radeon 8060S, palette swatches" width="900"/>
-</p>
-
-<p align="center">
-  <img src="assets/noctalia.png" alt="Noctalia v5 bar — launcher, clock, CPU / temperature / RAM, media, workspace pills, tray, notifications, battery / volume / brightness, control center" width="900"/>
-</p>
-
 ## Components
 
 **`dotctl`** is the in-tree Rust binary that replaced the old `install.sh` + `deploy.sh` pair. Clap-derive CLI, anyhow errors, no async runtime. See the subcommand table under [Install](#install).
@@ -184,7 +158,7 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 
 ```
 .
-├── assets/                                  # README screenshots, the avatar, greetd/ReGreet config + HexStrike Host guard compiled into dotctl
+├── assets/                                  # the avatar, greetd/ReGreet config + HexStrike Host guard compiled into dotctl
 ├── wallpapers/                              # gitignored: dotctl all clones the private niri-wallpapers here
 ├── .config/
 │   ├── teleia/config.toml                   # 9 MCP servers
