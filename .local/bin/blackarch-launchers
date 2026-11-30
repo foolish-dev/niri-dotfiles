@@ -81,9 +81,10 @@ write_desktop() {
 # fall to Utility. The map is balanced so no one section swamps the launcher
 # (the old all-offensive->Network put ~1650 tools in "internet", burying real
 # apps): genuine network recon/comms/offense -- scanners included -- stays in
-# Network; exploit / web-app / reverse-engineering / binary / crypto work ->
-# Development; host / forensics / Windows / credentials / proxy / social-eng ->
-# System; general scripting -> Utility.
+# Network; exploit / web-app / reverse-engineering / binary work ->
+# Development; host / firmware / hardware / forensics / Windows / credentials /
+# proxy / social-eng -> System; general scripting / crypto / (un)packing /
+# wordlists -> Utility.
 declare -A GSECTION=(
   # Network (Internet): remote network recon / comms / offense.
   [scanner]=Network [recon]=Network [reocn]=Network [sniffer]=Network
@@ -91,19 +92,19 @@ declare -A GSECTION=(
   [radio]=Network [nfc]=Network [voip]=Network [tunnel]=Network [dos]=Network
   [spoof]=Network [honeypot]=Network [ids]=Network [drone]=Network
   [mobile]=Network [automobile]=Network
-  # Development: exploit / web-app / reverse-engineering / binary / crypto.
+  # Development: exploit / web-app / reverse-engineering / binary.
   [webapp]=Development [exploitation]=Development [fuzzer]=Development
   [reversing]=Development [disassembler]=Development [debugger]=Development
   [decompiler]=Development [binary]=Development [code-audit]=Development
-  [backdoor]=Development [malware]=Development [packer]=Development
-  [unpacker]=Development [firmware]=Development [hardware]=Development
-  [crypto]=Development
-  # System: host / forensics / Windows / credentials / proxy / social-eng.
+  [backdoor]=Development [malware]=Development
+  # System: host / firmware / hardware / forensics / Windows / creds / proxy / social.
   [proxy]=System [social]=System [cracker]=System [forensic]=System
   [anti-forensic]=System [database]=System [keylogger]=System [threat-model]=System
   [defensive]=System [windows]=System [gpu]=System [ai]=System [config]=System
-  # Utility: general / scripting.
+  [firmware]=System [hardware]=System
+  # Utility: general / scripting / crypto / (un)packing / wordlists / stego.
   [automation]=Utility [misc]=Utility [wordlist]=Utility [stego]=Utility
+  [crypto]=Utility [packer]=Utility [unpacker]=Utility
 )
 # When a tool is in several groups, the lowest rank wins. Specific work
 # (Development/System) surfaces over generic Network recon, so a scanner that is
