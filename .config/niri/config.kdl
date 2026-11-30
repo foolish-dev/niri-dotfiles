@@ -131,20 +131,19 @@ layout {
 // a top-level `blur {}` section (defaults: passes 3, offset 3,
 // saturation 1.5). See Window-Effects in niri's wiki (since 26.04).
 //
-// Tuned up from the defaults so the heavy-glass windows (opacity 0.82) stay
-// legible over the busy torch wallpaper: more passes + a wider offset melt the
-// backdrop into a soft wash, and a gentler saturation stops its ember colours
-// from competing with window text. Keeps the glass look, kills the mud.
+// Light blur, clear glass: just a touch of softening so the wallpaper reads
+// through the transparent windows rather than fully frosting it. Gentler
+// saturation keeps the ember colours from shouting under the glass.
 blur {
-    passes 4
-    offset 4
+    passes 2
+    offset 2
     saturation 1.1
 }
 
 window-rule {
     geometry-corner-radius 14
     clip-to-geometry true
-    opacity 0.82
+    opacity 0.72
 
     background-effect {
         blur true
