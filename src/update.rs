@@ -75,7 +75,7 @@ pub(crate) fn ensure_repo(repo: &Path) -> Result<()> {
             "git",
             &[
                 "clone",
-                "https://github.com/foolish-dev/niri-dotfiles.git",
+                "https://github.com/foolish-dev/thanatos-linux.git",
                 repo_str,
             ],
         )?;

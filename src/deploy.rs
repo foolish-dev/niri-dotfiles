@@ -1261,7 +1261,7 @@ mod tests {
 
         // Nothing may have been written outside the home we were handed.
         assert!(
-            !home.join("niri-dotfiles").exists(),
+            !home.join("thanatos-linux").exists(),
             "link_dotfiles must not invent paths outside what it was given"
         );
     }

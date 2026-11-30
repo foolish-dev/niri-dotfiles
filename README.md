@@ -1,6 +1,6 @@
 # dotfiles
 
-[![ci](https://github.com/foolish-dev/niri-dotfiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foolish-dev/niri-dotfiles/actions/workflows/ci.yml?query=branch%3Amain)
+[![ci](https://github.com/foolish-dev/thanatos-linux/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foolish-dev/thanatos-linux/actions/workflows/ci.yml?query=branch%3Amain)
 
 <p align="center">
   <img src="assets/desktop.png" alt="Desktop — niri scrolling-tile Wayland session, tmux running nvim + teleia side-by-side under the Tokyo Night palette" width="900"/>
@@ -26,14 +26,14 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 **Thanatos Linux — one line on an Arch/CachyOS base:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/foolish-dev/niri-dotfiles/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/foolish-dev/thanatos-linux/main/install.sh | sh
 ```
 
 `install.sh` installs `git` + Rust if missing, clones this repo, builds `dotctl`, runs `dotctl all`, and brands the system **Thanatos Linux** (`/etc/os-release` `NAME`/`PRETTY_NAME`, keeping `ID` so pacman and tooling still see the base distro). Overrides: `BRANCH=`, `DOTFILES_DIR=`, `AUTO_INSTALL=1`. Or do it by hand:
 
 ```bash
-git clone --depth 1 https://github.com/foolish-dev/niri-dotfiles.git ~/niri-dotfiles \
-  && cargo install --path ~/niri-dotfiles --locked && dotctl all
+git clone --depth 1 https://github.com/foolish-dev/thanatos-linux.git ~/thanatos-linux \
+  && cargo install --path ~/thanatos-linux --locked && dotctl all
 ```
 
 Needs `git` and `cargo` (install rustup if you don't have it). The clone is the only copy of the repo you download, and a shallow one: the history still carries the wallpapers this repo used to ship (see below), so `--depth 1` skips ~185 MiB of it. `cargo install --path` builds `dotctl` from it into `~/.cargo/bin`, and `dotctl all` pulls it, rebuilds itself if its own source changed, then runs `install` and `deploy`. (`cargo install --git` would download the whole ~200 MiB repo, wallpapers included, into `~/.cargo/git` to build a 0.2 MiB crate, and `dotctl all` would then clone it a second time.)
@@ -41,15 +41,15 @@ Needs `git` and `cargo` (install rustup if you don't have it). The clone is the 
 Manual:
 
 ```bash
-git clone https://github.com/foolish-dev/niri-dotfiles.git ~/niri-dotfiles
-cd ~/niri-dotfiles
+git clone https://github.com/foolish-dev/thanatos-linux.git ~/thanatos-linux
+cd ~/thanatos-linux
 cargo build --release
 ./target/release/dotctl install   # tools + BlackArch (+ Chaotic AUR on Arch), idempotent
 ./target/release/dotctl deploy    # symlink .config/* + .local/bin/*, enable hexstrike-server
 # or: dotctl all
 ```
 
-Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-symlink files to `~/.dotfiles-backup/<unix-ts>/` before replacing them. `--repo <path>` or the `DOTFILES_REPO` env var overrides the default `~/niri-dotfiles` source.
+Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-symlink files to `~/.dotfiles-backup/<unix-ts>/` before replacing them. `--repo <path>` or the `DOTFILES_REPO` env var overrides the default `~/thanatos-linux` source.
 
 | Subcommand | In one line |
 |---|---|

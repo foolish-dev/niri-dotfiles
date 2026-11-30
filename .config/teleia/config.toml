@@ -33,7 +33,7 @@ command = "npx"
 # not exist, so the list holds on a machine that lacks some of these.
 args    = [
     "-y", "@modelcontextprotocol/server-filesystem@2.4.0",
-    "~/Projects", "~/niri-dotfiles", "~/teleia", "~/odysseus", "~/command-center",
+    "~/Projects", "~/thanatos-linux", "~/teleia", "~/odysseus", "~/command-center",
     "~/led-board", "~/solar-system", "~/strix-halo-lib", "~/strix-halo-linux-setup",
 ]
     env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }

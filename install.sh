@@ -1,24 +1,24 @@
 #!/usr/bin/env sh
 # Thanatos Linux installer.
 #
-# Distils foolish-dev/niri-dotfiles onto an Arch/CachyOS base: the niri
+# Distils foolish-dev/thanatos-linux onto an Arch/CachyOS base: the niri
 # scrolling-tile session, the Noctalia shell, grogu wallpaper-driven theming,
 # teleia, the BlackArch tool set and the rest -- installed and deployed by the
 # `dotctl` binary, which also brands the system "Thanatos Linux".
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/foolish-dev/niri-dotfiles/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/foolish-dev/thanatos-linux/main/install.sh | sh
 #
 # Overrides (env):
-#   DOTFILES_DIR=$HOME/niri-dotfiles   # where to clone
+#   DOTFILES_DIR=$HOME/thanatos-linux   # where to clone
 #   BRANCH=main                        # branch/tag to install
 #   AUTO_INSTALL=1                     # install a missing Rust toolchain without asking
 #   NO_AUTO_INSTALL=1                  # never auto-install; fail with instructions
 set -eu
 
-REPO="https://github.com/foolish-dev/niri-dotfiles"
+REPO="https://github.com/foolish-dev/thanatos-linux"
 BRANCH="${BRANCH:-main}"
-DOTFILES_DIR="${DOTFILES_DIR:-$HOME/niri-dotfiles}"
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/thanatos-linux}"
 
 say() { printf '\033[1;35m::\033[0m %s\n' "$1"; }
 die() { printf '\033[1;31mthanatos:\033[0m %s\n' "$1" >&2; exit 1; }

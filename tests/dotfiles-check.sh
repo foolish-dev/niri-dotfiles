@@ -581,7 +581,7 @@ unset _body _configs _homes _expected _actual _line
 start_case "dotfiles_repo_the_name_dotctl_uses_points_the_check"
 seed_repo
 seed_home
-# FREPO is not at $HOME/niri-dotfiles, so a green run can only mean DOTFILES_REPO
+# FREPO is not at $HOME/thanatos-linux, so a green run can only mean DOTFILES_REPO
 # was read: a check that ignored it would fall back to the absent default here.
 run_check_repovar DOTFILES_REPO="$FREPO"
 expect_rc 0

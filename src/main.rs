@@ -22,11 +22,11 @@ mod util;
 #[derive(Parser)]
 #[command(
     version,
-    about = "Installer/deployer for foolish-dev/niri-dotfiles",
+    about = "Installer/deployer for foolish-dev/thanatos-linux",
     propagate_version = true
 )]
 struct Cli {
-    /// Path to the dotfiles repo (defaults to $HOME/niri-dotfiles)
+    /// Path to the dotfiles repo (defaults to $HOME/thanatos-linux)
     #[arg(long, env = "DOTFILES_REPO", global = true)]
     repo: Option<PathBuf>,
 
@@ -56,7 +56,7 @@ enum Cmd {
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    let repo = cli.repo.unwrap_or_else(|| home().join("niri-dotfiles"));
+    let repo = cli.repo.unwrap_or_else(|| home().join("thanatos-linux"));
     // Read once, thread everywhere: `install()` takes the distro as a plain
     // parameter rather than re-probing /etc/os-release at each decision point.
     let distro = detect_distro();

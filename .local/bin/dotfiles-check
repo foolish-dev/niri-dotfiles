@@ -40,7 +40,7 @@ shopt -s nullglob dotglob
 # check aims at the default path while dotctl deploys to another and reports FAIL
 # for links that are fine -- the one job it has. DOTFILES stays honoured so
 # existing muscle memory keeps working: DOTFILES_REPO > DOTFILES > default.
-DOTFILES="${DOTFILES_REPO:-${DOTFILES:-$HOME/niri-dotfiles}}"
+DOTFILES="${DOTFILES_REPO:-${DOTFILES:-$HOME/thanatos-linux}}"
 
 # Mirrors of the two by-name lists in link_dotfiles() (src/deploy.rs), in the
 # same order as the Rust so a drift diff reads cleanly.
