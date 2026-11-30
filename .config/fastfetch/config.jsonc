@@ -12,13 +12,8 @@
 
   // ── Logo ──────────────────────────────────────────────────────────────
   "logo": {
-    "type": "file",
+    "type": "file-raw",
     "source": "~/.config/fastfetch/thanatos-reaper-braille.txt",
-    "color": {
-      "1": "38;2;255;42;61",
-      "2": "38;2;150;150;162",
-      "3": "38;2;240;228;220"
-    },
     "padding": {
       "top": 1,
       "left": 1,
