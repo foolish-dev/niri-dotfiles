@@ -81,7 +81,7 @@ jobs:
           echo "$SHELLCHECK_SHA256  $RUNNER_TEMP/shellcheck.tar.xz" | sha256sum -c -
           tar -xJf "$RUNNER_TEMP/shellcheck.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/shellcheck-$SHELLCHECK_VERSION" >> "$GITHUB_PATH"
-      - run: shellcheck --version && shellcheck install.sh .local/bin/* tests/*.sh .config/tmux/scripts/*.sh
+      - run: shellcheck --version && shellcheck install.sh .local/bin/* tests/*.sh .config/tmux/scripts/*.sh docs/*.sh
       # `hexstrike-assert-loopback` is the one script whose failure mode is an
       # unauthenticated command API left reachable, so its behaviour is pinned
       # rather than only linted. The suite is hermetic — a fake `ss` first on

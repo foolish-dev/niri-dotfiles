@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.png" alt="Thanatos Linux — Niri + Noctalia desktop, installed and deployed by dotctl" width="820">
+</p>
+
 # dotfiles
 
 [![ci](https://github.com/foolish-dev/thanatos-linux/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foolish-dev/thanatos-linux/actions/workflows/ci.yml?query=branch%3Amain)
