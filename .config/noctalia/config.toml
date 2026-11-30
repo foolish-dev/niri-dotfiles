@@ -7,7 +7,8 @@
 # The palette grogu makes from each wallpaper. v5 reads custom palettes from
 # palettes/<name>.json; grogu writes palettes/Grogu.json, gitignored like the
 # rest of grogu's output. Until grogu first runs, v5 shows its built-in
-# palette -- the `started` hook below keeps that to one start.
+# palette -- the `started` hook below seeds it on first login (and re-applies
+# it every login so the keyboard backlight keeps its static colour).
 source         = "custom"
 custom_palette = "Grogu"
 
@@ -74,9 +75,13 @@ path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
 # install` ensures) rewrites the palette and has this shell reload it, and
 # --reload repaints running kitty, tmux and teleia.
 wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --extract="$NOCTALIA_WALLPAPER_PATH" --reload'
-# A fresh clone has no palette until that first runs, so make one from the
-# wallpaper on screen; --extract with no path asks this shell for it.
-started = '[ -e "$HOME/.config/noctalia/palettes/Grogu.json" ] || "$HOME/.cargo/bin/grogu" apply --extract --reload'
+# Re-apply on every login. The file-based targets already hold the palette, but
+# the keyboard backlight is an asusd state that reverts to asusd's default
+# (rainbow) on boot -- so grogu must re-set its static thanatos colour each
+# start, not just seed a fresh clone once. --extract with no path asks this
+# shell for the current wallpaper; a clone with no palette yet is seeded by the
+# same run.
+started = '"$HOME/.cargo/bin/grogu" apply --extract --reload'
 
 [backdrop]
 # v4's blurred overview wallpaper, at v4's strengths. niri's layer rule for
