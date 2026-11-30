@@ -12,7 +12,7 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/shots/fastfetch.png" alt="fastfetch showing the angel-reaper logo and Thanatos Linux system specs"><br><sub><b>fastfetch</b> — the angel-reaper logo + system info</sub></td>
+    <td width="50%" valign="top"><img src="docs/shots/fastfetch.png" alt="fastfetch showing the torch logo and Thanatos Linux system specs"><br><sub><b>fastfetch</b> — the torch logo + system info</sub></td>
     <td width="50%" valign="top"><img src="docs/shots/launcher.png" alt="Noctalia app launcher listing BlackArch tools over the thanatos wallpaper"><br><sub><b>launcher</b> — Noctalia app launcher + BlackArch tools</sub></td>
   </tr>
   <tr>
@@ -29,7 +29,7 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 | **Editor** | Neovim with **102 plugins**, **34 LSPs**, 21 formatters/linters, 4 DAP adapters |
 | **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · hexstrike-ai · playwright · sequential-thinking · memory · weather) |
 | **Offsec** | HexStrike AI on a sandboxed systemd unit + BlackArch repo (5,000+ packages); `blackarch-install-all` installs the whole set resiliently, `blackarch-launchers` wires group installers + installed tools into the Noctalia launcher |
-| **Theming** | `grogu` repaints **9 targets** from the current wallpaper, in one shot |
+| **Theming** | `grogu` repaints **14 targets** from the current wallpaper, in one shot |
 | **Palette** | Grogu — extracted from the current wallpaper, so it changes whenever the wallpaper does |
 
 ## Install
@@ -85,7 +85,7 @@ Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-syml
 
 - Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces.
 - Clears the links an older deploy left for anything the repo has since dropped.
-- Rebuilds bat's theme cache, so delta (git's pager) finds the thanatos theme `.gitconfig` names.
+- Rebuilds bat's theme cache, so delta (git's pager) finds the grogu theme `.gitconfig` names.
 - Copies the images in `wallpapers/` into `~/Pictures/Wallpapers` as real files, so a stray `cp` (the greeter's background sync) cannot write back into the repo.
 - Deploys the tracked `.gitconfig` through an untracked `~/.gitconfig` include-stub, and seeds the `~/.gitconfig.local` identity.
 - Links the user systemd units into a real directory, runs `daemon-reload`, and enables hexstrike-server, `bb-auth.service` and `fwupd-check.timer`, each skipped with a hint when its binary is absent.
@@ -131,7 +131,7 @@ instance CachyOS's `noctalia-greeter` — is left alone, config and unit both.
 
 ## Architecture
 
-`dotctl` is the only thing that needs to run. What you end up with: `teleia` driving 9 MCP servers (the `hexstrike-ai` edge is the offsec one), and `grogu` repainting Neovim · tmux · Noctalia · ghostty every time the wallpaper changes.
+`dotctl` is the only thing that needs to run. What you end up with: `teleia` driving 9 MCP servers (the `hexstrike-ai` edge is the offsec one), and `grogu` repainting 14 targets — Neovim · tmux · the terminals · Noctalia · the prompt · the launcher · the git UI and more — every time the wallpaper changes.
 
 ## Components
 
@@ -139,7 +139,7 @@ instance CachyOS's `noctalia-greeter` — is left alone, config and unit both.
 
 [**teleia**](https://github.com/foolish-dev/teleia) (τέλεια — "perfect") is a single-binary TUI coding agent. `.config/teleia/config.toml` wires `context7`, `filesystem`, `github`, `fetch`, `hexstrike-ai`, `playwright`, `sequential-thinking`, `memory`, and `weather` — drop-in compatible with any other MCP client. Its `filesystem` server reaches the project folders, not all of `~`. `dotctl install` cargo-installs it from upstream, the same way it installs grogu; before that it was deployed as a keybind and a config with no binary behind them.
 
-[**grogu**](https://github.com/foolish-dev/grogu) extracts a palette from the current wallpaper and writes themed fragments for niri, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, and the keyboard backlight in one shot. `dotctl install` cargo-installs it from upstream.
+[**grogu**](https://github.com/foolish-dev/grogu) extracts a palette from the current wallpaper and writes themed fragments for niri, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, the keyboard backlight, fzf, starship, fuzzel, lazygit and bat/delta in one shot. `dotctl install` cargo-installs it from upstream.
 
 [**HexStrike AI**](https://github.com/0x4m4/hexstrike-ai) is a Flask MCP backend exposing 150+ offensive-security tools, shipped as a systemd user unit plus the `hexstrike-mcp` stdio bridge MCP clients call. **The API is unauthenticated — `/api/command` executes arbitrary shell as your user — so it must never be reachable off loopback.** The layers, each failing closed:
 
@@ -169,7 +169,7 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 
 **Live (video) wallpapers** — optional, via Noctalia's [Video Wallpaper plugin](https://noctalia.dev/plugins/official/mpvpaper) (`noctalia/mpvpaper`, needs `mpvpaper` + `mpv`; `socat` for live tile state). Point its `video_directory` at `~/Videos/wallpapers` and pick a clip in the plugin's picker. The plugin plays the mp4 on its own layer-shell surface and does **not** fire Noctalia's `wallpaper_changed` hook, so grogu wouldn't retheme — `.local/bin/live-wallpaper-theme` bridges that: it samples a frame (40% into the clip) and runs `grogu apply --extract --reload`, so the palette tracks the video. The `live-wallpaper-theme.path` user unit (enabled by `dotctl deploy`, gated on `mpvpaper`) watches the plugin's `assignments.json` and runs it on `--active` whenever the live wallpaper changes, so the palette follows hands-free — exactly as image wallpapers do via the hook. Run the helper by hand with a clip path to retheme on demand; no argument resyncs whatever is currently assigned (override the search dir with `$LIVE_WALLPAPER_DIR`).
 
-**fastfetch** — a `config.jsonc` for [fastfetch](https://github.com/fastfetch-cli/fastfetch) — terminal banner with the Thanatos angel-reaper logo (Unicode braille art), OS, kernel, shell, and color blocks.
+**fastfetch** — a `config.jsonc` for [fastfetch](https://github.com/fastfetch-cli/fastfetch) — terminal banner with the Thanatos torch logo (Unicode braille art, regenerated from `thanatos-torch.png`), OS, kernel, shell, and color blocks.
 
 ## Layout
 
@@ -183,7 +183,7 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 │   ├── tmux/                                # tmux.conf, scripts/mem.sh
 │   ├── noctalia/                            # config.toml (v5), avatar.jpg → assets/; grogu writes palettes/Grogu.json
 │   ├── fastfetch/config.jsonc               # terminal banner
-│   ├── bat/themes/                          # thanatos for delta's diffs (recolored from tokyonight.nvim, Apache-2.0)
+│   ├── bat/themes/                          # delta's syntax theme: grogu writes grogu.tmTheme live; thanatos_night fallback (tokyonight.nvim, Apache-2.0)
 │   └── systemd/user/                        # deployed as a REAL dir; units symlinked one by one
 │       ├── hexstrike-server.service         # :8888, loopback-pinned at install
 │       ├── fwupd-check.service              # report-only LVFS check, no sudo
