@@ -133,13 +133,16 @@ for g in "${groups[@]}"; do
   # (~thousands of packages), which has no place behind a launcher click.
   [ "$g" = "blackarch" ] && continue
   short=${g#blackarch-}
+  # Installers go to the Settings section, which no actual tool maps to, so the
+  # ~50 "Install BlackArch: <group>" entries cluster on their own instead of
+  # padding out System/Network/Development next to the real tools.
   write_desktop \
     "blackarch-install-$g.desktop" \
     "Install BlackArch: ${short//-/ }" \
     "Install the $g tool group with pacman" \
     "kitty --hold -e sudo pacman -S $g" \
     "system-software-install" \
-    "System;Security;" \
+    "Settings;Security;" \
     "blackarch;pentest;security;install;$short;"
   installers=$((installers + 1))
 done
