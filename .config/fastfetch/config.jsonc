@@ -12,7 +12,7 @@
 
   // ── Logo ──────────────────────────────────────────────────────────────
   "logo": {
-    "type": "kitty",
+    "type": "kitty-direct",
     "source": "~/.config/fastfetch/thanatos-torch.png",
     "width": 30,
     "height": 15,
