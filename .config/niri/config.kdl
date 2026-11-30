@@ -133,18 +133,11 @@ layout {
 window-rule {
     geometry-corner-radius 14
     clip-to-geometry true
-    opacity 0.98
+    opacity 0.82
 
     background-effect {
         blur true
     }
-}
-
-// Focused window is more transparent so the wallpaper bleeds through
-// the one you're actively working in.
-window-rule {
-    match is-focused=true
-    opacity 0.80
 }
 
 // Browser: keep fully opaque so page content (images, video, dark themes)
