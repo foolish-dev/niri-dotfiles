@@ -65,14 +65,6 @@ if status is-interactive
     alias du 'command du -h'
     alias free 'command free -h'
 
-    # ── Aliases: tmux ──
-    alias t tmux
-    alias ta 'tmux attach -t'
-    alias tl 'tmux list-sessions'
-    alias tn 'tmux new-session -s'
-    alias tk 'tmux kill-session -t'
-    alias td 'tmux detach'
-
     # ── Aliases: git ──
     alias g git
     alias gs 'git status -sb'

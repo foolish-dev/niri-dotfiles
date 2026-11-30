@@ -28,15 +28,5 @@ selected=$(find "${dirs[@]}" -maxdepth 2 -name ".git" -type d 2>/dev/null \
         --select-1 --exit-0)
 
 if [[ -n "$selected" ]]; then
-  if command -v tmux &>/dev/null && [[ -n "${TMUX:-}" ]]; then
-    session_name=$(basename "$selected" | tr '.' '_')
-    if tmux has-session -t="$session_name" 2>/dev/null; then
-      tmux switch-client -t "$session_name"
-    else
-      tmux new-session -ds "$session_name" -c "$selected"
-      tmux switch-client -t "$session_name"
-    fi
-  else
-    cd "$selected" && exec "$SHELL"
-  fi
+  cd "$selected" && exec "$SHELL"
 fi

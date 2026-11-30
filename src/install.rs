@@ -122,7 +122,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // all — so fontconfig substituted silently, with no error anywhere:
     // `fc-list | grep -ci "jetbrainsmono nerd"` returns 0 here and
     // `fc-match "JetBrainsMono Nerd Font"` answers NotoSansMono-Regular, which
-    // carries none of the powerline/Nerd glyphs starship, tmux and fastfetch
+    // carries none of the powerline/Nerd glyphs starship and fastfetch
     // draw with. Gated by package, not binary: a font ships no executable, so a
     // `command_exists` gate would miss forever and re-run pacman every install.
     optional_pacman_pkg(
@@ -497,12 +497,6 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     );
 
     optional_pacman(
-        "tmux",
-        "tmux",
-        &["tmux"],
-        "the deployed tmux config has nothing to load it",
-    );
-    optional_pacman(
         "fastfetch",
         "fastfetch",
         &["fastfetch"],
@@ -548,9 +542,9 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // None of them was installed by anything: this machine had all but delta
     // from CachyOS's defaults, and lost every paged git command to its absence.
     //   delta   — .gitconfig's core.pager and interactive.diffFilter.
-    //   fzf     — tmux's C-a f popup, proj, sddm-theme's picker.
-    //   bat     — the C-a f preview; zsh's `cat` alias, behind a guard.
-    //   btop    — tmux's C-a b popup.
+    //   fzf     — proj and sddm-theme's picker.
+    //   bat     — fzf's preview; zsh's `cat` alias, behind a guard.
+    //   btop    — system monitor (run standalone).
     //   ripgrep — telescope's live grep (<leader>fg) runs rg.
     //   unzip   — Mason unpacks many of its language servers with it.
     // All plain repo packages on both distros, each with a binary of its own.
@@ -561,19 +555,19 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
             "git-delta",
             "every paged git command fails: .gitconfig names delta as its pager",
         ),
-        (
-            "fzf",
-            "fzf",
-            "fzf",
-            "tmux's C-a f, proj and sddm-theme's picker fail",
-        ),
+        ("fzf", "fzf", "fzf", "proj and sddm-theme's picker fail"),
         (
             "bat",
             "bat",
             "bat",
-            "the C-a f preview is empty and zsh's `cat` stays plain cat",
+            "fzf has no preview and zsh's `cat` stays plain cat",
         ),
-        ("btop", "btop", "btop", "tmux's C-a b popup exits at once"),
+        (
+            "btop",
+            "btop",
+            "btop",
+            "the btop system monitor is unavailable",
+        ),
         (
             "ripgrep",
             "rg",
@@ -608,15 +602,15 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         &["neovim"],
         "the deployed nvim config has no editor to load it",
     );
-    // Neovim's <leader>gG (lazygit.nvim) and tmux's `C-a g` popup both run
-    // lazygit, and deploy lays down .config/lazygit, but nothing installed it --
-    // the README left it to distro-work's heavier bundle -- so both bindings
-    // opened onto "command not found". A single binary in `extra`.
+    // Neovim's <leader>gG (lazygit.nvim) runs lazygit, and deploy lays down
+    // .config/lazygit, but nothing installed it -- the README left it to
+    // distro-work's heavier bundle -- so the binding opened onto
+    // "command not found". A single binary in `extra`.
     optional_pacman(
         "lazygit",
         "lazygit",
         &["lazygit"],
-        "Neovim's <leader>gG and tmux's C-a g open onto a missing lazygit",
+        "Neovim's <leader>gG opens onto a missing lazygit",
     );
     // Firmware updates. `fwupd-check.timer` (armed by `dotctl deploy`) runs
     // `fwupdmgr refresh` + `get-updates` monthly and speaks up only when LVFS

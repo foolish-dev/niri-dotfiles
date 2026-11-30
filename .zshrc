@@ -110,7 +110,7 @@ export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
 # It brought oh-my-zsh, a powerlevel10k prompt that starship then replaced,
 # second copies of zsh-autosuggestions and zsh-syntax-highlighting (zinit
 # loads both above), and aliases nobody here used: ~80% of interactive
-# startup, paid by every tmux pane, plus p10k and oh-my-zsh hooks before every
+# startup, plus p10k and oh-my-zsh hooks before every
 # prompt. It also undid this file's vi keymap and re-enabled correct_all,
 # which needed re-asserting after it. This handler was the part worth keeping.
 [[ -r /usr/share/doc/pkgfile/command-not-found.zsh ]] && source /usr/share/doc/pkgfile/command-not-found.zsh
@@ -143,14 +143,6 @@ alias grep="grep --color=auto"
 alias df="df -h"
 alias du="du -h"
 alias free="free -h"
-
-# ── Aliases: Tmux ──────────────────────────────────────────────────────────
-alias t="tmux"
-alias ta="tmux attach -t"
-alias tl="tmux list-sessions"
-alias tn="tmux new-session -s"
-alias tk="tmux kill-session -t"
-alias td="tmux detach"
 
 # ── Aliases: Git ───────────────────────────────────────────────────────────
 alias g="git"

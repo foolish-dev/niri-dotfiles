@@ -79,5 +79,5 @@ ts=$(awk -v d="$dur" 'BEGIN { printf "%.2f", (d > 0 ? d * 0.4 : 0) }')
 mkdir -p "$cache"
 ffmpeg -nostdin -v error -y -ss "$ts" -i "$video" -frames:v 1 "$frame"
 
-echo "live-wallpaper-theme: $(basename "$video") @ ${ts}s -> grogu apply --extract"
-exec "$grogu" apply --extract="$frame" --reload
+echo "live-wallpaper-theme: $(basename "$video") @ ${ts}s -> grogu apply --no-tmux --extract"
+exec "$grogu" apply --no-tmux --extract="$frame" --reload

@@ -7,9 +7,9 @@ font-size = 12
 # wallpaper change (its output is gitignored).
 theme = grogu
 
-# fish + tmux, matching the old kitty launcher. `-e <cmd>` on the CLI overrides
-# this for the task-specific keybinds (nvim, teleia, msfconsole, …).
-command = fish -l -c "tmux new-session -A -s main"
+# fish login shell. `-e <cmd>` on the CLI overrides this for the task-specific
+# keybinds (nvim, teleia, msfconsole, …).
+command = fish -l
 shell-integration = fish
 
 background-opacity = 0.72

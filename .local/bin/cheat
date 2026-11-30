@@ -74,23 +74,6 @@ docker cheatsheet
   docker load < img.tar                # Import image
 EOF
     ;;
-  tmux)
-    cat << 'EOF'
-tmux cheatsheet (prefix = Ctrl-a)
-  C-a |         split horizontal
-  C-a -         split vertical
-  C-a h/j/k/l  navigate panes
-  C-a c         new window
-  C-a n/p       next/prev window
-  C-a d         detach
-  C-a g         lazygit popup
-  C-a b         btop popup
-  C-a f         fzf file finder
-  C-a S         new session
-  C-a $         rename session
-  C-a s         list sessions
-EOF
-    ;;
   nvim)
     cat << 'EOF'
 nvim cheatsheet (leader = Space)
@@ -211,7 +194,6 @@ cheat -- quick reference sheets
   cheat ad           Active Directory attacks
   cheat git          git workflows
   cheat docker       docker commands
-  cheat tmux         tmux keybinds
   cheat nvim         neovim keybinds
 EOF
     ;;
