@@ -2,22 +2,11 @@
   <img src="docs/banner.png" alt="Thanatos Linux — Niri + Noctalia desktop, installed and deployed by dotctl" width="820">
 </p>
 
-# dotfiles
+# Thanatos Linux
 
 [![ci](https://github.com/foolish-dev/thanatos-linux/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/foolish-dev/thanatos-linux/actions/workflows/ci.yml?query=branch%3Amain)
 
 An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP backend, and the editor / multiplexer / shell / banner that round out the desktop — all installed and deployed by a single Rust binary.
-
-## At a glance
-
-| | |
-| --- | --- |
-| **Binary** | `dotctl` — one Rust crate, three subcommands |
-| **Editor** | Neovim with **102 plugins**, **34 LSPs**, 21 formatters/linters, 4 DAP adapters |
-| **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · hexstrike-ai · playwright · sequential-thinking · memory · weather) |
-| **Offsec** | HexStrike AI on a sandboxed systemd unit + BlackArch repo (5,000+ packages); `blackarch-install-all` installs the whole set resiliently, `blackarch-launchers` wires group installers + installed tools into the Noctalia launcher |
-| **Theming** | `grogu` repaints **9 targets** from the current wallpaper, in one shot |
-| **Palette** | Grogu — extracted from the current wallpaper, so it changes whenever the wallpaper does |
 
 ## Showcase
 
@@ -31,9 +20,20 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
   </tr>
 </table>
 
+## At a glance
+
+| | |
+| --- | --- |
+| **Binary** | `dotctl` — one Rust crate, three subcommands |
+| **Editor** | Neovim with **102 plugins**, **34 LSPs**, 21 formatters/linters, 4 DAP adapters |
+| **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · hexstrike-ai · playwright · sequential-thinking · memory · weather) |
+| **Offsec** | HexStrike AI on a sandboxed systemd unit + BlackArch repo (5,000+ packages); `blackarch-install-all` installs the whole set resiliently, `blackarch-launchers` wires group installers + installed tools into the Noctalia launcher |
+| **Theming** | `grogu` repaints **9 targets** from the current wallpaper, in one shot |
+| **Palette** | Grogu — extracted from the current wallpaper, so it changes whenever the wallpaper does |
+
 ## Install
 
-> **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, tmux, ghostty, zsh + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
+> **Thanatos Linux** is a Niri + Noctalia desktop for Arch and CachyOS. `dotctl install` installs it — the desktop and the curated tools (grogu, teleia, HexStrike, Neovim, tmux, ghostty, zsh + starship, fastfetch, Noctalia, the greeter) — and `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first.
 
 **Thanatos Linux — one line on an Arch/CachyOS base:**
 
@@ -227,4 +227,4 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 
 ## See also
 
-For the full Arch / CachyOS + Niri + BlackArch desktop bundle (kitty, ghostty, lazygit, opencode, 147 BlackArch launcher entries, SDDM themes, 300+ tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
+**[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)** is the earlier Tokyo Night + pywal take on the same Arch / CachyOS + Niri idea — before this Noctalia + grogu one.
