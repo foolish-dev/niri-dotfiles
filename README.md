@@ -23,6 +23,14 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 
 > **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, tmux, zsh + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (ghostty, GTK/Qt theming, 300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
 
+**Thanatos Linux — one line on an Arch/CachyOS base:**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/foolish-dev/niri-dotfiles/main/install.sh | sh
+```
+
+`install.sh` installs `git` + Rust if missing, clones this repo, builds `dotctl`, runs `dotctl all`, and brands the system **Thanatos Linux** (`/etc/os-release` `NAME`/`PRETTY_NAME`, keeping `ID` so pacman and tooling still see the base distro). Overrides: `BRANCH=`, `DOTFILES_DIR=`, `AUTO_INSTALL=1`. Or do it by hand:
+
 ```bash
 git clone --depth 1 https://github.com/foolish-dev/niri-dotfiles.git ~/niri-dotfiles \
   && cargo install --path ~/niri-dotfiles --locked && dotctl all

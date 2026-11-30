@@ -74,6 +74,36 @@ fn os_release_value(contents: &str, key: &str) -> Option<String> {
     found
 }
 
+/// Rewrite an os-release's `NAME` and `PRETTY_NAME` to `name` (the Thanatos
+/// Linux display name), adding either key if absent and leaving every other
+/// line — `ID`, `ID_LIKE`, `BUILD_ID`, the URLs — untouched. So [`parse_distro`]
+/// and pacman still see the base distro; only the shown name changes. Pure; the
+/// filesystem/sudo wrapper lives in `install.rs`.
+pub(crate) fn rebrand_os_release(contents: &str, name: &str) -> String {
+    let mut out = String::new();
+    let (mut had_name, mut had_pretty) = (false, false);
+    for line in contents.lines() {
+        let key = line.trim_start();
+        if key.starts_with("NAME=") {
+            out.push_str(&format!("NAME=\"{name}\"\n"));
+            had_name = true;
+        } else if key.starts_with("PRETTY_NAME=") {
+            out.push_str(&format!("PRETTY_NAME=\"{name}\"\n"));
+            had_pretty = true;
+        } else {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    if !had_name {
+        out.push_str(&format!("NAME=\"{name}\"\n"));
+    }
+    if !had_pretty {
+        out.push_str(&format!("PRETTY_NAME=\"{name}\"\n"));
+    }
+    out
+}
+
 /// Classify an os-release file's *contents*. Pure, so every shape it must
 /// survive is testable from a fixture string with no filesystem involved —
 /// which is what keeps these tests green in CI (Ubuntu) and on stock Arch.
@@ -387,6 +417,27 @@ LOGO=cachyos
         assert_eq!(parse_distro(""), Distro::Unknown);
         assert_eq!(parse_distro("# nothing\n\n   \n"), Distro::Unknown);
         assert_eq!(parse_distro("NAME=\"Some Linux\"\n"), Distro::Unknown);
+    }
+
+    #[test]
+    fn rebrand_os_release_sets_display_name_but_keeps_id() {
+        let input =
+            "NAME=\"CachyOS Linux\"\nPRETTY_NAME=\"CachyOS\"\nID=cachyos\nID_LIKE=arch\nLOGO=cachyos\n";
+        let out = rebrand_os_release(input, "Thanatos Linux");
+        assert!(out.contains("NAME=\"Thanatos Linux\"\n"), "{out}");
+        assert!(out.contains("PRETTY_NAME=\"Thanatos Linux\"\n"), "{out}");
+        assert!(out.contains("ID=cachyos\n"));
+        assert!(out.contains("ID_LIKE=arch\n"));
+        assert!(out.contains("LOGO=cachyos\n"));
+        assert!(!out.contains("CachyOS"));
+        // the base distro is still detectable after rebranding
+        assert_eq!(parse_distro(&out), Distro::CachyOs);
+        // absent keys are added
+        let added = rebrand_os_release("ID=arch\n", "Thanatos Linux");
+        assert!(added.contains("ID=arch\n"));
+        assert!(added.contains("NAME=\"Thanatos Linux\"\n"));
+        assert!(added.contains("PRETTY_NAME=\"Thanatos Linux\"\n"));
+        assert_eq!(parse_distro(&added), Distro::Arch);
     }
 
     #[test]

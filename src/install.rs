@@ -15,6 +15,31 @@ use anyhow::{anyhow, Result};
 
 // ── install ───────────────────────────────────────────────────────────────────
 
+/// Brand the system "Thanatos Linux": rewrite os-release's display name while
+/// keeping `ID` so dotctl's own detection, pacman and makepkg still see the base
+/// distro. `/etc/os-release` is a real, package-unowned file, so this persists
+/// across updates. Idempotent and best-effort — only writes when it would
+/// change, warns on failure, and never clobbers a missing/unreadable file.
+fn brand_os_release() {
+    const OS_RELEASE: &str = "/etc/os-release";
+    let current = match std::fs::read_to_string(OS_RELEASE) {
+        Ok(c) if !c.trim().is_empty() => c,
+        _ => {
+            warn("/etc/os-release missing or unreadable — leaving the distro name as is");
+            return;
+        }
+    };
+    let branded = crate::distro::rebrand_os_release(&current, "Thanatos Linux");
+    if branded == current {
+        ok("os-release already branded Thanatos Linux");
+        return;
+    }
+    match sudo_write(OS_RELEASE, &branded) {
+        Ok(()) => ok("branded /etc/os-release as Thanatos Linux (ID kept)"),
+        Err(e) => warn(&format!("could not brand os-release: {e}")),
+    }
+}
+
 pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     if !command_exists("cargo") {
         return Err(anyhow!(
@@ -699,6 +724,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     );
     setup_noctalia_login()?;
     ensure_noctalia_auth_agent()?;
+    brand_os_release();
 
     // HexStrike AI. Warn-and-continue, and the widest failure surface in this
     // function by a distance: a GitHub clone, a Python venv and a `pip install
