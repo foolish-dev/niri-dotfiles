@@ -688,25 +688,13 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
             "papirus-folders unavailable ({e}); Papirus folders stay default blue"
         )),
     }
-    // The GTK theme both settings.ini files name, in the same boat as the
-    // cursor and installed by nobody: /usr/share/themes on this box holds only
-    // adw-gtk3, adw-gtk3-dark, Default and Emacs, so GTK has been silently
-    // falling back to Adwaita for every application in the session. AUR (and
-    // chaotic-aur) only — `pacman -Ss tokyonight` over every synced db here
-    // returns exactly one hit, chaotic-aur/tokyonight-gtk-theme-git — so the
-    // same `ensure_aur_pkg` reasoning as Bibata above applies unchanged.
-    //
-    // Note the name mismatch this does NOT fix: the package installs
-    // Tokyonight-{Dark,Light} plus -hdpi/-xhdpi variants, and no
-    // `Tokyonight-Dark-BL`. Upstream shipped prebuilt `Tokyonight-*-BL`
-    // directories until commit 58a04f1d (2024-03-18) replaced them with a
-    // generator that emits neither the -BL nor the -BL-LB suffix, so the name
-    // the two settings.ini files ask for has not existed in any package for
-    // over a year. `Tokyonight-Dark` — what .config/niri/config.kdl already
-    // exports as GTK_THEME, and what GTK3 apps therefore actually get — is the
-    // installable spelling; the two settings.ini files want their `-BL`
-    // dropped to agree with it.
-    ensure_aur_pkg(helper, "Tokyonight GTK theme", "tokyonight-gtk-theme-git")?;
+    // The GTK theme both settings.ini files and niri's GTK_THEME name:
+    // adw-gtk-theme (official `extra`) ships adw-gtk3 + adw-gtk3-dark, a neutral
+    // Adwaita-style base that Noctalia repaints with the wallpaper palette via
+    // its gtk3/gtk4 templates, so GTK apps read as thanatos without a themed
+    // base of their own. Gated by package — a theme ships no command; without
+    // it GTK falls back to plain Adwaita.
+    ensure_pacman_pkg("adw-gtk3 theme", "adw-gtk-theme", &["adw-gtk-theme"])?;
 
     // AUR add-ons for the full Noctalia ecosystem.
     // sddm-theme-noctalia-git (AUR): login-screen theme matched to the shell;

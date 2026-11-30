@@ -852,7 +852,7 @@ mod tests {
     #[test]
     fn gtk_setting_reads_a_value_and_handles_the_edges() {
         let ini = "[Settings]\n\
-                   gtk-theme-name=Tokyonight-Dark\n\
+                   gtk-theme-name=adw-gtk3-dark\n\
                    gtk-icon-theme-name=Papirus-Dark\n\
                    gtk-font-name=Cantarell 11\n\
                    gtk-cursor-theme-name=Bibata-Modern-DarkRed\n\
@@ -863,7 +863,7 @@ mod tests {
         );
         assert_eq!(
             gtk_setting(ini, "gtk-theme-name").as_deref(),
-            Some("Tokyonight-Dark")
+            Some("adw-gtk3-dark")
         );
         assert_eq!(
             gtk_setting(ini, "gtk-cursor-theme-name").as_deref(),
