@@ -12,6 +12,11 @@
 
 ## Showcase
 
+<p align="center">
+  <img src="docs/shots/desktop.png" alt="The Thanatos Linux desktop: the Niri + Noctalia bar, fastfetch and Neovim over the crimson reaper wallpaper" width="100%">
+  <br><sub><b>the desktop</b> — Niri + Noctalia, fastfetch · Neovim, over the reaper wallpaper</sub>
+</p>
+
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/shots/fastfetch.png" alt="fastfetch showing the torch logo and Thanatos Linux system specs"><br><sub><b>fastfetch</b> — the torch logo + system info</sub></td>
