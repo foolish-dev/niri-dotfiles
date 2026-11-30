@@ -47,9 +47,10 @@ tint_intensity = 0.5
 blurred_desktop = true
 
 [bar.default]
-# v4's bar: see-through over the compositor blur (on by default), widgets in
-# capsules, and v4's widget layout. v4's one SystemMonitor showed CPU usage,
-# CPU temperature and memory; v5 has a widget per statistic.
+# v4's bar, no compositor blur: see-through over the sharp wallpaper, widgets
+# in capsules (capsule_opacity keeps them legible). v4's one SystemMonitor
+# showed CPU/temp/mem; v5 has a widget per statistic.
+compositor_blur    = false
 background_opacity = 0.2
 capsule            = true
 capsule_opacity    = 0.85
