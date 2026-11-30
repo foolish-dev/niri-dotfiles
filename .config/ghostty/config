@@ -7,11 +7,12 @@ font-size = 12
 # wallpaper change (its output is gitignored).
 theme = grogu
 
-# zsh + tmux: attach-or-create the `main` session, falling back to a plain zsh
-# login shell when tmux isn't installed (dotctl installs it best-effort, so the
-# terminal must not die if it's absent). `-e <cmd>` on the CLI overrides this
-# for the task-specific keybinds (nvim, teleia, msfconsole, …).
-command = zsh -l -c "command -v tmux >/dev/null && exec tmux new-session -A -s main; exec zsh"
+# zsh + tmux: each window gets its OWN fresh tmux session, so a new terminal
+# never attaches to and mirrors whatever is already running (e.g. a long-lived
+# session in another window). Falls back to a plain zsh login shell when tmux
+# isn't installed, so the terminal never dies on a missing tmux. `-e <cmd>` on
+# the CLI overrides this for the task-specific keybinds (nvim, teleia, …).
+command = zsh -l -c "command -v tmux >/dev/null && exec tmux new-session; exec zsh"
 shell-integration = zsh
 
 background-opacity = 0.72
