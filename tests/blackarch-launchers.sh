@@ -127,10 +127,10 @@ got="$(find "$OUT" -name '*.desktop' | wc -l)"
 if [ "$got" -eq 6 ]; then good; else bad "expected 6 .desktop files, got $got"; fi
 # content
 grep_has "$OUT/blackarch-install-blackarch-scanner.desktop" \
-  "Exec=kitty --hold -e sudo pacman -S blackarch-scanner"
+  "Exec=ghostty --wait-after-command=true -e sudo pacman -S blackarch-scanner"
 # installers cluster in the Settings section, separate from the tools
 grep_has "$OUT/blackarch-install-blackarch-scanner.desktop" "Categories=Settings;Security;"
-grep_has "$OUT/blackarch-tool-nmap.desktop" "Exec=kitty --hold -e nmap"
+grep_has "$OUT/blackarch-tool-nmap.desktop" "Exec=ghostty --wait-after-command=true -e nmap"
 grep_has "$OUT/blackarch-tool-nmap.desktop" "Type=Application"
 # category mapping (balanced so no section swamps the launcher): scanner ->
 # Network, webapp -> Development, cracker -> System; the section token is placed

@@ -1,0 +1,24 @@
+# Thanatos Linux — ghostty (the terminal; replaces kitty)
+
+font-family = JetBrainsMono Nerd Font
+font-size = 12
+
+# Wallpaper-driven palette: grogu writes ~/.config/ghostty/themes/grogu on every
+# wallpaper change (its output is gitignored).
+theme = grogu
+
+# fish + tmux, matching the old kitty launcher. `-e <cmd>` on the CLI overrides
+# this for the task-specific keybinds (nvim, teleia, msfconsole, …).
+command = fish -l -c "tmux new-session -A -s main"
+shell-integration = fish
+
+background-opacity = 0.72
+window-padding-x = 12
+window-padding-y = 10
+window-padding-balance = true
+window-decoration = false
+confirm-close-surface = false
+cursor-style = block
+mouse-hide-while-typing = true
+copy-on-select = clipboard
+scrollback-limit = 10000000

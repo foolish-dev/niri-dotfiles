@@ -88,6 +88,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     ensure_pacman("niri", "niri", &["niri"])?;
     ensure_pacman("fuzzel", "fuzzel", &["fuzzel"])?;
     ensure_pacman("kitty", "kitty", &["kitty"])?;
+    ensure_pacman("ghostty", "ghostty", &["ghostty"])?;
     // wl-clipboard is what actually provides wl-copy/wl-paste, and nothing here
     // installed it. config.kdl's `wl-paste --watch cliphist store` startup spawn
     // and the Mod+V pipe both need it; it was present on this box only because

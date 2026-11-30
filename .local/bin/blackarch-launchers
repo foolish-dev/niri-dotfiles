@@ -7,14 +7,14 @@
 #
 #   * one "Install BlackArch: <group>" entry per BlackArch pacman group (except
 #     the `blackarch` union group -- a one-click "install everything"), each
-#     running `sudo pacman -S blackarch-<group>` in a held kitty window; and
+#     running `sudo pacman -S blackarch-<group>` in a held ghostty window; and
 #   * one launch entry per *installed* BlackArch tool that has no launcher of
-#     its own, opening it in a held kitty window tagged with its group(s). A
+#     its own, opening it in a held ghostty window tagged with its group(s). A
 #     tool that ships its own .desktop (a GUI app) is already in the launcher,
 #     so it is left alone rather than duplicated or wrapped in a terminal.
 #
 # BlackArch tools are CLI, so this is what puts them in Noctalia's launcher.
-# `kitty --hold` keeps the window open after the tool (or pacman) exits so its
+# `ghostty --wait-after-command=true` keeps the window open after the tool (or pacman) exits so its
 # output stays readable; pacman's own `[Y/n]` prompt gates every install, so a
 # misclicked group entry installs nothing on its own.
 #
@@ -140,7 +140,7 @@ for g in "${groups[@]}"; do
     "blackarch-install-$g.desktop" \
     "Install BlackArch: ${short//-/ }" \
     "Install the $g tool group with pacman" \
-    "kitty --hold -e sudo pacman -S $g" \
+    "ghostty --wait-after-command=true -e sudo pacman -S $g" \
     "system-software-install" \
     "Settings;Security;" \
     "blackarch;pentest;security;install;$short;"
@@ -175,7 +175,7 @@ while IFS=$'\t' read -r pkg cmd; do
     "blackarch-tool-$cmd.desktop" \
     "$cmd" \
     "BlackArch: ${grps// /, }" \
-    "kitty --hold -e $cmd" \
+    "ghostty --wait-after-command=true -e $cmd" \
     "utilities-terminal" \
     "$SECTION_OUT;Security;" \
     "blackarch;pentest;security;${grps// /;};"
