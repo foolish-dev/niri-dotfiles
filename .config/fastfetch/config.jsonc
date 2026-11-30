@@ -12,13 +12,10 @@
 
   // ── Logo ──────────────────────────────────────────────────────────────
   "logo": {
-    "type": "file",
-    "source": "~/.config/fastfetch/thanatos.txt",
-    "color": {
-      "1": "blue",
-      "2": "cyan",
-      "3": "red"
-    },
+    "type": "kitty",
+    "source": "~/.config/fastfetch/thanatos-torch.png",
+    "width": 30,
+    "height": 15,
     "padding": {
       "top": 1,
       "left": 2,
