@@ -66,7 +66,8 @@ wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --extract="$NOCTALIA_WALLPAP
 # wallpaper on screen; --extract with no path asks this shell for it.
 started = '[ -e "$HOME/.config/noctalia/palettes/Grogu.json" ] || "$HOME/.cargo/bin/grogu" apply --extract --reload'
 
-# Bar launcher button: show the thanatos torch instead of the default glyph.
-[widget.launcher]
+# Bar control-center ("home") button -> thanatos torch. The launcher/search
+# widget keeps its default glyph.
+[widget.control-center]
 custom_image = "/home/fool/.config/noctalia/thanatos-launcher.png"
 custom_image_colorize = false
