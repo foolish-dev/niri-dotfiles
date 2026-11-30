@@ -65,7 +65,7 @@ sudo mkdir -p "$(dirname "$SDDM_DROPIN")"
 sudo tee "$SDDM_DROPIN" > /dev/null <<EOF
 [Theme]
 Current=$SELECTED
-CursorTheme=Bibata-Modern-Classic
+CursorTheme=Bibata-Modern-DarkRed
 CursorSize=24
 EOF
 

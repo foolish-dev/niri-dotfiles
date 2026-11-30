@@ -154,7 +154,7 @@ start_case "sddm_theme_writes_the_named_theme_into_the_drop_in_through_sudo"
 seed_themes
 run sddm-theme SDDM_THEME_ROOT="$FROOT" -- maya
 expect_rc 0
-[[ "$(cat "$FROOT/$DROPIN_REL" 2>/dev/null)" == $'[Theme]\nCurrent=maya\nCursorTheme=Bibata-Modern-Classic\nCursorSize=24' ]] ||
+[[ "$(cat "$FROOT/$DROPIN_REL" 2>/dev/null)" == $'[Theme]\nCurrent=maya\nCursorTheme=Bibata-Modern-DarkRed\nCursorSize=24' ]] ||
   note "the drop-in does not select maya with the cursor dotctl sets"
 expect_call "sudo tee $FROOT/$DROPIN_REL"
 end_case

@@ -855,7 +855,7 @@ mod tests {
                    gtk-theme-name=Tokyonight-Dark\n\
                    gtk-icon-theme-name=Papirus-Dark\n\
                    gtk-font-name=Cantarell 11\n\
-                   gtk-cursor-theme-name=Bibata-Modern-Classic\n\
+                   gtk-cursor-theme-name=Bibata-Modern-DarkRed\n\
                    gtk-cursor-theme-size=24\n";
         assert_eq!(
             gtk_setting(ini, "gtk-icon-theme-name").as_deref(),
@@ -867,7 +867,7 @@ mod tests {
         );
         assert_eq!(
             gtk_setting(ini, "gtk-cursor-theme-name").as_deref(),
-            Some("Bibata-Modern-Classic")
+            Some("Bibata-Modern-DarkRed")
         );
         // a value with a space survives intact (font name)
         assert_eq!(

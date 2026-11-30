@@ -25,18 +25,17 @@ const SDDM_THEME_NAME: &str = "noctalia";
 /// .config/gtk-3.0/settings.ini, .config/gtk-4.0/settings.ini,
 /// .config/niri/config.kdl (twice — `xcursor-theme` and `XCURSOR_THEME`),
 /// assets/greetd/regreet.toml, `.local/bin/sddm-theme` and the drop-in below,
-/// while the *package* was installed by nobody — `pacman -Qq
-/// bibata-cursor-theme` fails on this box, so every one of those strings has
-/// been falling back to the default Adwaita cursor with no error anywhere.
+/// and the package installing it must match the name, or every one of those
+/// strings falls back to the default Adwaita cursor with no error anywhere.
 ///
-/// `bibata-cursor-theme` is the right one of the four `bibata-*` packages:
-/// its file list carries /usr/share/icons/Bibata-Modern-Classic/index.theme
-/// (verified against the chaotic-aur files database, which ships the six
-/// Modern/Original × Classic/Ice/Amber themes plus `-Right` variants).
-/// `bibata-extra-cursor-theme` ships only DarkRed/DodgerBlue/Pink/Turquoise
-/// and would not provide this name at all.
-pub(crate) const CURSOR_THEME_PKG: &str = "bibata-cursor-theme";
-const CURSOR_THEME_NAME: &str = "Bibata-Modern-Classic";
+/// `Bibata-Modern-DarkRed` — the crimson cursor matching the thanatos theme —
+/// ships in `bibata-extra-cursor-theme` (DarkRed/DodgerBlue/Pink/Turquoise),
+/// not the base `bibata-cursor-theme` (the Modern/Original × Classic/Ice/Amber
+/// themes). Its file list carries /usr/share/icons/Bibata-Modern-DarkRed/
+/// index.theme (verified against the chaotic-aur files database); naming the
+/// theme without that package is what left the cursor on Adwaita before.
+pub(crate) const CURSOR_THEME_PKG: &str = "bibata-extra-cursor-theme";
+const CURSOR_THEME_NAME: &str = "Bibata-Modern-DarkRed";
 
 /// The body of the [`SDDM_THEME_CONF`] drop-in. Pure so the three keys — and
 /// the cursor name shared with the deployed configs — can be asserted without
@@ -392,10 +391,10 @@ mod tests {
 
     // ── the cursor theme ───────────────────────────────────────────────────
     //
-    // `Bibata-Modern-Classic` was named by six deployed files and installed by
-    // nobody. The install itself needs pacman and cannot be unit-tested; what
-    // *can* be pinned without root is that the name dotctl writes and the name
-    // the deployed configs ask for are the same string.
+    // `Bibata-Modern-DarkRed` is named by six deployed files; the install
+    // itself needs pacman and cannot be unit-tested; what *can* be pinned
+    // without root is that the name dotctl writes and the name the deployed
+    // configs ask for are the same string.
 
     #[test]
     fn the_sddm_drop_in_names_the_same_cursor_theme_as_the_deployed_regreet_config() {

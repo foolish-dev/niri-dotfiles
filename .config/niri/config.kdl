@@ -188,7 +188,7 @@ layer-rule {
 // Cursor
 // ---------------------------------------------------------------------------
 cursor {
-    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-theme "Bibata-Modern-DarkRed"
     xcursor-size 24
 }
 
@@ -233,7 +233,7 @@ environment {
     // Old AWT apps render outside their window frame under tiling WMs
     // unless non-reparenting is forced.
     _JAVA_AWT_WM_NONREPARENTING "1"
-    XCURSOR_THEME "Bibata-Modern-Classic"
+    XCURSOR_THEME "Bibata-Modern-DarkRed"
     XCURSOR_SIZE "24"
     // XDG
     XDG_CURRENT_DESKTOP "niri"
