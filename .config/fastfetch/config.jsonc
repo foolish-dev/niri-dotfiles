@@ -11,16 +11,13 @@
   },
 
   // ── Logo ──────────────────────────────────────────────────────────────
-  // The torch emblem as a real kitty-graphics image — crisp and sized to fit
-  // (total render ~72 cols). Renders in kitty/ghostty, and through tmux via its
-  // `allow-passthrough on`. thanatos-reaper-braille.txt is kept as a text logo
-  // for a bare TTY (`fastfetch --logo-type file-raw --logo <that file>`).
+  // Torch emblem as coloured braille (20x16, total render ~68 cols so it fits
+  // narrow/split terminals). Plain text + ANSI, so it renders everywhere —
+  // kitty, ghostty, inside tmux, and a bare TTY — no image protocol needed.
+  // Regenerated from thanatos-torch.png (kept alongside as the source).
   "logo": {
-    "type": "kitty",
-    "source": "~/.config/fastfetch/thanatos-torch.png",
-    "width": 24,
-    "height": 12,
-    "preserveAspectRatio": true,
+    "type": "file-raw",
+    "source": "~/.config/fastfetch/thanatos-torch-braille.txt",
     "padding": {
       "top": 1,
       "left": 2,
