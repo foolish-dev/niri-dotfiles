@@ -69,5 +69,5 @@ started = '[ -e "$HOME/.config/noctalia/palettes/Grogu.json" ] || "$HOME/.cargo/
 # Bar control-center ("home") button -> thanatos torch. The launcher/search
 # widget keeps its default glyph.
 [widget.control-center]
-custom_image = "/home/fool/.config/noctalia/thanatos-launcher.png"
+custom_image = "/home/fool/.config/noctalia/thanatos-start.png"
 custom_image_colorize = false
