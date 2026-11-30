@@ -17,7 +17,7 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 
 ## Install
 
-> **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, tmux, zsh + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (ghostty, GTK/Qt theming, 300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
+> **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, tmux, ghostty, fish + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
 
 **Thanatos Linux — one line on an Arch/CachyOS base:**
 
@@ -56,7 +56,7 @@ Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-syml
 **`dotctl install`**
 
 - **Repos:** BlackArch everywhere, plus Chaotic AUR on non-CachyOS hosts (both idempotent), and an AUR helper: `yay` from `[cachyos]` on CachyOS, from Chaotic AUR on Arch, or whichever of `yay`/`paru` is already present.
-- **Base desktop** (`pacman -S`): niri, fuzzel and kitty, plus what `config.kdl` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, zsh, starship, pkgfile (with its daily database timer, which zsh's command-not-found reads), the JetBrainsMono Nerd font, and the Qt 5 and 6 Wayland plugins the session's `QT_QPA_PLATFORM` asks for.
+- **Base desktop** (`pacman -S`): niri, fuzzel, ghostty and kitty, plus what `config.kdl`, `config.fish` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, fish, zsh, starship, pkgfile (with its daily database timer, which zsh's command-not-found reads), the JetBrainsMono Nerd font, and the Qt 5 and 6 Wayland plugins the session's `QT_QPA_PLATFORM` asks for.
 - **Tools:** tmux, fastfetch, neovim, lazygit, fwupd, `noctalia` (Noctalia v5, from Arch `extra`), and what the configs call with no fallback: `git-delta` (git's pager), `fzf`, `bat`, `btop`, `ripgrep` and `unzip`.
 - **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.2.0, the first to write Noctalia v5's palette, is rebuilt.
 - **For teleia:** clangd, rust-analyzer + `rust-src` (rustup components under rustup), Node.js + npm for the `npx`-launched MCP servers, and GitHub's own `github-mcp-server` (AUR).
@@ -66,7 +66,7 @@ Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-syml
 
 **`dotctl deploy`**
 
-- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces.
+- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, ghostty, kitty, fish, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces.
 - Clears the links an older deploy left for anything the repo has since dropped.
 - Rebuilds bat's theme cache, so delta (git's pager) finds the Tokyo Night theme `.gitconfig` names.
 - Copies the images in `wallpapers/` into `~/Pictures/Wallpapers` as real files, so a stray `cp` (the greeter's background sync) cannot write back into the repo.
@@ -114,7 +114,7 @@ instance CachyOS's `noctalia-greeter` — is left alone, config and unit both.
 
 ## Architecture
 
-`dotctl` is the only thing that needs to run. What you end up with: `teleia` driving 9 MCP servers (the `hexstrike-ai` edge is the offsec one), and `grogu` repainting Neovim · tmux · Noctalia · kitty every time the wallpaper changes.
+`dotctl` is the only thing that needs to run. What you end up with: `teleia` driving 9 MCP servers (the `hexstrike-ai` edge is the offsec one), and `grogu` repainting Neovim · tmux · Noctalia · ghostty every time the wallpaper changes.
 
 ## Components
 
@@ -152,7 +152,7 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 
 **Live (video) wallpapers** — optional, via Noctalia's [Video Wallpaper plugin](https://noctalia.dev/plugins/official/mpvpaper) (`noctalia/mpvpaper`, needs `mpvpaper` + `mpv`; `socat` for live tile state). Point its `video_directory` at `~/Videos/wallpapers` and pick a clip in the plugin's picker. The plugin plays the mp4 on its own layer-shell surface and does **not** fire Noctalia's `wallpaper_changed` hook, so grogu wouldn't retheme — `.local/bin/live-wallpaper-theme` bridges that: it samples a frame (40% into the clip) and runs `grogu apply --extract --reload`, so the palette tracks the video. The `live-wallpaper-theme.path` user unit (enabled by `dotctl deploy`, gated on `mpvpaper`) watches the plugin's `assignments.json` and runs it on `--active` whenever the live wallpaper changes, so the palette follows hands-free — exactly as image wallpapers do via the hook. Run the helper by hand with a clip path to retheme on demand; no argument resyncs whatever is currently assigned (override the search dir with `$LIVE_WALLPAPER_DIR`).
 
-**fastfetch** — a Tokyo-Night-tinted `config.jsonc` for [fastfetch](https://github.com/fastfetch-cli/fastfetch) — terminal banner with OS, kernel, shell, and color blocks.
+**fastfetch** — a `config.jsonc` for [fastfetch](https://github.com/fastfetch-cli/fastfetch) — terminal banner with the Thanatos torch logo (a kitty-graphics image), OS, kernel, shell, and color blocks.
 
 ## Layout
 
