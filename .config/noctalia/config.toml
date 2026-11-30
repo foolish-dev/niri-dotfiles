@@ -2,6 +2,7 @@
 # alphabetical order; what its Settings window changes is saved to
 # ~/.local/state/noctalia/settings.toml and wins over all of them.
 
+# ── Theme ────────────────────────────────────────────────────────────────────
 [theme]
 # The palette grogu makes from each wallpaper. v5 reads custom palettes from
 # palettes/<name>.json; grogu writes palettes/Grogu.json, gitignored like the
@@ -10,6 +11,14 @@
 source         = "custom"
 custom_palette = "Grogu"
 
+# Apply the (grogu) palette to GTK + Qt apps globally: Noctalia renders these
+# built-in templates from the active palette on every theme change, so desktop
+# apps follow the wallpaper. Terminals (kitty/ghostty) stay grogu-managed.
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids = ["gtk3", "gtk4", "qt"]
+
+# ── Shell, bar & widgets ─────────────────────────────────────────────────────
 [shell]
 # The tracked avatar, through avatar.jpg here, a link to assets/avatar.jpg, so
 # the path holds wherever the repo is cloned. Unset, v5 looks for ~/.face,
@@ -30,22 +39,6 @@ default_view = "categories"
 app_grid = false
 width    = 900
 
-[wallpaper]
-# The curated set `dotctl deploy` copies. Left empty, v5 would browse all of
-# ~/Pictures.
-directory = "~/Pictures/Wallpapers"
-
-[backdrop]
-# v4's blurred overview wallpaper, at v4's strengths. niri's layer rule for
-# noctalia-backdrop puts it behind the workspaces in the overview.
-enabled        = true
-blur_intensity = 0.7
-tint_intensity = 0.5
-
-# Lock behind a blurred capture of the desktop instead of the wallpaper.
-[lockscreen]
-blurred_desktop = true
-
 [bar.default]
 # v4's bar, no compositor blur: see-through over the sharp wallpaper, widgets
 # in capsules (capsule_opacity keeps them legible). v4's one SystemMonitor
@@ -58,6 +51,24 @@ start  = ["launcher", "clock", "cpu", "temp", "ram", "media"]
 center = ["workspaces"]
 end    = ["tray", "notifications", "battery", "volume", "brightness", "control-center"]
 
+# Bar control-center ("home") button -> thanatos torch. The launcher/search
+# widget keeps its default glyph.
+[widget.control-center]
+custom_image = "/home/fool/.config/noctalia/thanatos-start.png"
+custom_image_colorize = false
+
+# ── Wallpaper ────────────────────────────────────────────────────────────────
+[wallpaper]
+# The curated set `dotctl deploy` copies. Left empty, v5 would browse all of
+# ~/Pictures.
+directory = "~/Pictures/Wallpapers"
+
+# Default wallpaper (fallback for a fresh install / settings reset) — the
+# thanatos torch grogu themes from. Machine GUI state (settings.toml) overrides
+# this when present, but both point at the same image.
+[wallpaper.default]
+path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
+
 [hooks]
 # Repaint the desktop from each new wallpaper: grogu (0.2+, which `dotctl
 # install` ensures) rewrites the palette and has this shell reload it, and
@@ -67,21 +78,14 @@ wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --extract="$NOCTALIA_WALLPAP
 # wallpaper on screen; --extract with no path asks this shell for it.
 started = '[ -e "$HOME/.config/noctalia/palettes/Grogu.json" ] || "$HOME/.cargo/bin/grogu" apply --extract --reload'
 
-# Bar control-center ("home") button -> thanatos torch. The launcher/search
-# widget keeps its default glyph.
-[widget.control-center]
-custom_image = "/home/fool/.config/noctalia/thanatos-start.png"
-custom_image_colorize = false
+[backdrop]
+# v4's blurred overview wallpaper, at v4's strengths. niri's layer rule for
+# noctalia-backdrop puts it behind the workspaces in the overview.
+enabled        = true
+blur_intensity = 0.7
+tint_intensity = 0.5
 
-# Apply the (grogu) palette to GTK + Qt apps globally: Noctalia renders these
-# built-in templates from the active palette on every theme change, so desktop
-# apps follow the wallpaper. Terminals (kitty/ghostty) stay grogu-managed.
-[theme.templates]
-enable_builtin_templates = true
-builtin_ids = ["gtk3", "gtk4", "qt"]
-
-# Default wallpaper (fallback for a fresh install / settings reset) — the
-# thanatos torch grogu themes from. Machine GUI state (settings.toml) overrides
-# this when present, but both point at the same image.
-[wallpaper.default]
-path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
+# ── Lock screen ──────────────────────────────────────────────────────────────
+# Lock behind a blurred capture of the desktop instead of the wallpaper.
+[lockscreen]
+blurred_desktop = true
