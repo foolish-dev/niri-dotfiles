@@ -15,9 +15,6 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
     <td width="50%" valign="top"><img src="docs/shots/fastfetch.png" alt="fastfetch showing the angel-reaper logo and Thanatos Linux system specs"><br><sub><b>fastfetch</b> — the angel-reaper logo + system info</sub></td>
     <td width="50%" valign="top"><img src="docs/shots/launcher.png" alt="Noctalia app launcher listing BlackArch tools over the thanatos wallpaper"><br><sub><b>launcher</b> — Noctalia app launcher + BlackArch tools</sub></td>
   </tr>
-  <tr>
-    <td colspan="2"><img src="docs/shots/nvim.png" alt="Neovim editing install.rs with rust-analyzer and Mason installing linters"><br><sub><b>nvim</b> — rust-analyzer + Mason auto-installing the toolchain</sub></td>
-  </tr>
 </table>
 
 ## At a glance
