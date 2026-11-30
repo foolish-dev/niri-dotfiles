@@ -33,7 +33,7 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
 
 ## Install
 
-> **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, ghostty, fish + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
+> **The base desktop.** `dotctl install` installs the niri base desktop and the curated tools (grogu, teleia, HexStrike, Neovim, ghostty, zsh + starship, fastfetch, Noctalia, the greeter); `dotctl deploy` lays down the dotfiles. `deploy` alone installs nothing, so it warns when `niri` is missing — run `dotctl install` (or `dotctl all`) first. For the heavier full bundle (300+ BlackArch tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
 
 **Thanatos Linux — one line on an Arch/CachyOS base:**
 
@@ -72,7 +72,7 @@ Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-syml
 **`dotctl install`**
 
 - **Repos:** BlackArch everywhere, plus Chaotic AUR on non-CachyOS hosts (both idempotent), and an AUR helper: `yay` from `[cachyos]` on CachyOS, from Chaotic AUR on Arch, or whichever of `yay`/`paru` is already present.
-- **Base desktop** (`pacman -S`): niri, fuzzel, ghostty and kitty, plus what `config.kdl`, `config.fish` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, fish, zsh, starship, pkgfile (with its daily database timer, which zsh's command-not-found reads), the JetBrainsMono Nerd font, and the Qt 5 and 6 Wayland plugins the session's `QT_QPA_PLATFORM` asks for.
+- **Base desktop** (`pacman -S`): niri, fuzzel, ghostty and kitty, plus what `config.kdl` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, zsh, starship, pkgfile (with its daily database timer, which zsh's command-not-found reads), the JetBrainsMono Nerd font, and the Qt 5 and 6 Wayland plugins the session's `QT_QPA_PLATFORM` asks for.
 - **Tools:** fastfetch, neovim, lazygit, fwupd, `noctalia` (Noctalia v5, from Arch `extra`), and what the configs call with no fallback: `git-delta` (git's pager), `fzf`, `bat`, `btop`, `ripgrep` and `unzip`.
 - **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.2.0, the first to write Noctalia v5's palette, is rebuilt.
 - **For teleia:** clangd, rust-analyzer + `rust-src` (rustup components under rustup), Node.js + npm for the `npx`-launched MCP servers, and GitHub's own `github-mcp-server` (AUR).
@@ -82,7 +82,7 @@ Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-syml
 
 **`dotctl deploy`**
 
-- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, fuzzel, gtk-3.0/4.0, ghostty, kitty, fish, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces.
+- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces.
 - Clears the links an older deploy left for anything the repo has since dropped.
 - Rebuilds bat's theme cache, so delta (git's pager) finds the Tokyo Night theme `.gitconfig` names.
 - Copies the images in `wallpapers/` into `~/Pictures/Wallpapers` as real files, so a stray `cp` (the greeter's background sync) cannot write back into the repo.

@@ -7,10 +7,10 @@ font-size = 12
 # wallpaper change (its output is gitignored).
 theme = grogu
 
-# fish login shell. `-e <cmd>` on the CLI overrides this for the task-specific
+# zsh login shell. `-e <cmd>` on the CLI overrides this for the task-specific
 # keybinds (nvim, teleia, msfconsole, …).
-command = fish -l
-shell-integration = fish
+command = zsh -l
+shell-integration = zsh
 
 background-opacity = 0.72
 window-padding-x = 12

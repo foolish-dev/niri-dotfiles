@@ -501,7 +501,7 @@ binds {
     Mod+Ctrl+W           { spawn "ghostty" "--class=wireshark-term" "-e" "sudo" "wireshark"; }
     Mod+Ctrl+B           { spawn "burpsuite"; }
     Mod+Ctrl+M           { spawn "ghostty" "--class=metasploit" "-e" "msfconsole"; }
-    Mod+Ctrl+N           { spawn "ghostty" "--class=nmap-term" "-e" "sh" "-c" "echo '--- nmap ready ---' && fish"; }
+    Mod+Ctrl+N           { spawn "ghostty" "--class=nmap-term" "-e" "sh" "-c" "echo '--- nmap ready ---' && zsh"; }
     Mod+Ctrl+T           { spawn "ghostty" "--class=htop-term" "-e" "btop"; }
 
     // ── AI / Local LLM ────────────────────────────────────────────────
