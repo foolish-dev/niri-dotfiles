@@ -13,13 +13,13 @@
   // ── Logo ──────────────────────────────────────────────────────────────
   "logo": {
     "type": "kitty-direct",
-    "source": "~/.config/fastfetch/thanatos-torch.png",
-    "width": 30,
-    "height": 15,
+    "source": "~/.config/fastfetch/thanatos-reaper.png",
+    "width": 34,
+    "height": 17,
     "padding": {
       "top": 1,
       "left": 2,
-      "right": 2
+      "right": 3
     }
   },
 
