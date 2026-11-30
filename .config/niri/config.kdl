@@ -542,6 +542,10 @@ binds {
     // which runs grogu to repaint niri/kitty/ghostty/tmux/vim/telia +
     // Noctalia itself.
     Mod+W     { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
+    // Live (video) wallpaper picker — the Noctalia mpvpaper plugin. Pick a clip
+    // and live-wallpaper-theme.path repaints the palette from it (see
+    // .config/systemd/user/live-wallpaper-theme.*).
+    Mod+Shift+W { spawn "noctalia" "msg" "panel-toggle" "noctalia/mpvpaper:picker"; }
     // Randomize: one random wallpaper applied to all monitors (fires grogu too).
     Mod+R     { spawn "noctalia" "msg" "wallpaper-random"; }
 }
