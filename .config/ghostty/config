@@ -7,9 +7,11 @@ font-size = 12
 # wallpaper change (its output is gitignored).
 theme = grogu
 
-# zsh + tmux, matching the old kitty launcher. `-e <cmd>` on the CLI overrides
-# this for the task-specific keybinds (nvim, teleia, msfconsole, …).
-command = zsh -l -c "tmux new-session -A -s main"
+# zsh + tmux: attach-or-create the `main` session, falling back to a plain zsh
+# login shell when tmux isn't installed (dotctl installs it best-effort, so the
+# terminal must not die if it's absent). `-e <cmd>` on the CLI overrides this
+# for the task-specific keybinds (nvim, teleia, msfconsole, …).
+command = zsh -l -c "command -v tmux >/dev/null && exec tmux new-session -A -s main; exec zsh"
 shell-integration = zsh
 
 background-opacity = 0.72
