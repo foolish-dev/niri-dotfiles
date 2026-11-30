@@ -10,7 +10,7 @@ use crate::packages::{
     ensure_pacman, ensure_pacman_pkg, ensure_pkgfile_db, ensure_rust_analyzer, optional_pacman,
     optional_pacman_pkg, GROGU_MIN_VERSION,
 };
-use crate::util::{command_exists, info, ok, sudo_write, warn};
+use crate::util::{command_exists, info, ok, run, sudo_write, warn};
 use anyhow::{anyhow, Result};
 
 // ── install ───────────────────────────────────────────────────────────────────
@@ -666,6 +666,28 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // not; `ensure_aur_pkg` detects it via `pacman -Q` (a cursor theme ships
     // no binary, so a `command_exists` gate would miss it forever).
     ensure_aur_pkg(helper, "Bibata cursor theme", CURSOR_THEME_PKG)?;
+    // Recolor the Papirus folders to the thanatos crimson (carmine), so the
+    // icon theme tracks the grogu palette instead of Papirus's default blue.
+    // `papirus-folders` rewrites the folder symlinks inside the system Papirus
+    // themes, so it needs root and its own package (chaotic-aur / AUR, the same
+    // reasoning as Bibata above), and a `papirus-icon-theme` update resets the
+    // folders — hence the recolor reruns every install. Best-effort: folders
+    // staying blue is cosmetic, never a reason to abort the run.
+    match ensure_aur_pkg(helper, "papirus-folders", "papirus-folders") {
+        Ok(()) => {
+            if let Err(e) = run(
+                "sudo",
+                &["papirus-folders", "-C", "carmine", "-t", "Papirus-Dark"],
+            ) {
+                warn(&format!(
+                    "papirus-folders could not recolor Papirus-Dark ({e})"
+                ));
+            }
+        }
+        Err(e) => warn(&format!(
+            "papirus-folders unavailable ({e}); Papirus folders stay default blue"
+        )),
+    }
     // The GTK theme both settings.ini files name, in the same boat as the
     // cursor and installed by nobody: /usr/share/themes on this box holds only
     // adw-gtk3, adw-gtk3-dark, Default and Emacs, so GTK has been silently
