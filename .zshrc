@@ -93,6 +93,10 @@ export FZF_DEFAULT_OPTS="
   --color=border:#3a3133,label:#d2d1d3,query:#d2d1d3
   --prompt='  ' --pointer='' --marker='+'
 "
+# grogu repaints fzf's --color from the wallpaper palette (gitignored, written
+# on the first pick); the --color lines above are the pre-grogu fallback. Last
+# --color wins per key, so this must come after the export above.
+[[ -f ~/.config/zsh/grogu.zsh ]] && source ~/.config/zsh/grogu.zsh
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
 
