@@ -71,3 +71,10 @@ started = '[ -e "$HOME/.config/noctalia/palettes/Grogu.json" ] || "$HOME/.cargo/
 [widget.control-center]
 custom_image = "/home/fool/.config/noctalia/thanatos-start.png"
 custom_image_colorize = false
+
+# Apply the (grogu) palette to GTK + Qt apps globally: Noctalia renders these
+# built-in templates from the active palette on every theme change, so desktop
+# apps follow the wallpaper. Terminals (kitty/ghostty) stay grogu-managed.
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids = ["gtk3", "gtk4", "qt"]

@@ -63,3 +63,13 @@ secrets.*
 *.swp
 *.swo
 *~
+
+# Noctalia template-generated app theming (per-machine, from the active palette)
+/.config/gtk-3.0/gtk.css
+/.config/gtk-3.0/noctalia.css
+/.config/gtk-3.0/noctalia-extensions.css
+/.config/gtk-4.0/gtk.css
+/.config/gtk-4.0/noctalia.css
+/.config/gtk-4.0/noctalia-extensions.css
+/.config/qt5ct/colors/
+/.config/qt6ct/colors/
