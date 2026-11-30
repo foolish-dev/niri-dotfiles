@@ -156,7 +156,7 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 
 **Live (video) wallpapers** — optional, via Noctalia's [Video Wallpaper plugin](https://noctalia.dev/plugins/official/mpvpaper) (`noctalia/mpvpaper`, needs `mpvpaper` + `mpv`; `socat` for live tile state). Point its `video_directory` at `~/Videos/wallpapers` and pick a clip in the plugin's picker. The plugin plays the mp4 on its own layer-shell surface and does **not** fire Noctalia's `wallpaper_changed` hook, so grogu wouldn't retheme — `.local/bin/live-wallpaper-theme` bridges that: it samples a frame (40% into the clip) and runs `grogu apply --extract --reload`, so the palette tracks the video. The `live-wallpaper-theme.path` user unit (enabled by `dotctl deploy`, gated on `mpvpaper`) watches the plugin's `assignments.json` and runs it on `--active` whenever the live wallpaper changes, so the palette follows hands-free — exactly as image wallpapers do via the hook. Run the helper by hand with a clip path to retheme on demand; no argument resyncs whatever is currently assigned (override the search dir with `$LIVE_WALLPAPER_DIR`).
 
-**fastfetch** — a `config.jsonc` for [fastfetch](https://github.com/fastfetch-cli/fastfetch) — terminal banner with the Thanatos torch logo (a kitty-graphics image), OS, kernel, shell, and color blocks.
+**fastfetch** — a `config.jsonc` for [fastfetch](https://github.com/fastfetch-cli/fastfetch) — terminal banner with the Thanatos angel-reaper logo (a kitty-graphics image), OS, kernel, shell, and color blocks.
 
 ## Layout
 
@@ -215,4 +215,4 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 
 ## See also
 
-For the full Arch / CachyOS + Niri + BlackArch desktop bundle (kitty, ghostty, lazygit, opencode, 147 BlackArch launcher entries, SDDM themes, 300+ tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)** (formerly `niri-dotfiles`).
+For the full Arch / CachyOS + Niri + BlackArch desktop bundle (kitty, ghostty, lazygit, opencode, 147 BlackArch launcher entries, SDDM themes, 300+ tools), see **[foolish-dev/distro-work](https://github.com/foolish-dev/distro-work)**.
