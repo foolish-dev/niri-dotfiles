@@ -15,6 +15,10 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
     <td width="50%" valign="top"><img src="docs/shots/fastfetch.png" alt="fastfetch showing the angel-reaper logo and Thanatos Linux system specs"><br><sub><b>fastfetch</b> — the angel-reaper logo + system info</sub></td>
     <td width="50%" valign="top"><img src="docs/shots/launcher.png" alt="Noctalia app launcher listing BlackArch tools over the thanatos wallpaper"><br><sub><b>launcher</b> — Noctalia app launcher + BlackArch tools</sub></td>
   </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/shots/tmux.png" alt="tmux split: btop system monitor, an eza file listing of the repo, and a git log graph, with the Tokyo Night powerline status and RAM bar"><br><sub><b>tmux</b> — btop · files · git, with the RAM-bar status</sub></td>
+    <td width="50%" valign="top"><img src="docs/shots/lazygit.png" alt="lazygit TUI showing the repo branches, the commit log, and a config diff"><br><sub><b>lazygit</b> — the themed git UI</sub></td>
+  </tr>
 </table>
 
 ## At a glance
