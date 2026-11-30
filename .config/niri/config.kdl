@@ -482,7 +482,7 @@ binds {
     Mod+Shift+P          { power-off-monitors; }
 
     // ── Clipboard ─────────────────────────────────────────────────────
-    Mod+V                { spawn "sh" "-c" "cliphist list | fuzzel -d | cliphist decode | wl-copy"; }
+    Mod+V                { spawn "sh" "-c" "f=$HOME/.cache/grogu/fuzzel.ini; [ -f \"$f\" ] || f=$HOME/.config/fuzzel/fuzzel.ini; cliphist list | fuzzel --config \"$f\" -d | cliphist decode | wl-copy"; }
 
     // ── Applications ──────────────────────────────────────────────────
     Mod+B                { spawn "firefox"; }

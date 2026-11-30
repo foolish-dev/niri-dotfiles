@@ -408,6 +408,12 @@ recon() {
 }
 
 # ── Prompt (Starship) ─────────────────────────────────────────────────────
+# grogu recolours the prompt from the wallpaper into ~/.cache/grogu/starship.toml
+# (gitignored, written on each pick); point starship there when it exists, else
+# fall through to the tracked ~/.config/starship.toml fallback. Likewise lazygit
+# merges the grogu theme overlay over its config.yml via LG_CONFIG_FILE.
+[[ -f ~/.cache/grogu/starship.toml ]] && export STARSHIP_CONFIG="$HOME/.cache/grogu/starship.toml"
+[[ -f ~/.cache/grogu/lazygit.yml ]] && export LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml,$HOME/.cache/grogu/lazygit.yml"
 if command -v starship &>/dev/null; then
   eval "$(starship init zsh)"
 fi

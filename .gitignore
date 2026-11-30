@@ -16,6 +16,10 @@
 # kitty — grogu writes the palette fragment at runtime (kitty.conf includes it)
 .config/kitty/grogu.conf
 
+# bat/delta — grogu writes the palette-driven syntax theme at runtime
+# (.gitconfig names it; thanatos_night.tmTheme is the committed fallback)
+.config/bat/themes/grogu.tmTheme
+
 # Go — local telemetry counters, per-machine
 .config/go/
 

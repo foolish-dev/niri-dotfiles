@@ -41,7 +41,7 @@
     dark = true
     side-by-side = true
     line-numbers = true
-    syntax-theme = thanatos_night
+    syntax-theme = grogu
     file-style = bold yellow ul
     hunk-header-style = omit
     minus-style = syntax "#3a1e2e"
