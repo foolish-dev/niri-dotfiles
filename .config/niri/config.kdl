@@ -130,6 +130,17 @@ layout {
 // once and reused, so it adds almost no GPU work per frame. Strength is
 // a top-level `blur {}` section (defaults: passes 3, offset 3,
 // saturation 1.5). See Window-Effects in niri's wiki (since 26.04).
+//
+// Tuned up from the defaults so the heavy-glass windows (opacity 0.82) stay
+// legible over the busy torch wallpaper: more passes + a wider offset melt the
+// backdrop into a soft wash, and a gentler saturation stops its ember colours
+// from competing with window text. Keeps the glass look, kills the mud.
+blur {
+    passes 4
+    offset 4
+    saturation 1.1
+}
+
 window-rule {
     geometry-corner-radius 14
     clip-to-geometry true
