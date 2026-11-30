@@ -861,22 +861,22 @@ start_case "deltas_syntax_theme_in_bats_cache_is_reported_ok"
 seed_repo
 seed_home
 seed_installed
-printf '[delta]\n\tsyntax-theme = tokyonight_night\n' >>"$FREPO/.gitconfig"
-printf 'Dracula\ntokyonight_night\n' >"$FHOME/.fake-bat-themes"
+printf '[delta]\n\tsyntax-theme = thanatos_night\n' >>"$FREPO/.gitconfig"
+printf 'Dracula\nthanatos_night\n' >"$FHOME/.fake-bat-themes"
 run_check
 expect_rc 0
-expect_out "OK   delta's syntax theme tokyonight_night is in bat's cache"
+expect_out "OK   delta's syntax theme thanatos_night is in bat's cache"
 end_case
 
 start_case "deltas_syntax_theme_missing_from_bats_cache_warns"
 seed_repo
 seed_home
 seed_installed
-printf '[delta]\n\tsyntax-theme = tokyonight_night\n' >>"$FREPO/.gitconfig"
+printf '[delta]\n\tsyntax-theme = thanatos_night\n' >>"$FREPO/.gitconfig"
 printf 'Dracula\n' >"$FHOME/.fake-bat-themes"
 run_check
 expect_rc 0
-expect_out "WARN delta's syntax theme tokyonight_night is not in bat's cache"
+expect_out "WARN delta's syntax theme thanatos_night is not in bat's cache"
 expect_no_out "FAIL"
 end_case
 

@@ -16,7 +16,7 @@ An AI coding agent, a wallpaper-driven theming engine, an offensive-security MCP
     <td width="50%" valign="top"><img src="docs/shots/launcher.png" alt="Noctalia app launcher listing BlackArch tools over the thanatos wallpaper"><br><sub><b>launcher</b> — Noctalia app launcher + BlackArch tools</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/shots/tmux.png" alt="tmux split: btop system monitor, an eza file listing of the repo, and a git log graph, with the Tokyo Night powerline status and RAM bar"><br><sub><b>tmux</b> — btop · files · git, with the RAM-bar status</sub></td>
+    <td width="50%" valign="top"><img src="docs/shots/tmux.png" alt="tmux split: btop system monitor, an eza file listing of the repo, and a git log graph, with the thanatos crimson powerline status and RAM bar"><br><sub><b>tmux</b> — btop · files · git, with the RAM-bar status</sub></td>
     <td width="50%" valign="top"><img src="docs/shots/lazygit.png" alt="lazygit TUI showing the repo branches, the commit log, and a config diff"><br><sub><b>lazygit</b> — the themed git UI</sub></td>
   </tr>
 </table>
@@ -85,7 +85,7 @@ Both `install` and `deploy` are idempotent. `deploy` moves pre-existing non-syml
 
 - Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces.
 - Clears the links an older deploy left for anything the repo has since dropped.
-- Rebuilds bat's theme cache, so delta (git's pager) finds the Tokyo Night theme `.gitconfig` names.
+- Rebuilds bat's theme cache, so delta (git's pager) finds the thanatos theme `.gitconfig` names.
 - Copies the images in `wallpapers/` into `~/Pictures/Wallpapers` as real files, so a stray `cp` (the greeter's background sync) cannot write back into the repo.
 - Deploys the tracked `.gitconfig` through an untracked `~/.gitconfig` include-stub, and seeds the `~/.gitconfig.local` identity.
 - Links the user systemd units into a real directory, runs `daemon-reload`, and enables hexstrike-server, `bb-auth.service` and `fwupd-check.timer`, each skipped with a hint when its binary is absent.
@@ -161,9 +161,9 @@ Do not rely on systemd's `IPAddress*` directives here: a *user* manager cannot i
 - **UI**: `lualine`, `bufferline`, `dropbar` winbar, `noice`, `alpha`, `fidget`, `aerial`, `zen-mode`, `twilight`, `nvim-colorizer`, `rainbow-delimiters`, `treesitter-context`.
 - **Sessions & projects**: `persistence.nvim`, `project.nvim`.
 
-Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored). `nvim-treesitter` and `-textobjects` pinned to `master` so the legacy `configs.setup()` API stays available.
+tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (gitignored). `nvim-treesitter` and `-textobjects` pinned to `master` so the legacy `configs.setup()` API stays available.
 
-**tmux** — `C-a` prefix, Tokyo Night powerline status, RAM-bar fragment under `.config/tmux/scripts/mem.sh`, and a `grogu.conf` slot (gitignored) the wallpaper-driven theme propagator writes to.
+**tmux** — `C-a` prefix, thanatos powerline status, RAM-bar fragment under `.config/tmux/scripts/mem.sh`, and a `grogu.conf` slot (gitignored) the wallpaper-driven theme propagator writes to.
 
 [**Noctalia**](https://github.com/noctalia-dev/noctalia) v5 is a Wayland shell: bar, dock, panels, notifications, lock screen, app launcher. `config.toml` selects the `Grogu` palette, which grogu writes to `palettes/Grogu.json` (gitignored, like all of grogu's output) on every wallpaper change and once at first start; it also blurs the wallpaper into niri's overview backdrop and shows the tracked avatar. Bar tuned to transparency-blur (`background_opacity = 0.2` over the compositor blur), with no active-window title.
 
@@ -183,7 +183,7 @@ Tokyo Night base, repainted live by `grogu` via `colors/grogu.vim` (gitignored).
 │   ├── tmux/                                # tmux.conf, scripts/mem.sh
 │   ├── noctalia/                            # config.toml (v5), avatar.jpg → assets/; grogu writes palettes/Grogu.json
 │   ├── fastfetch/config.jsonc               # terminal banner
-│   ├── bat/themes/                          # Tokyo Night for delta's diffs (tokyonight.nvim, Apache-2.0)
+│   ├── bat/themes/                          # thanatos for delta's diffs (recolored from tokyonight.nvim, Apache-2.0)
 │   └── systemd/user/                        # deployed as a REAL dir; units symlinked one by one
 │       ├── hexstrike-server.service         # :8888, loopback-pinned at install
 │       ├── fwupd-check.service              # report-only LVFS check, no sudo
