@@ -79,3 +79,9 @@ custom_image_colorize = false
 [theme.templates]
 enable_builtin_templates = true
 builtin_ids = ["gtk3", "gtk4", "qt"]
+
+# Default wallpaper (fallback for a fresh install / settings reset) — the
+# thanatos torch grogu themes from. Machine GUI state (settings.toml) overrides
+# this when present, but both point at the same image.
+[wallpaper.default]
+path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
