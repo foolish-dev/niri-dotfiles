@@ -6,24 +6,24 @@
 gui:
   theme:
     activeBorderColor:
-      - "#7aa2f7"
+      - "#f73743"
       - bold
     inactiveBorderColor:
-      - "#3b4261"
+      - "#3a3133"
     optionsTextColor:
-      - "#7aa2f7"
+      - "#f73743"
     selectedLineBgColor:
-      - "#24283b"
+      - "#322a2c"
     cherryPickedCommitBgColor:
-      - "#3d59a1"
+      - "#7a2d33"
     cherryPickedCommitFgColor:
-      - "#c0caf5"
+      - "#d2d1d3"
     unstagedChangesColor:
-      - "#f7768e"
+      - "#cf6262"
     defaultFgColor:
-      - "#c0caf5"
+      - "#d2d1d3"
     searchingActiveBorderColor:
-      - "#e0af68"
+      - "#bb7238"
   showIcons: true
   nerdFontsVersion: "3"
   showFileTree: true
@@ -34,9 +34,9 @@ gui:
   skipDiscardChangeWarning: false
   sidePanelWidth: 0.3333
 git:
-  pagers:
+  diffRenderers:
     - colorArg: always
-      pager: delta --dark --paging=never
+      command: delta --dark --paging=never
   commit:
     signOff: false
   merging:

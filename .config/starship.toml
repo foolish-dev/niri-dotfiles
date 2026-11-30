@@ -4,14 +4,14 @@
 # =============================================================================
 
 format = """
-[](#7aa2f7)\
+[](#f73743)\
 $os\
-[](bg:#3d59a1 fg:#7aa2f7)\
+[](bg:#7a2d33 fg:#f73743)\
 $directory\
-[](fg:#3d59a1 bg:#24283b)\
+[](fg:#7a2d33 bg:#322a2c)\
 $git_branch\
 $git_status\
-[](fg:#24283b bg:#1a1b26)\
+[](fg:#322a2c bg:#151314)\
 $c\
 $rust\
 $golang\
@@ -19,7 +19,7 @@ $python\
 $lua\
 $nodejs\
 $java\
-[](fg:#1a1b26)\
+[](fg:#151314)\
 $fill\
 $cmd_duration\
 $jobs\
@@ -27,46 +27,46 @@ $status\
 $line_break\
 $character"""
 
-palette = "tokyonight"
+palette = "thanatos"
 
-[palettes.tokyonight]
-rosewater = "#f7768e"
-flamingo  = "#f7768e"
-pink      = "#bb9af7"
-mauve     = "#bb9af7"
-red       = "#f7768e"
-maroon    = "#f7768e"
-peach     = "#ff9e64"
-yellow    = "#e0af68"
-green     = "#9ece6a"
-teal      = "#7dcfff"
-sky       = "#7dcfff"
-sapphire  = "#7aa2f7"
-blue      = "#7aa2f7"
-lavender  = "#bb9af7"
-text      = "#c0caf5"
-subtext1  = "#a9b1d6"
-subtext0  = "#9aa5ce"
-overlay2  = "#565f89"
-overlay1  = "#545c7e"
-overlay0  = "#414868"
-surface2  = "#3b4261"
-surface1  = "#24283b"
-surface0  = "#1f2335"
-base      = "#1a1b26"
-mantle    = "#16161e"
-crust     = "#13131a"
+[palettes.thanatos]
+rosewater = "#cf6262"
+flamingo  = "#cf6262"
+pink      = "#7e85c0"
+mauve     = "#7e85c0"
+red       = "#cf6262"
+maroon    = "#cf6262"
+peach     = "#df9155"
+yellow    = "#bb7238"
+green     = "#918444"
+teal      = "#5d8f67"
+sky       = "#5d8f67"
+sapphire  = "#f73743"
+blue      = "#f73743"
+lavender  = "#7e85c0"
+text      = "#d2d1d3"
+subtext1  = "#a89fa1"
+subtext0  = "#988f91"
+overlay2  = "#6a5f63"
+overlay1  = "#6a5f63"
+overlay0  = "#434148"
+surface2  = "#3a3133"
+surface1  = "#322a2c"
+surface0  = "#231d1e"
+base      = "#151314"
+mantle    = "#0e0a0b"
+crust     = "#0a0708"
 
 [os]
 disabled = false
-style    = "bg:#7aa2f7 fg:#1a1b26 bold"
+style    = "bg:#f73743 fg:#151314 bold"
 
 [os.symbols]
 Arch    = " "
 CachyOS = " "
 
 [directory]
-style             = "bg:#3d59a1 fg:#c0caf5 bold"
+style             = "bg:#7a2d33 fg:#d2d1d3 bold"
 format            = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = ".../"
@@ -82,46 +82,46 @@ truncation_symbol = ".../"
 
 [git_branch]
 symbol = " "
-style  = "bg:#24283b fg:#9ece6a"
+style  = "bg:#322a2c fg:#918444"
 format = "[ $symbol$branch ]($style)"
 
 [git_status]
-style  = "bg:#24283b fg:#f7768e"
+style  = "bg:#322a2c fg:#cf6262"
 format = "[$all_status$ahead_behind ]($style)"
 
 [c]
 symbol   = " "
-style    = "bg:#1a1b26 fg:#7dcfff"
+style    = "bg:#151314 fg:#5d8f67"
 format   = "[ $symbol($version) ]($style)"
 
 [rust]
 symbol   = " "
-style    = "bg:#1a1b26 fg:#ff9e64"
+style    = "bg:#151314 fg:#df9155"
 format   = "[ $symbol($version) ]($style)"
 
 [golang]
 symbol   = " "
-style    = "bg:#1a1b26 fg:#7dcfff"
+style    = "bg:#151314 fg:#5d8f67"
 format   = "[ $symbol($version) ]($style)"
 
 [python]
 symbol   = " "
-style    = "bg:#1a1b26 fg:#e0af68"
+style    = "bg:#151314 fg:#bb7238"
 format   = "[ $symbol($version)(\\($virtualenv\\)) ]($style)"
 
 [lua]
 symbol   = " "
-style    = "bg:#1a1b26 fg:#7aa2f7"
+style    = "bg:#151314 fg:#f73743"
 format   = "[ $symbol($version) ]($style)"
 
 [nodejs]
 symbol   = " "
-style    = "bg:#1a1b26 fg:#9ece6a"
+style    = "bg:#151314 fg:#918444"
 format   = "[ $symbol($version) ]($style)"
 
 [java]
 symbol   = " "
-style    = "bg:#1a1b26 fg:#f7768e"
+style    = "bg:#151314 fg:#cf6262"
 format   = "[ $symbol($version) ]($style)"
 
 [fill]
@@ -130,24 +130,24 @@ symbol = " "
 [cmd_duration]
 min_time          = 2000
 format            = "[ $duration]($style) "
-style             = "fg:#565f89"
+style             = "fg:#6a5f63"
 show_milliseconds = false
 
 [jobs]
 symbol = " "
-style  = "fg:#e0af68"
+style  = "fg:#bb7238"
 format = "[$symbol$number]($style) "
 
 [status]
 disabled = false
 symbol   = " "
-style    = "fg:#f7768e"
+style    = "fg:#cf6262"
 format   = "[$symbol$status]($style) "
 
 [character]
-success_symbol = "[>_](bold fg:#7aa2f7)"
-error_symbol   = "[>_](bold fg:#f7768e)"
-vimcmd_symbol  = "[<_](bold fg:#9ece6a)"
+success_symbol = "[>_](bold fg:#f73743)"
+error_symbol   = "[>_](bold fg:#cf6262)"
+vimcmd_symbol  = "[<_](bold fg:#918444)"
 
 [line_break]
 disabled = false

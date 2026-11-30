@@ -87,10 +87,10 @@ export XDG_CURRENT_DESKTOP=niri
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 export FZF_DEFAULT_OPTS="
   --height=50% --layout=reverse --border=rounded
-  --color=bg+:#24283b,bg:#1a1b26,fg:#c0caf5,fg+:#c0caf5
-  --color=hl:#7aa2f7,hl+:#7dcfff,info:#9ece6a,marker:#f7768e
-  --color=prompt:#7aa2f7,spinner:#bb9af7,pointer:#bb9af7,header:#7aa2f7
-  --color=border:#3b4261,label:#c0caf5,query:#c0caf5
+  --color=bg+:#322a2c,bg:#151314,fg:#d2d1d3,fg+:#d2d1d3
+  --color=hl:#f73743,hl+:#5d8f67,info:#918444,marker:#cf6262
+  --color=prompt:#f73743,spinner:#7e85c0,pointer:#7e85c0,header:#f73743
+  --color=border:#3a3133,label:#d2d1d3,query:#d2d1d3
   --prompt='  ' --pointer='' --marker='+'
 "
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"

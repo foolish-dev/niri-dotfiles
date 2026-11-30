@@ -1,5 +1,6 @@
 -- =============================================================================
--- Colorscheme -- Tokyo Night (night variant, transparent)
+-- Colorscheme -- tokyonight base, repainted to thanatos live by grogu
+-- (colors/grogu.vim); upstream tokyonight-night is only the pre-grogu fallback
 -- =============================================================================
 return {
   {
