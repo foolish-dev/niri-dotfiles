@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# blackarch-menu -- grouped fuzzel picker for installed BlackArch tools
+# blackarch-menu -- grouped Noctalia-launcher picker for installed BlackArch tools
 #
 # The single "BlackArch" launcher entry (blackarch.desktop, written by
 # blackarch-launchers) runs this. It reads that generator's cache --
@@ -62,14 +62,16 @@ if [ "$dump" = 1 ]; then
 fi
 
 # menu_pick <prompt>: read newline items from stdin, present them, print the
-# pick. Noctalia's own launcher first (this is a Noctalia desktop, so the picker
-# matches the rest of the shell); fuzzel where Noctalia isn't available.
-if command -v noctalia >/dev/null 2>&1; then
+# pick. Prefer Noctalia's own launcher when its shell is actually running (a
+# read-only `noctalia msg` reaches the live instance and fails when none is up),
+# so the picker matches the rest of the desktop; fall back to fuzzel otherwise,
+# so the menu still works outside a Noctalia session.
+if command -v noctalia >/dev/null 2>&1 && noctalia msg color-scheme-get >/dev/null 2>&1; then
   menu_pick() { noctalia dmenu --prompt "$1"; }
 elif command -v fuzzel >/dev/null 2>&1; then
   menu_pick() { fuzzel --dmenu --prompt "$1 "; }
 else
-  printf 'blackarch-menu: no launcher (noctalia or fuzzel) found\n' >&2
+  printf 'blackarch-menu: no launcher (noctalia dmenu or fuzzel) available\n' >&2
   exit 1
 fi
 
