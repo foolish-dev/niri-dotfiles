@@ -22,8 +22,9 @@ id = "tools"
 entry = "provider.luau"
 prefix = "ba"
 glyph = "shield-lock"
-# 2500+ CLI tools would swamp unprefixed search, so keep it to the `/ba` prefix.
-include_in_global_search = false
+# Also surface the tools in ordinary (unprefixed) launcher search, not just under
+# /ba. That's 2500+ CLI tools in global results -- a deliberate choice.
+include_in_global_search = true
 
   # Category filter bar (ManifestLauncherCategory): one chip per BlackArch group,
   # so every group menu is a filter. provider.luau tags each tool with its first
