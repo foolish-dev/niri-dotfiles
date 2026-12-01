@@ -26,6 +26,10 @@
     <td width="50%" valign="top"><img src="docs/shots/tmux.png" alt="tmux split: btop system monitor, an eza file listing of the repo, and a git log graph, with the thanatos crimson powerline status and RAM bar"><br><sub><b>tmux</b> — btop · files · git, with the RAM-bar status</sub></td>
     <td width="50%" valign="top"><img src="docs/shots/lazygit.png" alt="lazygit TUI showing the repo branches, the commit log, and a config diff"><br><sub><b>lazygit</b> — the themed git UI</sub></td>
   </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/shots/nvim.png" alt="Neovim with the file-tree sidebar and init.lua open, syntax-highlighted in the thanatos palette"><br><sub><b>nvim</b> — file tree + init.lua, grogu-themed</sub></td>
+    <td width="50%" valign="top"><img src="docs/shots/terminal.png" alt="a terminal with an eza file listing (Nerd Font icons) and a git log graph, in the thanatos palette"><br><sub><b>terminal</b> — eza listing + git log, grogu-painted</sub></td>
+  </tr>
 </table>
 
 ## Quickstart
