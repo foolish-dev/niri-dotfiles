@@ -98,3 +98,13 @@ tint_intensity = 0.5
 # Lock behind a blurred capture of the desktop instead of the wallpaper.
 [lockscreen]
 blurred_desktop = true
+
+# ── Plugins ──────────────────────────────────────────────────────────────────
+# Enable the in-repo BlackArch launcher provider. `dotctl deploy` symlinks it
+# into Noctalia's local plugin source (~/.local/share/noctalia/plugins/blackarch),
+# and this turns it on: type `/ba` in the launcher for a BlackArch category --
+# every installed tool (from blackarch-launchers' cache), with a group filter
+# bar, each launched in a held ghostty window. Noctalia's built-in left-hand
+# category list is desktop-entry-only, so a provider is the way to add one.
+[plugins]
+enabled = ["thanatos/blackarch"]

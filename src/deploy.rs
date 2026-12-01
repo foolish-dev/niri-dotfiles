@@ -657,6 +657,41 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
         "install mpvpaper (pacman -S mpvpaper) and enable Noctalia's Video Wallpaper plugin",
     );
 
+    // Link the in-repo BlackArch Noctalia launcher-provider plugin into
+    // Noctalia's local plugin source (~/.local/share/noctalia/plugins), so the
+    // `/ba` launcher category is available (config.toml's [plugins] enabled turns
+    // it on). The plugin reads the tool cache blackarch-launchers writes just
+    // below. Our own namespace, so a plain idempotent symlink -- no backup dance,
+    // and never clobber a real directory someone else put there.
+    let plug_src = repo.join(".local/share/noctalia/plugins/blackarch");
+    if plug_src.is_dir() {
+        let plug_dst = h.join(".local/share/noctalia/plugins/blackarch");
+        if fs::read_link(&plug_dst)
+            .map(|t| t == plug_src)
+            .unwrap_or(false)
+        {
+            ok("BlackArch launcher plugin already linked");
+        } else if plug_dst.is_symlink() || !plug_dst.exists() {
+            if plug_dst.is_symlink() {
+                let _ = fs::remove_file(&plug_dst);
+            }
+            if let Some(parent) = plug_dst.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            match symlink(&plug_src, &plug_dst) {
+                Ok(_) => ok("Linked the BlackArch launcher plugin into Noctalia (/ba)"),
+                Err(e) => warn(&format!(
+                    "BlackArch plugin link failed: {e} — the /ba launcher category won't appear"
+                )),
+            }
+        } else {
+            warn(
+                "~/.local/share/noctalia/plugins/blackarch exists and is not our symlink — \
+                 leaving it; the /ba launcher category may not appear",
+            );
+        }
+    }
+
     // Regenerate the single "BlackArch" launcher entry and its tool cache from
     // this box's installed tools, so Noctalia's launcher shows one entry that
     // opens blackarch-menu's grouped picker. The generator (just linked into

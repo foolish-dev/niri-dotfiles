@@ -175,6 +175,8 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 
 [**Noctalia**](https://github.com/noctalia-dev/noctalia) v5 is a Wayland shell: bar, dock, panels, notifications, lock screen, app launcher. `config.toml` selects the `Grogu` palette (written to `palettes/Grogu.json`, gitignored) on every wallpaper change; it also blurs the wallpaper into niri's overview backdrop and shows the tracked avatar. Bar tuned to transparency-blur, no active-window title.
 
+**BlackArch launcher category** — the in-repo plugin at `.local/share/noctalia/plugins/blackarch` registers a launcher provider: type `/ba` for a BlackArch category listing every installed tool (from `blackarch-launchers`' cache), with a group filter bar, each launched in a held ghostty window. `dotctl deploy` symlinks it into Noctalia's local plugin source and `config.toml`'s `[plugins]` enables it. Noctalia's built-in left-hand category list is desktop-entry-only, so a provider is the sanctioned way to add one.
+
 **Live (video) wallpapers** — optional, via Noctalia's [Video Wallpaper plugin](https://noctalia.dev/plugins/official/mpvpaper) (needs `mpvpaper` + `mpv`). The plugin doesn't fire the `wallpaper_changed` hook, so `.local/bin/live-wallpaper-theme` bridges it: samples a frame 40% into the clip and runs `grogu apply --extract --reload`, so the palette tracks the video. The `live-wallpaper-theme.path` unit (enabled by `dotctl deploy`, gated on `mpvpaper`) watches the plugin's `assignments.json` and reruns it on every change, hands-free.
 
 **fastfetch** — a `config.jsonc` with the Thanatos torch logo (Unicode braille art, regenerated from `thanatos-torch.png`), OS, kernel, shell, and color blocks.

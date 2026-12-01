@@ -1,0 +1,78 @@
+# BlackArch launcher provider -- a native Noctalia launcher category for the
+# installed BlackArch tool set. Typed as `/ba` in the launcher; results are the
+# tools blackarch-launchers caches in ~/.local/share/blackarch/tools.tsv, with a
+# category filter bar for the common BlackArch groups. Activating a tool runs it
+# in a held ghostty window (BlackArch tools are CLI).
+#
+# Noctalia's built-in left-hand "Categories" view is desktop-entry-only and
+# cannot be extended by a plugin; a launcher provider is the sanctioned way to
+# add your own category, so this is it.
+id = "thanatos/blackarch"
+name = "BlackArch"
+version = "1.0.0"
+plugin_api = 24
+author = "foolish-dev"
+license = "MIT"
+description = "A launcher category for installed BlackArch tools, grouped and run in a terminal."
+icon = "shield-lock"
+tags = ["security", "blackarch", "pentest"]
+
+[[launcher_provider]]
+id = "tools"
+entry = "provider.luau"
+prefix = "ba"
+glyph = "shield-lock"
+# 2500+ CLI tools would swamp unprefixed search, so keep it to the `/ba` prefix.
+include_in_global_search = false
+
+  # Category filter bar (ManifestLauncherCategory). Each label must match the
+  # `category` a result row sets; provider.luau maps a tool's BlackArch group to
+  # the first of these that applies. Tools in other groups stay searchable, just
+  # without a chip.
+  [[launcher_provider.category]]
+  label = "Scanners"
+  glyph = "radar"
+
+  [[launcher_provider.category]]
+  label = "Web"
+  glyph = "world-www"
+
+  [[launcher_provider.category]]
+  label = "Exploit"
+  glyph = "bomb"
+
+  [[launcher_provider.category]]
+  label = "Recon"
+  glyph = "binoculars"
+
+  [[launcher_provider.category]]
+  label = "Crackers"
+  glyph = "key"
+
+  [[launcher_provider.category]]
+  label = "Fuzzers"
+  glyph = "bug"
+
+  [[launcher_provider.category]]
+  label = "Proxies"
+  glyph = "arrows-exchange"
+
+  [[launcher_provider.category]]
+  label = "Sniffers"
+  glyph = "eye"
+
+  [[launcher_provider.category]]
+  label = "Wireless"
+  glyph = "wifi"
+
+  [[launcher_provider.category]]
+  label = "Forensics"
+  glyph = "fingerprint"
+
+  [[launcher_provider.category]]
+  label = "Crypto"
+  glyph = "lock"
+
+  [[launcher_provider.category]]
+  label = "DoS"
+  glyph = "flame"
