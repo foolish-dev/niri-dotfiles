@@ -52,11 +52,15 @@ start  = ["launcher", "clock", "cpu", "temp", "ram", "media"]
 center = ["workspaces"]
 end    = ["tray", "notifications", "battery", "volume", "brightness", "control-center"]
 
-# Bar control-center ("home") button -> thanatos torch. The launcher/search
-# widget keeps its default glyph.
+# Bar control-center ("home") button -> thanatos torch.
 [widget.control-center]
 custom_image = "/home/fool/.config/noctalia/thanatos-start.png"
 custom_image_colorize = false
+
+# Bar launch button -> the thanatos skull glyph (Tabler), distinct from the
+# torch home button. `glyph` sets the widget's icon; leave custom_image unset.
+[widget.launcher]
+glyph = "skull"
 
 # ── Wallpaper ────────────────────────────────────────────────────────────────
 [wallpaper]
