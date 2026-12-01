@@ -1,4 +1,4 @@
-use crate::util::{cache_dir, command_exists, info, ok, run};
+use crate::util::{cache_dir, command_exists, info, ok, run, run_in};
 use anyhow::{Context, Result};
 use std::fs;
 use std::path::Path;
@@ -38,6 +38,26 @@ impl Distro {
             Distro::ArchDerivative => "an Arch derivative (treated as Arch)",
             Distro::Unknown => "an unrecognised distro (treated as Arch)",
         }
+    }
+}
+
+/// Parse an explicit base override — the installer's base pick, carried as
+/// `--distro` / `DOTCTL_DISTRO` — into a [`Distro`], case-insensitively. Accepts
+/// the short labels the installer offers and the bare os-release IDs. Returns
+/// `None` for anything unrecognised so a typo falls back to real detection
+/// rather than silently mis-targeting the wrong repo set.
+///
+/// Note that `arch`, `derivative` and `unknown` all land on arms that behave
+/// identically (dotctl's pre-CachyOS path); only `cachyos` changes what the run
+/// does — which is exactly why forcing it also has to *add* the repo (see
+/// [`setup_cachyos_repo`]).
+pub(crate) fn parse_distro_override(s: &str) -> Option<Distro> {
+    match s.trim().to_ascii_lowercase().as_str() {
+        "arch" => Some(Distro::Arch),
+        "cachyos" | "cachy" => Some(Distro::CachyOs),
+        "derivative" | "arch-derivative" | "archderivative" => Some(Distro::ArchDerivative),
+        "unknown" => Some(Distro::Unknown),
+        _ => None,
     }
 }
 
@@ -191,6 +211,26 @@ fn has_pacman_repo(name: &str) -> bool {
         .unwrap_or(false)
 }
 
+/// True if `contents` declares *any* CachyOS repo — the bare `[cachyos]` or an
+/// ISA-level sibling (`[cachyos-core-v3]`, `[cachyos-v4]`, `[cachyos-znver4]`…).
+/// A real CachyOS box always carries at least one; a stock Arch box carries
+/// none, which is the box a `cachyos` base override means to add them to. So
+/// this, not `has_pacman_repo("cachyos")`, is the idempotency guard: a v3/v4
+/// CachyOS install may have no bare `[cachyos]` section at all, and must still
+/// read as "already set up".
+fn pacman_conf_has_cachyos(contents: &str) -> bool {
+    contents.lines().any(|l| {
+        let t = l.trim();
+        t.starts_with("[cachyos") && t.ends_with(']')
+    })
+}
+
+fn has_cachyos_repo() -> bool {
+    fs::read_to_string("/etc/pacman.conf")
+        .map(|c| pacman_conf_has_cachyos(&c))
+        .unwrap_or(false)
+}
+
 /// Where `pacman -Sy` drops the sync database for a repo. Its presence is the
 /// difference between "the repo is written into pacman.conf" and "the repo can
 /// actually resolve a package".
@@ -284,6 +324,70 @@ pub(crate) fn setup_chaotic_aur() -> Result<()> {
     )?;
     run("sudo", &["pacman", "-Sy"])?;
     ok("Chaotic AUR repo added");
+    Ok(())
+}
+
+/// Add the CachyOS optimized repositories to a box that doesn't have them —
+/// the stock Arch system a user chose to set up as CachyOS. Idempotent: a real
+/// CachyOS box (any ISA level) already has a `[cachyos*]` repo and returns
+/// early, so this is safe to call whenever the effective base is CachyOS.
+///
+/// Uses CachyOS's own `cachyos-repo.sh`, which detects the CPU's x86-64 level
+/// (v3/v4/znver4), installs the keyring + mirrorlists, and writes the repo
+/// lines above Arch's in pacman.conf. Same shape and same root-exec-safety
+/// reasoning as [`setup_blackarch`]: stage under `~/.cache` (never
+/// world-writable `/tmp`), run, then clean up.
+pub(crate) fn setup_cachyos_repo() -> Result<()> {
+    if !command_exists("pacman") {
+        return Ok(());
+    }
+    if has_cachyos_repo() {
+        ok("CachyOS repo already present");
+        return Ok(());
+    }
+    info("Adding the CachyOS optimized repositories (via cachyos-repo.sh) ...");
+    let dir = cache_dir().join("dotctl");
+    fs::create_dir_all(&dir)?;
+    let dir_str = dir.to_str().context("cache dir path is not valid utf-8")?;
+    let tar = dir.join("cachyos-repo.tar.xz");
+    let tar_str = tar
+        .to_str()
+        .context("cachyos-repo.tar.xz path is not valid utf-8")?;
+    let work = dir.join("cachyos-repo");
+    // Clear any stale extraction so we run this pick's script, not a leftover.
+    let _ = fs::remove_dir_all(&work);
+    run(
+        "curl",
+        &[
+            "-fsSL",
+            "-o",
+            tar_str,
+            "https://mirror.cachyos.org/cachyos-repo.tar.xz",
+        ],
+    )?;
+    run("tar", &["-xf", tar_str, "-C", dir_str])?;
+    let script = work.join("cachyos-repo.sh");
+    let script_str = script
+        .to_str()
+        .context("cachyos-repo.sh path is not valid utf-8")?;
+    let work_str = work
+        .to_str()
+        .context("cachyos-repo dir is not valid utf-8")?;
+    run("sudo", &["chmod", "+x", script_str])?;
+    // The script prompts for confirmation; feed `yes` through, exactly as the
+    // BlackArch strap does. Run it from its own directory — it reads sibling
+    // keyring/mirrorlist files — and pass the path as a positional arg ("$1")
+    // rather than interpolating it, so a path with shell metacharacters cannot
+    // break out of the command.
+    let res = run_in(
+        work_str,
+        "sh",
+        &["-c", r#"yes | sudo "$1""#, "sh", script_str],
+    );
+    let _ = fs::remove_dir_all(&work);
+    let _ = fs::remove_file(&tar);
+    res?;
+    ok("CachyOS repo added");
     Ok(())
 }
 
@@ -487,7 +591,44 @@ LOGO=cachyos
         }
     }
 
+    // ── base override ────────────────────────────────────────────────────
+
+    #[test]
+    fn parse_distro_override_reads_labels_and_ids_case_insensitively() {
+        assert_eq!(parse_distro_override("arch"), Some(Distro::Arch));
+        assert_eq!(parse_distro_override(" CachyOS "), Some(Distro::CachyOs));
+        assert_eq!(parse_distro_override("cachy"), Some(Distro::CachyOs));
+        assert_eq!(
+            parse_distro_override("derivative"),
+            Some(Distro::ArchDerivative)
+        );
+        assert_eq!(parse_distro_override("UNKNOWN"), Some(Distro::Unknown));
+        // a typo must not silently pick a base — the caller falls back to
+        // detection on None
+        assert_eq!(parse_distro_override("cachyos-v4"), None);
+        assert_eq!(parse_distro_override("fedora"), None);
+        assert_eq!(parse_distro_override(""), None);
+    }
+
     // ── pacman.conf parsing ──────────────────────────────────────────────
+
+    #[test]
+    fn pacman_conf_has_cachyos_matches_any_isa_level_but_not_comments() {
+        // The bare repo and every ISA sibling count — a v3/v4 box with no bare
+        // [cachyos] must still read as already-set-up, or dotctl would re-run
+        // the repo script on a real CachyOS install.
+        assert!(pacman_conf_has_cachyos("[cachyos]\n"));
+        assert!(pacman_conf_has_cachyos(
+            "[cachyos-core-v3]\nInclude = /etc/pacman.d/cachyos-v3-mirrorlist\n"
+        ));
+        // CachyOS's real trailing-space header
+        assert!(pacman_conf_has_cachyos("[cachyos-znver4] \n"));
+        // a stock Arch pacman.conf has none — the box the override adds them to
+        assert!(!pacman_conf_has_cachyos("[core]\n[extra]\n[multilib]\n"));
+        // and a commented-out section is not a present repo
+        assert!(!pacman_conf_has_cachyos("#[cachyos]\n"));
+        assert!(!pacman_conf_has_cachyos("  # [cachyos-v4]\n"));
+    }
 
     #[test]
     fn pacman_conf_has_repo_tolerates_cachyos_trailing_space_headers() {

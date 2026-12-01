@@ -1,4 +1,6 @@
-use crate::distro::{chaotic_aur_policy, setup_blackarch, setup_chaotic_aur, ChaoticAur, Distro};
+use crate::distro::{
+    chaotic_aur_policy, setup_blackarch, setup_cachyos_repo, setup_chaotic_aur, ChaoticAur, Distro,
+};
 use crate::hardware::{
     amdxdna_memlock_conf, asus_pack, memlock_user, npu_pack, pci_devices, platform_devices,
     AsusPack, NpuPack,
@@ -76,6 +78,21 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         &["python"],
         "HexStrike AI cannot create its venv",
     );
+
+    // If the base is CachyOS but the box has no CachyOS repo — a stock Arch
+    // system the user chose to set up as CachyOS — add it now, before anything
+    // below resolves a [cachyos]-sourced package (the AUR helper first of all,
+    // a few steps down). A no-op on a real CachyOS box. Warn-and-continue, like
+    // the chaotic-aur/blackarch repo steps: a network hiccup here must not abort
+    // the whole install and skip deploy().
+    if distro == Distro::CachyOs {
+        if let Err(e) = setup_cachyos_repo() {
+            warn(&format!(
+                "CachyOS repo setup failed: {e} — continuing; [cachyos] packages (yay/paru \
+                 included) may be unavailable until you rerun `dotctl install`"
+            ));
+        }
+    }
 
     // Niri base desktop — compositor, terminal, launcher, clipboard persistence.
     // All four are in Arch `extra` (and rebuilt in cachyos-extra-znver4 on

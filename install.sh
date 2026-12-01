@@ -16,6 +16,9 @@
 #   NO_AUTO_INSTALL=1                  # never auto-install; fail with instructions
 #   KERNEL=linux-zen                   # install this kernel + headers and wire the
 #                                      # boot menu (default: keep the running kernel)
+#   BASE=cachyos                       # set the Arch-based base dotctl targets:
+#                                      # arch | cachyos | derivative (default: detect).
+#                                      # cachyos adds the [cachyos] repo if missing.
 set -eu
 
 REPO="https://github.com/foolish-dev/thanatos-linux"
@@ -55,25 +58,57 @@ if ! command -v cargo >/dev/null 2>&1; then
     command -v cargo >/dev/null 2>&1 || die "cargo still not on PATH after installing rustup."
 fi
 
+# The os-release ID, read once and shared by the two prompts below.
+_id=""
+if [ -r /etc/os-release ]; then
+    _line="$(grep -m1 '^ID=' /etc/os-release 2>/dev/null || true)"
+    _id="${_line#ID=}"
+    _id="${_id%\"}"
+    _id="${_id#\"}"
+fi
+
+# Optional base pick, asked up front. Default keeps dotctl's own detection.
+# Choosing CachyOS on a stock Arch box makes dotctl add the [cachyos] repo;
+# choosing Arch forces the stock-Arch path (chaotic-aur for the AUR helper).
+# BASE=<arch|cachyos|derivative> (or DOTCTL_DISTRO=) selects non-interactively.
+base="${BASE:-${DOTCTL_DISTRO:-}}"
+if [ -z "$base" ] && [ "${NO_AUTO_INSTALL:-0}" != 1 ] && [ -r /dev/tty ]; then
+    printf '\nSelect the Arch-based base to set up (detected: %s):\n' "${_id:-unknown}"
+    printf '  1) keep detected   (default)\n'
+    printf '  2) Arch            stock Arch + chaotic-aur for the AUR helper\n'
+    printf '  3) CachyOS         CachyOS repos (added if missing) + its kernels\n'
+    printf '  4) derivative      EndeavourOS/Garuda/Artix/... (treated as Arch)\n'
+    printf 'Choice [1]: '
+    bans=""
+    read -r bans </dev/tty 2>/dev/null || bans=""
+    case "$bans" in
+        2) base=arch ;;
+        3) base=cachyos ;;
+        4) base=derivative ;;
+        *) base="" ;;
+    esac
+fi
+# dotctl reads the base from DOTCTL_DISTRO; export it so `dotctl kernel` and
+# `dotctl all` below both honour the pick.
+if [ -n "$base" ]; then
+    export DOTCTL_DISTRO="$base"
+    say "base: $base (dotctl will configure its repos)"
+fi
+
 # Optional kernel pick, asked up front and applied once dotctl is built. The
 # default keeps the running kernel. KERNEL=<name> selects non-interactively;
 # KERNEL=keep (or empty, or any non-interactive run) leaves the kernel as-is.
+# CachyOS kernels are offered when the base is (or was detected as) CachyOS.
+eff_id="${base:-$_id}"
 kernel="${KERNEL:-}"
 if [ -z "$kernel" ] && [ "${NO_AUTO_INSTALL:-0}" != 1 ] && [ -r /dev/tty ]; then
-    _id=""
-    if [ -r /etc/os-release ]; then
-        _line="$(grep -m1 '^ID=' /etc/os-release 2>/dev/null || true)"
-        _id="${_line#ID=}"
-        _id="${_id%\"}"
-        _id="${_id#\"}"
-    fi
     printf '\nSelect a kernel to install, or keep the current one:\n'
     printf '  1) keep current        (default)\n'
     printf '  2) linux               stock\n'
     printf '  3) linux-lts           long-term support\n'
     printf '  4) linux-zen           desktop-tuned\n'
     printf '  5) linux-hardened      security-hardened\n'
-    if [ "$_id" = cachyos ]; then
+    if [ "$eff_id" = cachyos ]; then
         printf '  6) linux-cachyos       CachyOS default\n'
         printf '  7) linux-cachyos-lts   CachyOS LTS\n'
     fi
@@ -85,8 +120,8 @@ if [ -z "$kernel" ] && [ "${NO_AUTO_INSTALL:-0}" != 1 ] && [ -r /dev/tty ]; then
         3) kernel=linux-lts ;;
         4) kernel=linux-zen ;;
         5) kernel=linux-hardened ;;
-        6) if [ "$_id" = cachyos ]; then kernel=linux-cachyos; fi ;;
-        7) if [ "$_id" = cachyos ]; then kernel=linux-cachyos-lts; fi ;;
+        6) if [ "$eff_id" = cachyos ]; then kernel=linux-cachyos; fi ;;
+        7) if [ "$eff_id" = cachyos ]; then kernel=linux-cachyos-lts; fi ;;
         *) kernel="" ;;
     esac
 fi

@@ -1,5 +1,5 @@
 use crate::deploy::{deploy, ensure_wallpapers};
-use crate::distro::detect_distro;
+use crate::distro::{detect_distro, parse_distro_override};
 use crate::install::install;
 use crate::kernel::install_kernel;
 use crate::update::{binary_is_stale, ensure_repo, rebuild_and_reexec, warn_if_stale, REBUILT_ENV};
@@ -31,6 +31,11 @@ struct Cli {
     /// Path to the dotfiles repo (defaults to $HOME/thanatos-linux)
     #[arg(long, env = "DOTFILES_REPO", global = true)]
     repo: Option<PathBuf>,
+
+    /// Override the detected base: arch, cachyos, or derivative. On `cachyos`
+    /// for a box that lacks the repo, dotctl adds it (see `dotctl install`).
+    #[arg(long, env = "DOTCTL_DISTRO", global = true)]
+    distro: Option<String>,
 
     #[command(subcommand)]
     cmd: Cmd,
@@ -66,7 +71,17 @@ fn main() -> Result<()> {
     let repo = cli.repo.unwrap_or_else(|| home().join("thanatos-linux"));
     // Read once, thread everywhere: `install()` takes the distro as a plain
     // parameter rather than re-probing /etc/os-release at each decision point.
-    let distro = detect_distro();
+    // An explicit `--distro`/`DOTCTL_DISTRO` override wins over detection; an
+    // unparseable one warns and falls back rather than mis-targeting a repo set.
+    let distro = match cli.distro.as_deref() {
+        Some(s) => parse_distro_override(s).unwrap_or_else(|| {
+            warn(&format!(
+                "unknown --distro `{s}` (use arch, cachyos or derivative) — using detection"
+            ));
+            detect_distro()
+        }),
+        None => detect_distro(),
+    };
     match cli.cmd {
         Cmd::Install { no_aur_helper } => {
             warn_if_stale(&repo);
