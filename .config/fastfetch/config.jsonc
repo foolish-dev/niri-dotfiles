@@ -12,7 +12,8 @@
 
   // ── Logo ──────────────────────────────────────────────────────────────
   // Reaper emblem — the Thanatos mascot (hooded reaper, wings + scythe) as
-  // coloured braille (per-glyph truecolor, ~30 lines). Plain text + ANSI, so it
+  // coloured braille (~15 lines, a compact two-tone silhouette: crimson figure,
+  // pale skull/halo/blade, so it fits beside the module list). Plain text + ANSI, so it
   // renders everywhere — kitty, ghostty, inside tmux, and a bare TTY — no image
   // protocol needed. grogu recolours the braille to each wallpaper's hue,
   // writing grogu-logo.txt (gitignored); thanatos-torch-braille.txt is grogu's
