@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# =============================================================================
+# blackarch-menu -- grouped fuzzel picker for installed BlackArch tools
+#
+# The single "BlackArch" launcher entry (blackarch.desktop, written by
+# blackarch-launchers) runs this. It reads that generator's cache --
+#   ${XDG_DATA_HOME:-~/.local/share}/blackarch/tools.tsv
+#   (<tool><TAB><group,group><TAB><binary>)
+# -- lists every installed BlackArch tool in fuzzel as "<group>/<tool>" (so a
+# group clusters), plus an "install a group" affordance, and runs the pick in a
+# held ghostty window. BlackArch tools are CLI, so this is what makes the whole
+# set reachable from one launcher entry instead of ~2600 scattered ones.
+#
+# --dump prints the menu lines to stdout and runs nothing (fuzzel/ghostty are
+# never invoked) -- the hook the hermetic test drives.
+#
+# Usage: blackarch-menu [--dump]
+# =============================================================================
+set -euo pipefail
+
+dump=0
+[ "${1:-}" = "--dump" ] && dump=1
+
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+cache="$data/blackarch/tools.tsv"
+
+# Rebuild a missing cache so the menu works even if `dotctl deploy` never ran
+# the generator. Skipped under --dump: tests seed the cache directly and must
+# not shell out.
+if [ ! -s "$cache" ] && [ "$dump" = 0 ] && command -v blackarch-launchers >/dev/null 2>&1; then
+  blackarch-launchers --quiet || true
+fi
+
+INSTALL_LABEL='＋ Install a BlackArch group…'
+
+# One "<primary-group>/<tool>" line per installed tool, sorted so each group
+# clusters; cmd_for maps a line back to the binary to run.
+declare -A cmd_for=()
+mapfile -t menu < <(
+  if [ -s "$cache" ]; then
+    awk -F'\t' '{ split($2, g, ","); print g[1] "/" $1 }' "$cache" | sort
+  fi
+)
+if [ -s "$cache" ]; then
+  while IFS=$'\t' read -r pkg groups bin; do
+    [ -n "$pkg" ] || continue
+    cmd_for["${groups%%,*}/$pkg"]=$bin
+  done <"$cache"
+fi
+
+# emit_menu: the install affordance first, then the tools.
+emit_menu() {
+  printf '%s\n' "$INSTALL_LABEL"
+  if [ "${#menu[@]}" -gt 0 ]; then printf '%s\n' "${menu[@]}"; fi
+}
+
+if [ "$dump" = 1 ]; then
+  emit_menu
+  exit 0
+fi
+
+if ! command -v fuzzel >/dev/null 2>&1; then
+  printf 'blackarch-menu: fuzzel not found\n' >&2
+  exit 1
+fi
+
+choice="$(emit_menu | fuzzel --dmenu --prompt 'blackarch ')" || exit 0
+[ -n "$choice" ] || exit 0
+
+if [ "$choice" = "$INSTALL_LABEL" ]; then
+  # Second stage: pick a group to install, run pacman in a held window. pacman's
+  # own [Y/n] still gates it, so a misclick installs nothing on its own.
+  grp="$(pacman -Sg 2>/dev/null | awk '$1 ~ /^blackarch-/ {print $1}' | sort -u |
+    fuzzel --dmenu --prompt 'install ')" || exit 0
+  [ -n "$grp" ] || exit 0
+  exec ghostty --wait-after-command=true -e sudo pacman -S "$grp"
+fi
+
+bin="${cmd_for[$choice]:-}"
+[ -n "$bin" ] || exit 0
+exec ghostty --wait-after-command=true -e "$bin"

@@ -657,11 +657,12 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
         "install mpvpaper (pacman -S mpvpaper) and enable Noctalia's Video Wallpaper plugin",
     );
 
-    // Regenerate the BlackArch launcher entries from this box's installed tools
-    // and the groups the repo offers, so Noctalia's launcher can browse and
-    // install them. The generator (just linked into ~/.local/bin) is the tracked
-    // source of truth; the .desktop files are its output, like grogu's palette,
-    // and it is a clean no-op off a BlackArch host. Best-effort: a box whose
+    // Regenerate the single "BlackArch" launcher entry and its tool cache from
+    // this box's installed tools, so Noctalia's launcher shows one entry that
+    // opens blackarch-menu's grouped picker. The generator (just linked into
+    // ~/.local/bin) is the tracked source of truth; the .desktop entry and the
+    // cache are its output, like grogu's palette, and it is a clean no-op off a
+    // BlackArch host. Best-effort: a box whose
     // ~/.local/share/applications is not user-writable should not fail the whole
     // deploy over a launcher menu.
     let ba_gen = h.join(".local/bin/blackarch-launchers");
@@ -678,7 +679,7 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     // settings.ini this repo tracks (gsettings-honouring GTK apps read it too). A
     // fresh account leaves gsettings at its defaults -- so the shell renders with
     // Adwaita while the config sets Papirus-Dark, and every icon Adwaita lacks
-    // (all ~2600 BlackArch launcher entries among them) falls back. Mirror each
+    // falls back. Mirror each
     // tracked gtk-*-name into its gsettings key so the two agree. Best-effort per
     // key: no gsettings, no schema, or no gtk file -> warn and move on.
     if command_exists("gsettings") {

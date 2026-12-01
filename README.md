@@ -226,7 +226,8 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 │   ├── github-mcp.sh                        # the launcher never starts tokenless, never prints it
 │   ├── fwupd-check.sh                       # the firmware notice retries until delivered
 │   ├── bin-helpers.sh                       # sddm-theme, gclone, proj, dev, cheat and the rest
-│   ├── blackarch-launchers.sh               # the BlackArch launcher-entry generator's edges
+│   ├── blackarch-launchers.sh               # the single BlackArch entry + tool-cache generator's edges
+│   ├── blackarch-menu.sh                     # the grouped BlackArch picker (--dump): lines, order, empty cache
 │   ├── blackarch-install-all.sh             # the resilient BlackArch bulk installer's loop + guards
 │   ├── hexstrike-host-guard.py              # the Host guard against a real Flask
 │   └── dotctl-selfupdate.sh                 # dotctl's self-rebuild, on the built binary

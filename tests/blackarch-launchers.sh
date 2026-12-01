@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # =============================================================================
-# tests/blackarch-launchers.sh -- the BlackArch launcher-entry generator
+# tests/blackarch-launchers.sh -- the BlackArch launcher entry + tool cache
 #
-# blackarch-launchers writes XDG .desktop entries into Noctalia's launcher: one
-# installer per BlackArch group, one launch entry per *installed* BlackArch
-# tool. Its edges are what matter -- only blackarch* groups, only installed
-# tools with a real binary, a full wipe-and-rebuild each run, and a clean no-op
-# off a BlackArch host -- so each is pinned here.
+# blackarch-launchers now writes ONE launcher entry (applications/blackarch.desktop,
+# Exec=blackarch-menu) plus a precomputed tool cache (blackarch/tools.tsv: one
+# "<tool><TAB><groups><TAB><binary>" line per installed BlackArch CLI tool). Its
+# edges are what matter -- only blackarch* groups, only installed tools with a
+# real binary (GUI apps and library-only packages excluded), the namesake binary
+# preferred, a full rebuild each run, the old scatter dir always cleared, and a
+# clean no-op off a BlackArch host -- so each is pinned here.
 #
 # Hermetic: the generator runs against a fake `pacman` on a PATH that holds
 # nothing but that fake and the coreutils it needs, with a HOME and
@@ -73,16 +75,16 @@ EOF
 PAC_QL_DIR="$WORK/ql"
 mkdir -p "$PAC_QL_DIR"
 printf '%s\n' 'nmap /usr/bin/nmap' 'nmap /usr/share/man/man1/nmap.1.gz' >"$PAC_QL_DIR/nmap"
-printf '%s\n' 'sqlmap /usr/bin/sqlmap'       >"$PAC_QL_DIR/sqlmap"
-printf '%s\n' 'hashcat /usr/bin/hashcat'     >"$PAC_QL_DIR/hashcat"
+printf '%s\n' 'sqlmap /usr/bin/sqlmap' >"$PAC_QL_DIR/sqlmap"
+printf '%s\n' 'hashcat /usr/bin/hashcat' >"$PAC_QL_DIR/hashcat"
 printf '%s\n' 'burpsuite /usr/bin/burpsuite' >"$PAC_QL_DIR/burpsuite"
 # autopsy has a binary but ships its own .desktop -> a GUI app, skipped.
 printf '%s\n' 'autopsy /usr/sbin/autopsy' 'autopsy /usr/share/applications/autopsy.desktop' >"$PAC_QL_DIR/autopsy"
-printf '%s\n' 'libghost /usr/lib/libghost.so' >"$PAC_QL_DIR/libghost"  # no binary
+printf '%s\n' 'libghost /usr/lib/libghost.so' >"$PAC_QL_DIR/libghost" # no binary
 
 export PAC_SG PAC_QG PAC_QL_DIR
 
-# run_gen <xdg_data_home> [pac_sg_override] [extra PATH-is-REAL-only flag]
+# run_gen <xdg_data_home> [pac_sg_override] [nopacman]
 run_gen() {
   local xdg="$1" sg="${2:-$PAC_SG}" path="$FAKES:$REAL"
   [ "${3:-}" = "nopacman" ] && path="$REAL"
@@ -101,67 +103,66 @@ bad() {
 has() { if [ -f "$1" ]; then good; else bad "expected file: ${1##*/}"; fi; }
 hasnt() { if [ ! -e "$1" ]; then good; else bad "unexpected: ${1##*/}"; fi; }
 grep_has() { if grep -qF -- "$2" "$1"; then good; else bad "'$2' missing from ${1##*/}"; fi; }
+# a full tab-separated cache line is present
+line_has() { if grep -qxF -- "$2" "$1"; then good; else bad "cache line missing: $2"; fi; }
+line_hasnt() {
+  if grep -qF -- "$2" "$1"; then bad "unexpected cache entry: $2"; else good; fi
+}
+
+TAB=$'\t'
 
 # ── Case 1: a normal run ────────────────────────────────────────────────────
 X1="$WORK/x1"
+# a stale scatter dir from the old generator must be cleared
+mkdir -p "$X1/applications/blackarch"
+touch "$X1/applications/blackarch/blackarch-tool-zombie.desktop"
 run_gen "$X1"
-OUT="$X1/applications/blackarch"
-# installers: one per blackarch-* group; NOT the bare `blackarch` union group,
-# NOT the non-blackarch groups
-has "$OUT/blackarch-install-blackarch-scanner.desktop"
-has "$OUT/blackarch-install-blackarch-webapp.desktop"
-hasnt "$OUT/blackarch-install-blackarch.desktop"
-hasnt "$OUT/blackarch-install-base.desktop"
-hasnt "$OUT/blackarch-install-powerdevil.desktop"
-# tools: installed CLI members with a binary and no .desktop of their own; not
-# the GUI app (autopsy, ships its own .desktop), library-only, or non-blackarch
-has "$OUT/blackarch-tool-nmap.desktop"
-has "$OUT/blackarch-tool-sqlmap.desktop"
-has "$OUT/blackarch-tool-burpsuite.desktop"
-has "$OUT/blackarch-tool-hashcat.desktop"
-hasnt "$OUT/blackarch-tool-autopsy.desktop"
-hasnt "$OUT/blackarch-tool-libghost.desktop"
-hasnt "$OUT/blackarch-tool-bash.desktop"
-# exact tally: 2 installers + 4 tools
-got="$(find "$OUT" -name '*.desktop' | wc -l)"
-if [ "$got" -eq 6 ]; then good; else bad "expected 6 .desktop files, got $got"; fi
-# content
-grep_has "$OUT/blackarch-install-blackarch-scanner.desktop" \
-  "Exec=ghostty --wait-after-command=true -e sudo pacman -S blackarch-scanner"
-# installers cluster in the Settings section, separate from the tools
-grep_has "$OUT/blackarch-install-blackarch-scanner.desktop" "Categories=Settings;Security;"
-grep_has "$OUT/blackarch-tool-nmap.desktop" "Exec=ghostty --wait-after-command=true -e nmap"
-grep_has "$OUT/blackarch-tool-nmap.desktop" "Type=Application"
-# category mapping (balanced so no section swamps the launcher): scanner ->
-# Network, webapp -> Development, cracker -> System; the section token is placed
-# first so Noctalia sections the tool there
-grep_has "$OUT/blackarch-tool-nmap.desktop" "Categories=Network;Security;"
-grep_has "$OUT/blackarch-tool-sqlmap.desktop" "Categories=Development;Security;"
-grep_has "$OUT/blackarch-tool-hashcat.desktop" "Categories=System;Security;"
-# the bare `blackarch` union group is noise: nmap is tagged scanner, not "all"
-grep_has "$OUT/blackarch-tool-nmap.desktop" "Comment=BlackArch: scanner"
+ENTRY="$X1/applications/blackarch.desktop"
+CACHE="$X1/blackarch/tools.tsv"
+# the single entry, pointing at the menu
+has "$ENTRY"
+grep_has "$ENTRY" "Name=BlackArch"
+grep_has "$ENTRY" "Exec=blackarch-menu"
+grep_has "$ENTRY" "Categories=System;Security;"
+# the old scatter dir is gone
+hasnt "$X1/applications/blackarch"
+# the cache: installed CLI members with a binary, tagged with their group(s)
+has "$CACHE"
+line_has "$CACHE" "nmap${TAB}scanner${TAB}nmap"
+line_has "$CACHE" "sqlmap${TAB}webapp${TAB}sqlmap"
+line_has "$CACHE" "burpsuite${TAB}webapp${TAB}burpsuite"
+line_has "$CACHE" "hashcat${TAB}cracker${TAB}hashcat"
+# not the GUI app (ships its own .desktop), the library-only pkg, or non-blackarch
+line_hasnt "$CACHE" "autopsy"
+line_hasnt "$CACHE" "libghost"
+line_hasnt "$CACHE" "bash"
+# exact tally: 4 tools
+got="$(wc -l <"$CACHE")"
+if [ "$got" -eq 4 ]; then good; else bad "expected 4 cache lines, got $got"; fi
 
-# ── Case 2: regeneration wipes withdrawn entries ────────────────────────────
-touch "$OUT/blackarch-tool-zombie.desktop"
+# ── Case 2: regeneration wipes a withdrawn tool from the cache ───────────────
+printf 'zombie\tscanner\tzombie\n' >>"$CACHE"
 run_gen "$X1"
-hasnt "$OUT/blackarch-tool-zombie.desktop"
-has "$OUT/blackarch-tool-nmap.desktop"
+line_hasnt "$CACHE" "zombie"
+line_has "$CACHE" "nmap${TAB}scanner${TAB}nmap"
 
-# ── Case 3: no blackarch groups ⇒ the output dir is removed ──────────────────
+# ── Case 3: no blackarch groups ⇒ entry and cache removed ────────────────────
 X3="$WORK/x3"
-mkdir -p "$X3/applications/blackarch"
-touch "$X3/applications/blackarch/stale.desktop"
+mkdir -p "$X3/applications" "$X3/blackarch"
+touch "$X3/applications/blackarch.desktop" "$X3/blackarch/tools.tsv"
 SG_NOBA="$WORK/sg-noba"
 printf '%s\n' base powerdevil >"$SG_NOBA"
 run_gen "$X3" "$SG_NOBA"
-hasnt "$X3/applications/blackarch"
+hasnt "$X3/applications/blackarch.desktop"
+hasnt "$X3/blackarch"
 
-# ── Case 4: no pacman ⇒ clean no-op, output dir removed ──────────────────────
+# ── Case 4: no pacman ⇒ clean no-op, entry and cache removed ─────────────────
 X4="$WORK/x4"
-mkdir -p "$X4/applications/blackarch"
-touch "$X4/applications/blackarch/stale.desktop"
+mkdir -p "$X4/applications" "$X4/blackarch"
+touch "$X4/applications/blackarch.desktop" "$X4/blackarch/tools.tsv"
 run_gen "$X4" "$PAC_SG" nopacman
-hasnt "$X4/applications/blackarch"
+hasnt "$X4/applications/blackarch.desktop"
+hasnt "$X4/blackarch"
 
 # ── Report ──────────────────────────────────────────────────────────────────
 total=$((pass + fail))

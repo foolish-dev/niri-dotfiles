@@ -1,28 +1,25 @@
 #!/usr/bin/env bash
 # =============================================================================
-# blackarch-launchers -- XDG/Noctalia launcher entries for BlackArch groups
+# blackarch-launchers -- the single "BlackArch" launcher entry + its tool cache
 #
-# Writes two kinds of .desktop entry into
-# ${XDG_DATA_HOME:-~/.local/share}/applications/blackarch/ :
+# Writes ONE XDG entry into Noctalia's launcher:
+#   ${XDG_DATA_HOME:-~/.local/share}/applications/blackarch.desktop
+# whose Exec is `blackarch-menu` -- a single "BlackArch" category that opens a
+# grouped fuzzel picker of every installed BlackArch tool.
 #
-#   * one "Install BlackArch: <group>" entry per BlackArch pacman group (except
-#     the `blackarch` union group -- a one-click "install everything"), each
-#     running `sudo pacman -S blackarch-<group>` in a held ghostty window; and
-#   * one launch entry per *installed* BlackArch tool that has no launcher of
-#     its own, opening it in a held ghostty window tagged with its group(s). A
-#     tool that ships its own .desktop (a GUI app) is already in the launcher,
-#     so it is left alone rather than duplicated or wrapped in a terminal.
+# BlackArch tools are CLI and Noctalia's launcher has no Security section, so
+# the old generator sprayed ~2600 per-tool .desktop entries across its
+# Network/Development/System/Utility sections. One entry that expands into a
+# grouped menu keeps them together instead. The per-tool list is precomputed
+# here -- the `pacman -Ql` scan over thousands of packages is slow and the menu
+# must open instantly -- into a cache:
+#   ${XDG_DATA_HOME:-~/.local/share}/blackarch/tools.tsv
+# one line per installed CLI tool:  <tool><TAB><group,group><TAB><binary>
 #
-# BlackArch tools are CLI, so this is what puts them in Noctalia's launcher.
-# `ghostty --wait-after-command=true` keeps the window open after the tool (or pacman) exits so its
-# output stays readable; pacman's own `[Y/n]` prompt gates every install, so a
-# misclicked group entry installs nothing on its own.
-#
-# The generator is the tracked source of truth; the .desktop files are output,
-# like grogu's palette -- regenerated whole each run, so a tool uninstalled or
-# a group withdrawn upstream drops out on the next run. `dotctl deploy` runs it
-# best-effort; run it by hand after `pacman -S`ing tools to refresh the menu.
-# A clean no-op off a BlackArch host (no pacman, or the repo not configured).
+# Output, like grogu's palette: regenerated whole each run, so a tool
+# uninstalled or a group withdrawn upstream drops out next run. `dotctl deploy`
+# runs it best-effort; rerun by hand after `pacman -S`ing tools (or just reopen
+# the menu, which rebuilds a missing cache). A clean no-op off a BlackArch host.
 #
 # Usage: blackarch-launchers [--quiet]
 # =============================================================================
@@ -32,154 +29,57 @@ quiet=0
 [ "${1:-}" = "--quiet" ] && quiet=1
 log() { [ "$quiet" = 1 ] || printf '%s\n' "$*"; }
 
-out="${XDG_DATA_HOME:-$HOME/.local/share}/applications/blackarch"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+apps="$data/applications"
+entry="$apps/blackarch.desktop"
+cache_dir="$data/blackarch"
+cache="$cache_dir/tools.tsv"
+# The directory the old per-tool generator wrote into. Always cleared, even off
+# a BlackArch host, so upgrading from it never leaves ~2600 stale entries behind.
+legacy="$apps/blackarch"
+
+rm -rf "$legacy"
 
 if ! command -v pacman >/dev/null 2>&1; then
   log "pacman not found -- nothing to do"
-  rm -rf "$out"
+  rm -f "$entry"
+  rm -rf "$cache_dir"
   exit 0
 fi
 
-# BlackArch groups available to pacman (sorted, unique). The anchored match
-# keeps a group like `blackarch-scanner` while never matching a package that
-# merely has "blackarch" in its name.
+# BlackArch groups available to pacman. Anchored match keeps `blackarch-scanner`
+# while never matching a package that merely has "blackarch" in its name.
 mapfile -t groups < <(pacman -Sg 2>/dev/null | awk '$1 ~ /^blackarch/ {print $1}' | sort -u)
 if [ "${#groups[@]}" -eq 0 ]; then
   log "no BlackArch groups available (repo not configured) -- nothing to do"
-  rm -rf "$out"
+  rm -f "$entry"
+  rm -rf "$cache_dir"
   exit 0
 fi
 
-# Regeneration is the only cleanup path: drop the whole dir and rebuild, so
-# withdrawn entries never linger. Scoped to our own subdir -- no other app's
-# .desktop is ever touched.
-rm -rf "$out"
-mkdir -p "$out"
-
-# write_desktop <file> <name> <comment> <exec> <icon> <categories> <keywords>
-# printf (a builtin), not `cat <<EOF`: at ~2600 entries a cat fork each is most
-# of the runtime.
-write_desktop() {
-  printf '%s\n' \
-    '[Desktop Entry]' \
-    'Type=Application' \
-    'Version=1.0' \
-    "Name=$2" \
-    "Comment=$3" \
-    "Exec=$4" \
-    "Icon=$5" \
-    'Terminal=false' \
-    "Categories=$6" \
-    "Keywords=$7" \
-    >"$out/$1"
-}
-
-# Noctalia's launcher maps .desktop Categories to a FIXED 9-section set (first
-# recognised token wins; src/launcher/app_provider.cpp) and ignores the rest --
-# there is no custom or "Security" section. So each tool gets the launcher
-# section token its BlackArch group best fits, placed first. Groups not listed
-# fall to Utility. The map is balanced so no one section swamps the launcher
-# (the old all-offensive->Network put ~1650 tools in "internet", burying real
-# apps): genuine network recon/comms/offense -- scanners included -- stays in
-# Network; exploit / web-app / reverse-engineering / binary work ->
-# Development; host / firmware / hardware / forensics / Windows / credentials /
-# proxy / social-eng -> System; general scripting / crypto / (un)packing /
-# wordlists -> Utility.
-declare -A GSECTION=(
-  # Network (Internet): remote network recon / comms / offense.
-  [scanner]=Network [recon]=Network [reocn]=Network [sniffer]=Network
-  [networking]=Network [fingerprint]=Network [wireless]=Network [bluetooth]=Network
-  [radio]=Network [nfc]=Network [voip]=Network [tunnel]=Network [dos]=Network
-  [spoof]=Network [honeypot]=Network [ids]=Network [drone]=Network
-  [mobile]=Network [automobile]=Network
-  # Development: exploit / web-app / reverse-engineering / binary.
-  [webapp]=Development [exploitation]=Development [fuzzer]=Development
-  [reversing]=Development [disassembler]=Development [debugger]=Development
-  [decompiler]=Development [binary]=Development [code-audit]=Development
-  [backdoor]=Development [malware]=Development
-  # System: host / firmware / hardware / forensics / Windows / creds / proxy / social.
-  [proxy]=System [social]=System [cracker]=System [forensic]=System
-  [anti-forensic]=System [database]=System [keylogger]=System [threat-model]=System
-  [defensive]=System [windows]=System [gpu]=System [ai]=System [config]=System
-  [firmware]=System [hardware]=System
-  # Utility: general / scripting / crypto / (un)packing / wordlists / stego.
-  [automation]=Utility [misc]=Utility [wordlist]=Utility [stego]=Utility
-  [crypto]=Utility [packer]=Utility [unpacker]=Utility
-)
-# When a tool is in several groups, the lowest rank wins. Specific work
-# (Development/System) surfaces over generic Network recon, so a scanner that is
-# also an exploit lands in Development rather than swamping the Internet section.
-declare -A SRANK=([Development]=0 [System]=1 [Network]=2 [Graphics]=3 [Utility]=4)
-
-# section_for <space-separated group shorts> -> sets SECTION_OUT (no fork)
-section_for() {
-  local g sec rank best=9
-  local -a gs
-  SECTION_OUT=Utility
-  read -ra gs <<<"$1"
-  for g in "${gs[@]}"; do
-    sec=${GSECTION[$g]:-Utility}
-    rank=${SRANK[$sec]:-9}
-    if [ "$rank" -lt "$best" ]; then
-      best=$rank
-      SECTION_OUT=$sec
-    fi
-  done
-}
-
-# ── Per-group installers ────────────────────────────────────────────────────
-installers=0
-for g in "${groups[@]}"; do
-  # Skip the bare `blackarch` union group: installing it is every tool at once
-  # (~thousands of packages), which has no place behind a launcher click.
-  [ "$g" = "blackarch" ] && continue
-  short=${g#blackarch-}
-  # Installers go to the Settings section, which no actual tool maps to, so the
-  # ~50 "Install BlackArch: <group>" entries cluster on their own instead of
-  # padding out System/Network/Development next to the real tools.
-  write_desktop \
-    "blackarch-install-$g.desktop" \
-    "Install BlackArch: ${short//-/ }" \
-    "Install the $g tool group with pacman" \
-    "ghostty --wait-after-command=true -e sudo pacman -S $g" \
-    "system-software-install" \
-    "Settings;Security;" \
-    "blackarch;pentest;security;install;$short;"
-  installers=$((installers + 1))
-done
-
-# ── Per-tool launchers (installed tools only) ───────────────────────────────
-# `pacman -Qg` lists "group package" for every installed group member; keep the
-# ones whose group is a BlackArch group, collecting each tool's group shorts.
+# installed tool -> its BlackArch group shorts (the bare `blackarch` union group
+# tags every tool and carries no information, so it is dropped).
 declare -A pkg_groups=()
 while read -r grp pkg; do
   case $grp in
-    blackarch) continue ;; # the union group tags every tool -- no information
+    blackarch) continue ;;
     blackarch-*) short=${grp#blackarch-} ;;
     *) continue ;;
   esac
   pkg_groups[$pkg]="${pkg_groups[$pkg]:-} $short"
 done < <(pacman -Qg 2>/dev/null)
 
-# A single `pacman -Ql` over every candidate (xargs batches a huge list),
-# parsed in one awk pass -- instead of a `pacman -Ql` fork per package, which
-# at ~2800 installed tools took minutes. Per package the awk drops it if it
-# ships its own /share/applications/*.desktop (a GUI app already in the
-# launcher), else picks its executable (the namesake binary, or the first
-# /usr/*bin entry) and emits "<pkg><TAB><binary>". A library-only package or a
-# skipped GUI app emits nothing.
+# A single `pacman -Ql` over every candidate (xargs batches the list), parsed in
+# one awk pass -- a fork per package took minutes at ~2800 tools. Per package the
+# awk drops it if it ships its own /share/applications/*.desktop (a GUI app
+# already in the launcher), else picks its executable (the namesake binary, or
+# the first /usr/*bin entry). A library-only or GUI package emits nothing.
+mkdir -p "$cache_dir"
+: >"$cache"
 tools=0
 while IFS=$'\t' read -r pkg cmd; do
-  grps=${pkg_groups[$pkg]# }  # values are " g1 g2"; strip the one leading space
-  section_for "$grps"
-  write_desktop \
-    "blackarch-tool-$cmd.desktop" \
-    "$cmd" \
-    "BlackArch: ${grps// /, }" \
-    "ghostty --wait-after-command=true -e $cmd" \
-    "utilities-terminal" \
-    "$SECTION_OUT;Security;" \
-    "blackarch;pentest;security;${grps// /;};"
+  grps=${pkg_groups[$pkg]# } # values are " g1 g2"; strip the one leading space
+  printf '%s\t%s\t%s\n' "$pkg" "${grps// /,}" "$cmd" >>"$cache"
   tools=$((tools + 1))
 done < <(
   printf '%s\n' "${!pkg_groups[@]}" | xargs -r pacman -Ql 2>/dev/null | awk '
@@ -202,13 +102,30 @@ done < <(
     }
   '
 )
+# Stable, grouped-friendly order so the cache (and the test) are deterministic.
+sort -o "$cache" "$cache"
 
-log "blackarch-launchers: wrote $installers group installers + $tools tool launchers to $out"
+# The one entry Noctalia shows. Its section barely matters -- a single entry
+# can't swamp one -- so it sits in System;Security;.
+mkdir -p "$apps"
+printf '%s\n' \
+  '[Desktop Entry]' \
+  'Type=Application' \
+  'Version=1.0' \
+  'Name=BlackArch' \
+  'Comment=Browse and run installed BlackArch tools' \
+  'Exec=blackarch-menu' \
+  'Icon=security-high' \
+  'Terminal=false' \
+  'Categories=System;Security;' \
+  'Keywords=blackarch;pentest;security;tools;' \
+  >"$entry"
+
+log "blackarch-launchers: cached $tools tools -> $cache, wrote $entry"
 
 # Refresh the XDG desktop database so a launcher that reads the cache (rather
-# than watching the directory, as Quickshell/Noctalia does) reflects the added
-# and removed entries at once. Best-effort; absent on a box without
-# desktop-file-utils.
+# than watching the directory, as Quickshell/Noctalia does) sees the entry at
+# once. Best-effort; absent on a box without desktop-file-utils.
 if command -v update-desktop-database >/dev/null 2>&1; then
-  update-desktop-database "${out%/*}" >/dev/null 2>&1 || true
+  update-desktop-database "$apps" >/dev/null 2>&1 || true
 fi
