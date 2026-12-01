@@ -1,7 +1,8 @@
 use crate::distro::Distro;
-use crate::util::{command_exists, info, ok, run, warn};
-use anyhow::{bail, Result};
-use std::path::Path;
+use crate::util::{command_exists, info, ok, run, sudo_write, warn};
+use anyhow::{bail, Context, Result};
+use std::fs;
+use std::path::{Path, PathBuf};
 
 // ── Which kernels we offer ──────────────────────────────────────────────────────
 
@@ -43,10 +44,11 @@ pub(crate) enum BootPlan {
     /// a kernel install, so we re-run `grub-mkconfig` — idempotent, and the one
     /// case we can finish automatically.
     RegenGrub,
-    /// systemd-boot. It does *not* auto-create loader entries for a new kernel;
-    /// the initramfs exists but the menu entry must be authored. We install and
-    /// then tell the user exactly what to add, rather than leave a kernel that
-    /// looks installed but won't boot.
+    /// systemd-boot. It does *not* auto-create loader entries for a new kernel,
+    /// so we author one by *cloning* an existing, working entry — keeping its
+    /// `options` cmdline (root=, rootflags, microcode initrd) verbatim and only
+    /// repointing the title/kernel/initramfs at the new kernel. Where that can't
+    /// be done safely we fall back to telling the user what to add.
     SystemdBoot,
     /// limine. On CachyOS (where limine is the default) a pacman hook rewrites
     /// the limine entries on kernel install, so this usually needs nothing —
@@ -96,14 +98,7 @@ fn wire_boot(plan: BootPlan, name: &str) -> Result<()> {
             run("sudo", &["grub-mkconfig", "-o", "/boot/grub/grub.cfg"])?;
             ok(&format!("GRUB updated — {name} is now in the boot menu."));
         }
-        BootPlan::SystemdBoot => {
-            warn(&format!(
-                "systemd-boot detected: {name} and its initramfs are installed, but \
-                 systemd-boot does not create loader entries automatically. Copy an \
-                 existing entry in <esp>/loader/entries/ and point its `linux`/`initrd` \
-                 lines at {name} (vmlinuz-{name} / initramfs-{name}.img) before rebooting."
-            ));
-        }
+        BootPlan::SystemdBoot => wire_systemd_boot(name)?,
         BootPlan::LimineHook => {
             ok(&format!(
                 "limine detected: its pacman hook regenerates the boot entries on kernel \
@@ -118,6 +113,171 @@ fn wire_boot(plan: BootPlan, name: &str) -> Result<()> {
                  bootloader by hand before rebooting."
             ));
         }
+    }
+    Ok(())
+}
+
+// ── systemd-boot: clone a working loader entry ──────────────────────────────────
+
+/// Does `content` look like a standard type-#1 entry we can safely clone? It
+/// must name a kernel image, a real initramfs (not just microcode), and an
+/// `options` cmdline — the three lines a bootable entry can't do without. A UKI
+/// entry, a stub, or a half-written file fails this and routes to the manual
+/// fallback instead of becoming a broken clone.
+fn entry_qualifies(content: &str) -> bool {
+    let (mut linux, mut initramfs, mut options) = (false, false, false);
+    for line in content.lines() {
+        let Some((k, v)) = line.trim_start().split_once(char::is_whitespace) else {
+            continue;
+        };
+        match k.to_ascii_lowercase().as_str() {
+            "linux" => linux = true,
+            "initrd" if v.contains("initramfs") => initramfs = true,
+            "options" => options = true,
+            _ => {}
+        }
+    }
+    linux && initramfs && options
+}
+
+/// Clone a working loader entry for `kernel`. Everything is kept verbatim —
+/// most importantly the `options` line (the root=/rootflags/etc. cmdline, which
+/// we must never fabricate) and any microcode `initrd` — and only three things
+/// are repointed: the `title` (so the menu names it), the `linux` image, and the
+/// real `initramfs` initrd. The microcode initrd is untouched because it does
+/// not contain "initramfs".
+fn systemd_boot_entry(template: &str, kernel: &str) -> String {
+    let mut out = String::new();
+    for line in template.lines() {
+        let trimmed = line.trim_start();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            out.push_str(line);
+            out.push('\n');
+            continue;
+        }
+        let (key, value) = match trimmed.split_once(char::is_whitespace) {
+            Some((k, v)) => (k, v.trim()),
+            None => (trimmed, ""),
+        };
+        match key.to_ascii_lowercase().as_str() {
+            "title" if value.is_empty() => out.push_str(&format!("title  {kernel}\n")),
+            "title" => out.push_str(&format!("title  {value} ({kernel})\n")),
+            "linux" => out.push_str(&format!("linux  /vmlinuz-{kernel}\n")),
+            "initrd" if value.contains("initramfs") => {
+                out.push_str(&format!("initrd  /initramfs-{kernel}.img\n"));
+            }
+            // microcode initrd, options, sort-key, version, anything else: as-is.
+            _ => {
+                out.push_str(line);
+                out.push('\n');
+            }
+        }
+    }
+    out
+}
+
+/// The ESP directory that holds `loader/entries` — `/boot`, `/efi` or
+/// `/boot/efi`, whichever a systemd-boot install put it under.
+fn find_systemd_boot_esp() -> Option<PathBuf> {
+    ["/boot", "/efi", "/boot/efi"]
+        .iter()
+        .map(PathBuf::from)
+        .find(|p| p.join("loader/entries").is_dir())
+}
+
+/// Pick an existing entry in `entries` to clone, skipping the one we're about to
+/// write. Prefers the stock `linux` entry and a non-`fallback` one — but any
+/// entry that [`entry_qualifies`] yields a correct clone, so the preference is
+/// only about a tidy title.
+fn pick_template_entry(entries: &Path, kernel: &str) -> Result<Option<String>> {
+    let dest = format!("{kernel}.conf");
+    let mut best: Option<(i32, String)> = None;
+    for ent in fs::read_dir(entries)? {
+        let path = ent?.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("conf") {
+            continue;
+        }
+        if path.file_name().and_then(|n| n.to_str()) == Some(dest.as_str()) {
+            continue;
+        }
+        let Ok(content) = fs::read_to_string(&path) else {
+            continue;
+        };
+        if !entry_qualifies(&content) {
+            continue;
+        }
+        let mut score = 0;
+        // the exact stock image, not a -zen/-lts whose name also starts "linux"
+        if content.contains("/vmlinuz-linux\n") {
+            score += 2;
+        }
+        if !content.contains("fallback") {
+            score += 1;
+        }
+        if best.as_ref().is_none_or(|(s, _)| score > *s) {
+            best = Some((score, content));
+        }
+    }
+    Ok(best.map(|(_, c)| c))
+}
+
+/// Outcome of trying to author a systemd-boot entry, so the caller phrases the
+/// one honest message for what actually happened.
+enum SdOutcome {
+    Created(String),
+    Present(String),
+    /// Couldn't do it safely; the string says why, for the manual fallback.
+    Fallback(String),
+}
+
+fn try_systemd_boot_entry(kernel: &str) -> Result<SdOutcome> {
+    let Some(esp) = find_systemd_boot_esp() else {
+        return Ok(SdOutcome::Fallback(
+            "no ESP with loader/entries under /boot, /efi or /boot/efi".into(),
+        ));
+    };
+    // A type-#1 entry's `/vmlinuz-*` resolves against the volume the entry lives
+    // on. If the freshly-installed image isn't on that volume (a separate /boot
+    // that isn't the ESP), a cloned entry would point at nothing — fall back.
+    if !esp.join(format!("vmlinuz-{kernel}")).exists() {
+        return Ok(SdOutcome::Fallback(format!(
+            "vmlinuz-{kernel} is not on the ESP ({})",
+            esp.display()
+        )));
+    }
+    let entries = esp.join("loader/entries");
+    let dest = entries.join(format!("{kernel}.conf"));
+    if dest.exists() {
+        return Ok(SdOutcome::Present(dest.display().to_string()));
+    }
+    let Some(template) = pick_template_entry(&entries, kernel)? else {
+        return Ok(SdOutcome::Fallback(
+            "no existing loader entry to clone".into(),
+        ));
+    };
+    let body = systemd_boot_entry(&template, kernel);
+    let dest_str = dest.to_str().context("loader entry path is not utf-8")?;
+    sudo_write(dest_str, &body)?;
+    Ok(SdOutcome::Created(dest.display().to_string()))
+}
+
+/// Author a loader entry for `name`, or explain why it was left to the user. The
+/// new entry is an *addition* — `loader.conf`'s `default` is untouched, so the
+/// box still boots its current kernel until the user picks the new one.
+fn wire_systemd_boot(name: &str) -> Result<()> {
+    match try_systemd_boot_entry(name)? {
+        SdOutcome::Created(path) => ok(&format!(
+            "systemd-boot: wrote {path}, cloned from your current entry (same cmdline). It's an \
+             extra menu choice — your default kernel is unchanged; pick {name} at boot to try it."
+        )),
+        SdOutcome::Present(path) => ok(&format!(
+            "systemd-boot: {path} already exists — left as-is."
+        )),
+        SdOutcome::Fallback(why) => warn(&format!(
+            "systemd-boot: couldn't auto-create a loader entry ({why}). {name} and its initramfs \
+             are installed; copy an existing entry in <esp>/loader/entries/ and point its \
+             `linux`/`initrd` at vmlinuz-{name} / initramfs-{name}.img before rebooting."
+        )),
     }
     Ok(())
 }
@@ -224,5 +384,55 @@ mod tests {
     fn limine_alone_is_the_hook_plan_and_nothing_is_manual() {
         assert_eq!(boot_plan(false, false, true), BootPlan::LimineHook);
         assert_eq!(boot_plan(false, false, false), BootPlan::Manual);
+    }
+
+    // ── systemd-boot entry cloning ───────────────────────────────────────
+
+    const STOCK_ENTRY: &str = "\
+title   Arch Linux
+sort-key arch
+linux   /vmlinuz-linux
+initrd  /amd-ucode.img
+initrd  /initramfs-linux.img
+options root=UUID=1111-2222 rw rootflags=subvol=@ quiet
+";
+
+    #[test]
+    fn a_cloned_entry_repoints_the_kernel_but_keeps_the_cmdline_and_microcode() {
+        let out = systemd_boot_entry(STOCK_ENTRY, "linux-zen");
+        // repointed
+        assert!(out.contains("linux  /vmlinuz-linux-zen\n"), "{out}");
+        assert!(out.contains("initrd  /initramfs-linux-zen.img\n"), "{out}");
+        assert!(out.contains("title  Arch Linux (linux-zen)\n"), "{out}");
+        // preserved verbatim — the cmdline we must never fabricate, and the
+        // microcode initrd that has no "initramfs" in it
+        assert!(
+            out.contains("options root=UUID=1111-2222 rw rootflags=subvol=@ quiet\n"),
+            "the working cmdline must survive the clone unchanged: {out}"
+        );
+        assert!(out.contains("initrd  /amd-ucode.img\n"), "{out}");
+        assert!(
+            out.contains("sort-key arch\n"),
+            "unknown keys are kept: {out}"
+        );
+        // the stock kernel's own image/initramfs must be gone — no bleed-through
+        assert!(!out.contains("/vmlinuz-linux\n"), "{out}");
+        assert!(!out.contains("/initramfs-linux.img\n"), "{out}");
+    }
+
+    #[test]
+    fn only_a_complete_entry_qualifies_as_a_clone_template() {
+        assert!(entry_qualifies(STOCK_ENTRY));
+        // missing the real initramfs (microcode-only initrd) — not bootable, so
+        // not a template
+        assert!(!entry_qualifies(
+            "title x\nlinux /vmlinuz-linux\ninitrd /amd-ucode.img\noptions root=UUID=1 rw\n"
+        ));
+        // no options line — we refuse to invent a cmdline
+        assert!(!entry_qualifies(
+            "title x\nlinux /vmlinuz-linux\ninitrd /initramfs-linux.img\n"
+        ));
+        // a UKI-style entry (efi, no linux/initrd) is not something we clone
+        assert!(!entry_qualifies("title x\nefi /EFI/Linux/arch.efi\n"));
     }
 }
