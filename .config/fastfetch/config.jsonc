@@ -22,6 +22,9 @@
   "logo": {
     "type": "file-raw",
     "source": "~/.config/fastfetch/grogu-logo.txt",
+    // auto = logo on the left on a wide terminal, stacked on top on a narrow
+    // one (e.g. a ~40-col split), so the reaper never overflows sideways.
+    "position": "auto",
     "padding": {
       "top": 1,
       "left": 2,
@@ -103,12 +106,13 @@
       "type": "cpu",
       "key": "  cp",
       "keyColor": "green",
-      "showPeCoreCount": true
+      "format": "{name}"
     },
     {
       "type": "gpu",
       "key": "  gp",
-      "keyColor": "green"
+      "keyColor": "green",
+      "format": "{name}"
     },
     {
       "type": "memory",
@@ -119,7 +123,8 @@
       "type": "disk",
       "key": "  dk",
       "keyColor": "green",
-      "folders": "/"
+      "folders": "/",
+      "format": "{size-used} / {size-total}"
     },
     {
       "type": "battery",
