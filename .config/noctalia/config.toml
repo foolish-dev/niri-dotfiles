@@ -33,6 +33,10 @@ avatar_path = "~/.config/noctalia/avatar.jpg"
 # tools (and the rest) into internet/development/system/utilities instead of one
 # flat list. default_view: recent | pinned | all | categories.
 default_view = "categories"
+# Pin the single BlackArch entry (ID stem of the generated
+# ~/.local/share/applications/blackarch.desktop) so the security toolset leads
+# the launcher and heads the pinned/all views.
+pinned = ["blackarch"]
 # Tuned for the large BlackArch set: keep the list view -- the tools all carry a
 # generic terminal icon, so an app_grid of identical icons would be unreadable,
 # whereas the list shows each name. And widen past the 760 default so long tool
