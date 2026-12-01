@@ -1,46 +1,48 @@
-/* noctalia-styled ReGreet (GTK CSS approximation of the noctalia shell).
-   Colors mirror a grogu palette (~/.config/noctalia/palettes/Grogu.json):
-   surface #0e112b · surfaceVariant #272658 · primary #61c3cf
-   onSurface #6ecfdc · outline #462e97. */
+/* Thanatos-crimson ReGreet (GTK CSS approximation of the noctalia shell).
+   Fixed brand palette -- the greeter runs pre-session, so it can't track
+   grogu's live wallpaper palette; it mirrors the crimson the SDDM noctalia
+   greeter uses (theme.conf m-colours):
+   surface #160d0e · surfaceVariant #2a1619 · primary #b01624
+   onPrimary #f4e5e6 · onSurface #d9c9ca · outline #5a2e34 · hover #c81f2e. */
 
 window {
-  background-color: #0e112b;
-  color: #6ecfdc;
+  background-color: #160d0e;
+  color: #d9c9ca;
   font-family: "Cantarell";
 }
 
 /* Translucent rounded login card over the wallpaper. */
 .background > * {
-  background-color: rgba(14, 17, 43, 0.78);
+  background-color: rgba(22, 13, 14, 0.80);
   border-radius: 18px;
   padding: 24px;
 }
 
 label {
-  color: #6ecfdc;
+  color: #d9c9ca;
 }
 
 entry,
 combobox button {
-  background-color: #272658;
-  color: #6ecfdc;
-  border: 1px solid #462e97;
+  background-color: #2a1619;
+  color: #d9c9ca;
+  border: 1px solid #5a2e34;
   border-radius: 10px;
   padding: 8px 12px;
 }
 
 entry:focus {
-  border-color: #61c3cf;
+  border-color: #b01624;
 }
 
 button {
-  background-color: #61c3cf;
-  color: #0e112b;
+  background-color: #b01624;
+  color: #f4e5e6;
   border: none;
   border-radius: 10px;
   padding: 8px 16px;
 }
 
 button:hover {
-  background-color: #6ecfdc;
+  background-color: #c81f2e;
 }
