@@ -1,6 +1,7 @@
 use crate::deploy::{deploy, ensure_wallpapers};
 use crate::distro::detect_distro;
 use crate::install::install;
+use crate::kernel::install_kernel;
 use crate::update::{binary_is_stale, ensure_repo, rebuild_and_reexec, warn_if_stale, REBUILT_ENV};
 use crate::util::{home, warn};
 use anyhow::Result;
@@ -12,6 +13,7 @@ mod distro;
 mod hardware;
 mod hexstrike;
 mod install;
+mod kernel;
 mod login;
 mod packages;
 #[cfg(test)]
@@ -45,6 +47,11 @@ enum Cmd {
     },
     /// Symlink .config/* + home dotfiles + .local/bin/* + wallpapers into $HOME, set up gitconfig, enable user services
     Deploy,
+    /// Install an alternative kernel (+ headers) and wire it into the boot menu: linux, linux-lts, linux-zen, linux-hardened (plus linux-cachyos / linux-cachyos-lts on CachyOS)
+    Kernel {
+        /// Kernel package to install, e.g. linux-zen
+        name: String,
+    },
     /// Clone (or pull) the repo, then install + deploy
     All {
         /// Never install an AUR helper, even when one is available from a
@@ -69,6 +76,7 @@ fn main() -> Result<()> {
             warn_if_stale(&repo);
             deploy(&repo, &home())
         }
+        Cmd::Kernel { name } => install_kernel(distro, &name),
         Cmd::All { no_aur_helper } => {
             ensure_repo(&repo)?;
             if binary_is_stale(&repo) {
@@ -92,7 +100,7 @@ fn main() -> Result<()> {
 /// repo root: the source, the manifest and lockfile, and each asset compiled
 /// in with `include_str!`. `BUILT_FROM` hashes the same files in the same
 /// order; a test holds the two lists together.
-const SELF_SOURCE: [&str; 16] = [
+const SELF_SOURCE: [&str; 17] = [
     "src/main.rs",
     "Cargo.toml",
     "Cargo.lock",
@@ -109,4 +117,5 @@ const SELF_SOURCE: [&str; 16] = [
     "src/testutil.rs",
     "src/update.rs",
     "src/util.rs",
+    "src/kernel.rs",
 ];

@@ -14,6 +14,8 @@
 #   BRANCH=main                        # branch/tag to install
 #   AUTO_INSTALL=1                     # install a missing Rust toolchain without asking
 #   NO_AUTO_INSTALL=1                  # never auto-install; fail with instructions
+#   KERNEL=linux-zen                   # install this kernel + headers and wire the
+#                                      # boot menu (default: keep the running kernel)
 set -eu
 
 REPO="https://github.com/foolish-dev/thanatos-linux"
@@ -53,6 +55,42 @@ if ! command -v cargo >/dev/null 2>&1; then
     command -v cargo >/dev/null 2>&1 || die "cargo still not on PATH after installing rustup."
 fi
 
+# Optional kernel pick, asked up front and applied once dotctl is built. The
+# default keeps the running kernel. KERNEL=<name> selects non-interactively;
+# KERNEL=keep (or empty, or any non-interactive run) leaves the kernel as-is.
+kernel="${KERNEL:-}"
+if [ -z "$kernel" ] && [ "${NO_AUTO_INSTALL:-0}" != 1 ] && [ -r /dev/tty ]; then
+    _id=""
+    if [ -r /etc/os-release ]; then
+        _line="$(grep -m1 '^ID=' /etc/os-release 2>/dev/null || true)"
+        _id="${_line#ID=}"
+        _id="${_id%\"}"
+        _id="${_id#\"}"
+    fi
+    printf '\nSelect a kernel to install, or keep the current one:\n'
+    printf '  1) keep current        (default)\n'
+    printf '  2) linux               stock\n'
+    printf '  3) linux-lts           long-term support\n'
+    printf '  4) linux-zen           desktop-tuned\n'
+    printf '  5) linux-hardened      security-hardened\n'
+    if [ "$_id" = cachyos ]; then
+        printf '  6) linux-cachyos       CachyOS default\n'
+        printf '  7) linux-cachyos-lts   CachyOS LTS\n'
+    fi
+    printf 'Choice [1]: '
+    kans=""
+    read -r kans </dev/tty 2>/dev/null || kans=""
+    case "$kans" in
+        2) kernel=linux ;;
+        3) kernel=linux-lts ;;
+        4) kernel=linux-zen ;;
+        5) kernel=linux-hardened ;;
+        6) if [ "$_id" = cachyos ]; then kernel=linux-cachyos; fi ;;
+        7) if [ "$_id" = cachyos ]; then kernel=linux-cachyos-lts; fi ;;
+        *) kernel="" ;;
+    esac
+fi
+
 # Clone (shallow) or update the dotfiles.
 if [ -d "$DOTFILES_DIR/.git" ]; then
     say "updating $DOTFILES_DIR"
@@ -69,6 +107,18 @@ say "building dotctl"
 cargo install --path "$DOTFILES_DIR" --locked || die "building dotctl failed."
 [ -d "$HOME/.cargo/bin" ] && PATH="$HOME/.cargo/bin:$PATH"
 command -v dotctl >/dev/null 2>&1 || die "dotctl built but not on PATH -- add ~/.cargo/bin to PATH and re-run 'dotctl all'."
+
+# Apply the kernel pick (if any) before the long desktop install, so a bad pick
+# surfaces early. dotctl validates the name and wires it into the boot menu.
+case "$kernel" in
+    "" | keep | KEEP)
+        say "keeping the current kernel ($(uname -r))"
+        ;;
+    *)
+        say "installing kernel $kernel and wiring the bootloader"
+        dotctl kernel "$kernel" || say "kernel step failed -- continuing with the desktop install"
+        ;;
+esac
 
 say "running dotctl all -- installing packages and deploying the desktop"
 dotctl all

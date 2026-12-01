@@ -83,7 +83,9 @@ cargo build --release
 # or: dotctl all
 ```
 
-`install.sh` overrides: `BRANCH=`, `DOTFILES_DIR=`, `AUTO_INSTALL=1`. `--repo <path>` / `DOTFILES_REPO=` overrides the default `~/thanatos-linux` source.
+`install.sh` overrides: `BRANCH=`, `DOTFILES_DIR=`, `AUTO_INSTALL=1`, `KERNEL=`. `--repo <path>` / `DOTFILES_REPO=` overrides the default `~/thanatos-linux` source.
+
+On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linux-zen`, `linux-hardened` (plus `linux-cachyos` / `linux-cachyos-lts` on CachyOS) — defaulting to the running kernel. `KERNEL=linux-zen` chooses non-interactively. The chosen kernel and its headers are installed and wired into the boot menu: GRUB is regenerated; systemd-boot and limine are left to their own kernel hooks (with a note). Re-run any time with `dotctl kernel <name>`.
 
 ### `dotctl install`
 
