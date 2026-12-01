@@ -1,25 +1,21 @@
 #!/usr/bin/env bash
 # =============================================================================
-# blackarch-launchers -- the single "BlackArch" launcher entry + its tool cache
+# blackarch-launchers -- build the BlackArch tool index for the /ba launcher
 #
-# Writes ONE XDG entry into Noctalia's launcher:
-#   ${XDG_DATA_HOME:-~/.local/share}/applications/blackarch.desktop
-# whose Exec is `blackarch-menu` -- a single "BlackArch" category that opens a
-# grouped picker of every installed BlackArch tool in Noctalia's launcher.
-#
-# BlackArch tools are CLI and Noctalia's launcher has no Security section, so
-# the old generator sprayed ~2600 per-tool .desktop entries across its
-# Network/Development/System/Utility sections. One entry that expands into a
-# grouped menu keeps them together instead. The per-tool list is precomputed
-# here -- the `pacman -Ql` scan over thousands of packages is slow and the menu
-# must open instantly -- into a cache:
+# Writes the cache the Noctalia "BlackArch" launcher provider reads:
 #   ${XDG_DATA_HOME:-~/.local/share}/blackarch/tools.tsv
 # one line per installed CLI tool:  <tool><TAB><group,group><TAB><binary>
 #
+# The provider (.local/share/noctalia/plugins/blackarch) turns this into the
+# `/ba` launcher category + its group filter bar, and into unprefixed search.
+# The slow part -- a `pacman -Ql` scan over thousands of packages to find each
+# tool's binary and skip GUI apps -- is done here so the launcher opens
+# instantly; the provider just reads the file.
+#
 # Output, like grogu's palette: regenerated whole each run, so a tool
-# uninstalled or a group withdrawn upstream drops out next run. `dotctl deploy`
-# runs it best-effort; rerun by hand after `pacman -S`ing tools (or just reopen
-# the menu, which rebuilds a missing cache). A clean no-op off a BlackArch host.
+# uninstalled or a group withdrawn drops out next run. `dotctl deploy` runs it
+# best-effort; rerun by hand (then reload Noctalia) after `pacman -S`ing tools.
+# A clean no-op off a BlackArch host.
 #
 # Usage: blackarch-launchers [--quiet]
 # =============================================================================
@@ -31,18 +27,18 @@ log() { [ "$quiet" = 1 ] || printf '%s\n' "$*"; }
 
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 apps="$data/applications"
-entry="$apps/blackarch.desktop"
 cache_dir="$data/blackarch"
 cache="$cache_dir/tools.tsv"
-# The directory the old per-tool generator wrote into. Always cleared, even off
-# a BlackArch host, so upgrading from it never leaves ~2600 stale entries behind.
-legacy="$apps/blackarch"
 
-rm -rf "$legacy"
+# Clear artefacts of earlier designs on every run, even off a BlackArch host:
+# the ~2600 scattered per-tool .desktop entries (first design) and the single
+# "BlackArch" .desktop that opened blackarch-menu (second design). Both are
+# superseded by the launcher provider, so neither should linger.
+rm -rf "$apps/blackarch"
+rm -f "$apps/blackarch.desktop"
 
 if ! command -v pacman >/dev/null 2>&1; then
   log "pacman not found -- nothing to do"
-  rm -f "$entry"
   rm -rf "$cache_dir"
   exit 0
 fi
@@ -52,7 +48,6 @@ fi
 mapfile -t groups < <(pacman -Sg 2>/dev/null | awk '$1 ~ /^blackarch/ {print $1}' | sort -u)
 if [ "${#groups[@]}" -eq 0 ]; then
   log "no BlackArch groups available (repo not configured) -- nothing to do"
-  rm -f "$entry"
   rm -rf "$cache_dir"
   exit 0
 fi
@@ -102,30 +97,7 @@ done < <(
     }
   '
 )
-# Stable, grouped-friendly order so the cache (and the test) are deterministic.
+# Stable, deterministic order (and for the test).
 sort -o "$cache" "$cache"
 
-# The one entry Noctalia shows. Its section barely matters -- a single entry
-# can't swamp one -- so it sits in System;Security;.
-mkdir -p "$apps"
-printf '%s\n' \
-  '[Desktop Entry]' \
-  'Type=Application' \
-  'Version=1.0' \
-  'Name=BlackArch' \
-  'Comment=Browse and run installed BlackArch tools' \
-  'Exec=blackarch-menu' \
-  'Icon=security-high' \
-  'Terminal=false' \
-  'Categories=System;Security;' \
-  'Keywords=blackarch;pentest;security;tools;' \
-  >"$entry"
-
-log "blackarch-launchers: cached $tools tools -> $cache, wrote $entry"
-
-# Refresh the XDG desktop database so a launcher that reads the cache (rather
-# than watching the directory, as Quickshell/Noctalia does) sees the entry at
-# once. Best-effort; absent on a box without desktop-file-utils.
-if command -v update-desktop-database >/dev/null 2>&1; then
-  update-desktop-database "$apps" >/dev/null 2>&1 || true
-fi
+log "blackarch-launchers: cached $tools tools -> $cache"

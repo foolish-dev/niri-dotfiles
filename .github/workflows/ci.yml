@@ -104,10 +104,11 @@ jobs:
       # the bridge two MCP clients start, cheat documents keybinds that can drift.
       # Stand-ins for every tool; nothing reaches /etc, tmux or the network.
       - run: tests/bin-helpers.sh
-      # blackarch-launchers generates the Noctalia launcher's BlackArch menu; its
-      # edges are what matter (only blackarch* groups, only installed tools with a
-      # binary, a full rebuild each run, a no-op off a BlackArch host). Hermetic:
-      # a fake pacman first on PATH, a temp HOME/XDG, nothing real installed.
+      # blackarch-launchers builds the tool index (tools.tsv) the /ba launcher
+      # provider reads; its edges are what matter (only blackarch* groups, only
+      # installed tools with a binary, a full rebuild each run, old launcher
+      # artefacts cleared, a no-op off a BlackArch host). Hermetic: a fake pacman
+      # first on PATH, a temp HOME/XDG, nothing real installed.
       - run: tests/blackarch-launchers.sh
       # blackarch-install-all installs every BlackArch package on its own; the
       # loop must survive a broken package (its whole reason to exist) and the

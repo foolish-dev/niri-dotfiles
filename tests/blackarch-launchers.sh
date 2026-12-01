@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # =============================================================================
-# tests/blackarch-launchers.sh -- the BlackArch launcher entry + tool cache
+# tests/blackarch-launchers.sh -- the BlackArch tool-index builder
 #
-# blackarch-launchers now writes ONE launcher entry (applications/blackarch.desktop,
-# Exec=blackarch-menu) plus a precomputed tool cache (blackarch/tools.tsv: one
-# "<tool><TAB><groups><TAB><binary>" line per installed BlackArch CLI tool). Its
-# edges are what matter -- only blackarch* groups, only installed tools with a
-# real binary (GUI apps and library-only packages excluded), the namesake binary
-# preferred, a full rebuild each run, the old scatter dir always cleared, and a
-# clean no-op off a BlackArch host -- so each is pinned here.
+# blackarch-launchers writes the cache the /ba launcher provider reads:
+# blackarch/tools.tsv, one "<tool><TAB><groups><TAB><binary>" line per installed
+# BlackArch CLI tool. Its edges are what matter -- only blackarch* groups, only
+# installed tools with a real binary (GUI apps and library-only packages
+# excluded), the namesake binary preferred, a full rebuild each run, the
+# artefacts of the old designs (the scatter dir and the single .desktop entry)
+# always cleared, and a clean no-op off a BlackArch host -- so each is pinned.
 #
-# Hermetic: the generator runs against a fake `pacman` on a PATH that holds
+# Hermetic: the builder runs against a fake `pacman` on a PATH that holds
 # nothing but that fake and the coreutils it needs, with a HOME and
 # XDG_DATA_HOME inside a mktemp -d. It never reads the real package set, writes
 # outside the temp tree, or launches anything.
@@ -29,7 +29,7 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/blackarch-launchers-test.XXXXXX")"
 cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT INT TERM
 
-# The real tools the generator (and the fake pacman) call, and nothing else.
+# The real tools the builder (and the fake pacman) call, and nothing else.
 REAL="$WORK/real"
 mkdir -p "$REAL"
 for t in awk sort grep mkdir rm cat xargs; do
@@ -37,7 +37,7 @@ for t in awk sort grep mkdir rm cat xargs; do
 done
 
 # Fake pacman: answers -Sg / -Qg / -Ql from fixture files named by env vars.
-# Absolute bash shebang so it needs no bash on the generator's restricted PATH.
+# Absolute bash shebang so it needs no bash on the builder's restricted PATH.
 FAKES="$WORK/fakes"
 mkdir -p "$FAKES"
 {
@@ -46,7 +46,7 @@ mkdir -p "$FAKES"
 case "$1" in
   -Sg) cat "$PAC_SG" ;;
   -Qg) cat "$PAC_QG" ;;
-  # -Ql takes one or many packages (the generator batches them); emit each
+  # -Ql takes one or many packages (the builder batches them); emit each
   # package's "pkg /path" fixture, like real pacman -Ql over several targets.
   -Ql) shift; for p in "$@"; do cat "$PAC_QL_DIR/$p" 2>/dev/null || true; done ;;
   *)   exit 2 ;;
@@ -102,7 +102,6 @@ bad() {
 }
 has() { if [ -f "$1" ]; then good; else bad "expected file: ${1##*/}"; fi; }
 hasnt() { if [ ! -e "$1" ]; then good; else bad "unexpected: ${1##*/}"; fi; }
-grep_has() { if grep -qF -- "$2" "$1"; then good; else bad "'$2' missing from ${1##*/}"; fi; }
 # a full tab-separated cache line is present
 line_has() { if grep -qxF -- "$2" "$1"; then good; else bad "cache line missing: $2"; fi; }
 line_hasnt() {
@@ -113,19 +112,16 @@ TAB=$'\t'
 
 # ── Case 1: a normal run ────────────────────────────────────────────────────
 X1="$WORK/x1"
-# a stale scatter dir from the old generator must be cleared
+# artefacts of the old designs must be cleared: the scatter dir AND the single
+# .desktop entry that the dmenu era wrote.
 mkdir -p "$X1/applications/blackarch"
 touch "$X1/applications/blackarch/blackarch-tool-zombie.desktop"
+touch "$X1/applications/blackarch.desktop"
 run_gen "$X1"
-ENTRY="$X1/applications/blackarch.desktop"
 CACHE="$X1/blackarch/tools.tsv"
-# the single entry, pointing at the menu
-has "$ENTRY"
-grep_has "$ENTRY" "Name=BlackArch"
-grep_has "$ENTRY" "Exec=blackarch-menu"
-grep_has "$ENTRY" "Categories=System;Security;"
-# the old scatter dir is gone
+# no launcher entries are written any more -- the provider supersedes them
 hasnt "$X1/applications/blackarch"
+hasnt "$X1/applications/blackarch.desktop"
 # the cache: installed CLI members with a binary, tagged with their group(s)
 has "$CACHE"
 line_has "$CACHE" "nmap${TAB}scanner${TAB}nmap"
@@ -146,22 +142,20 @@ run_gen "$X1"
 line_hasnt "$CACHE" "zombie"
 line_has "$CACHE" "nmap${TAB}scanner${TAB}nmap"
 
-# ── Case 3: no blackarch groups ⇒ entry and cache removed ────────────────────
+# ── Case 3: no blackarch groups ⇒ cache removed ──────────────────────────────
 X3="$WORK/x3"
-mkdir -p "$X3/applications" "$X3/blackarch"
-touch "$X3/applications/blackarch.desktop" "$X3/blackarch/tools.tsv"
+mkdir -p "$X3/blackarch"
+touch "$X3/blackarch/tools.tsv"
 SG_NOBA="$WORK/sg-noba"
 printf '%s\n' base powerdevil >"$SG_NOBA"
 run_gen "$X3" "$SG_NOBA"
-hasnt "$X3/applications/blackarch.desktop"
 hasnt "$X3/blackarch"
 
-# ── Case 4: no pacman ⇒ clean no-op, entry and cache removed ─────────────────
+# ── Case 4: no pacman ⇒ clean no-op, cache removed ───────────────────────────
 X4="$WORK/x4"
-mkdir -p "$X4/applications" "$X4/blackarch"
-touch "$X4/applications/blackarch.desktop" "$X4/blackarch/tools.tsv"
+mkdir -p "$X4/blackarch"
+touch "$X4/blackarch/tools.tsv"
 run_gen "$X4" "$PAC_SG" nopacman
-hasnt "$X4/applications/blackarch.desktop"
 hasnt "$X4/blackarch"
 
 # ── Report ──────────────────────────────────────────────────────────────────

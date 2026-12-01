@@ -692,19 +692,17 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
         }
     }
 
-    // Regenerate the single "BlackArch" launcher entry and its tool cache from
-    // this box's installed tools, so Noctalia's launcher shows one entry that
-    // opens blackarch-menu's grouped picker. The generator (just linked into
-    // ~/.local/bin) is the tracked source of truth; the .desktop entry and the
-    // cache are its output, like grogu's palette, and it is a clean no-op off a
-    // BlackArch host. Best-effort: a box whose
-    // ~/.local/share/applications is not user-writable should not fail the whole
-    // deploy over a launcher menu.
+    // Rebuild the BlackArch tool index (blackarch/tools.tsv) from this box's
+    // installed tools; the `/ba` launcher provider reads it. The builder (just
+    // linked into ~/.local/bin) is the tracked source of truth; the cache is its
+    // output, like grogu's palette, and it is a clean no-op off a BlackArch host.
+    // Best-effort: a box whose ~/.local/share is not user-writable should not
+    // fail the whole deploy over the launcher index.
     let ba_gen = h.join(".local/bin/blackarch-launchers");
     if ba_gen.exists() {
         if let Err(e) = run(ba_gen.to_string_lossy().as_ref(), &["--quiet"]) {
             warn(&format!(
-                "blackarch-launchers failed: {e} — BlackArch launcher entries not refreshed"
+                "blackarch-launchers failed: {e} — the /ba BlackArch tool index was not refreshed"
             ));
         }
     }

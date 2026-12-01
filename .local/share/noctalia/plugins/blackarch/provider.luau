@@ -74,8 +74,7 @@ function onActivate(id)
   if id == nil or id == "" then
     return
   end
-  -- Hold the window open after the tool exits so its output stays readable,
-  -- matching the blackarch.desktop / blackarch-menu behaviour. argv form (no
-  -- shell parsing) since the binary comes from the cache.
+  -- Hold the window open after the tool exits so its output stays readable.
+  -- argv form (no shell parsing) since the binary comes from the cache.
   noctalia.runAsync({ "ghostty", "--wait-after-command=true", "-e", id })
 end

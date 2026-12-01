@@ -175,7 +175,7 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 
 [**Noctalia**](https://github.com/noctalia-dev/noctalia) v5 is a Wayland shell: bar, dock, panels, notifications, lock screen, app launcher. `config.toml` selects the `Grogu` palette (written to `palettes/Grogu.json`, gitignored) on every wallpaper change; it also blurs the wallpaper into niri's overview backdrop and shows the tracked avatar. Bar tuned to transparency-blur, no active-window title.
 
-**BlackArch launcher category** — the in-repo plugin at `.local/share/noctalia/plugins/blackarch` registers a launcher provider: type `/ba` for a BlackArch category listing every installed tool (from `blackarch-launchers`' cache), with a group filter bar, each launched in a held ghostty window. `dotctl deploy` symlinks it into Noctalia's local plugin source and `config.toml`'s `[plugins]` enables it. Noctalia's built-in left-hand category list is desktop-entry-only, so a provider is the sanctioned way to add one.
+**BlackArch launcher category** — the in-repo plugin at `.local/share/noctalia/plugins/blackarch` registers a launcher provider: type `/ba` for a BlackArch category listing every installed tool (from `blackarch-launchers`' `tools.tsv` cache), with a chip per BlackArch group, each launched in a held ghostty window; the tools also surface in unprefixed search. `dotctl deploy` runs `blackarch-launchers` to build the cache, symlinks the plugin into Noctalia's local plugin source, and `config.toml`'s `[plugins]` enables it. Noctalia's built-in left-hand category list is desktop-entry-only, so a provider is the sanctioned way to add one.
 
 **Live (video) wallpapers** — optional, via Noctalia's [Video Wallpaper plugin](https://noctalia.dev/plugins/official/mpvpaper) (needs `mpvpaper` + `mpv`). The plugin doesn't fire the `wallpaper_changed` hook, so `.local/bin/live-wallpaper-theme` bridges it: samples a frame 40% into the clip and runs `grogu apply --extract --reload`, so the palette tracks the video. The `live-wallpaper-theme.path` unit (enabled by `dotctl deploy`, gated on `mpvpaper`) watches the plugin's `assignments.json` and reruns it on every change, hands-free.
 
@@ -228,8 +228,7 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 │   ├── github-mcp.sh                        # the launcher never starts tokenless, never prints it
 │   ├── fwupd-check.sh                       # the firmware notice retries until delivered
 │   ├── bin-helpers.sh                       # sddm-theme, gclone, proj, dev, cheat and the rest
-│   ├── blackarch-launchers.sh               # the single BlackArch entry + tool-cache generator's edges
-│   ├── blackarch-menu.sh                     # the grouped BlackArch picker (--dump): lines, order, empty cache
+│   ├── blackarch-launchers.sh               # the /ba tool-index builder's edges (groups, binaries, cleanup)
 │   ├── blackarch-install-all.sh             # the resilient BlackArch bulk installer's loop + guards
 │   ├── hexstrike-host-guard.py              # the Host guard against a real Flask
 │   └── dotctl-selfupdate.sh                 # dotctl's self-rebuild, on the built binary
