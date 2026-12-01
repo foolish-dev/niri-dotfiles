@@ -1,4 +1,4 @@
-use crate::distro::Distro;
+use crate::distro::{setup_cachyos_repo, Distro};
 use crate::util::{command_exists, info, ok, run, sudo_write, warn};
 use anyhow::{bail, Context, Result};
 use std::fs;
@@ -297,6 +297,18 @@ pub(crate) fn install_kernel(distro: Distro, name: &str) -> Result<()> {
     }
     if !command_exists("pacman") {
         bail!("pacman not found — dotctl installs kernels on an Arch/CachyOS base.");
+    }
+    // A linux-cachyos* kernel resolves only from the [cachyos] repo. On a stock
+    // Arch box set up as CachyOS the repo may not be configured yet (the
+    // installer applies the kernel pick before `dotctl all` runs its own repo
+    // step), so add it here first — idempotent, a no-op on a real CachyOS box.
+    // Otherwise pacman would fail with "target not found".
+    if name.starts_with("linux-cachyos") {
+        if let Err(e) = setup_cachyos_repo() {
+            warn(&format!(
+                "CachyOS repo setup failed: {e} — {name} may not resolve from pacman"
+            ));
+        }
     }
     let pkgs = kernel_packages(name);
     info(&format!("Installing kernel {name} (+ headers) ..."));
