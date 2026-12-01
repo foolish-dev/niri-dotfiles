@@ -6,13 +6,15 @@
 # blackarch-launchers) runs this. It reads that generator's cache --
 #   ${XDG_DATA_HOME:-~/.local/share}/blackarch/tools.tsv
 #   (<tool><TAB><group,group><TAB><binary>)
-# -- lists every installed BlackArch tool in fuzzel as "<group>/<tool>" (so a
-# group clusters), plus an "install a group" affordance, and runs the pick in a
-# held ghostty window. BlackArch tools are CLI, so this is what makes the whole
-# set reachable from one launcher entry instead of ~2600 scattered ones.
+# -- lists every installed BlackArch tool as "<group>/<tool>" (so a group
+# clusters) in Noctalia's own launcher (`noctalia dmenu`), plus an "install a
+# group" affordance, and runs the pick in a held ghostty window. BlackArch tools
+# are CLI, so this is what makes the whole set reachable from one launcher entry
+# instead of ~2600 scattered ones. Falls back to fuzzel where Noctalia isn't
+# running, so it still works outside a Noctalia session.
 #
-# --dump prints the menu lines to stdout and runs nothing (fuzzel/ghostty are
-# never invoked) -- the hook the hermetic test drives.
+# --dump prints the menu lines to stdout and runs nothing (no launcher, no
+# ghostty) -- the hook the hermetic test drives.
 #
 # Usage: blackarch-menu [--dump]
 # =============================================================================
@@ -59,19 +61,26 @@ if [ "$dump" = 1 ]; then
   exit 0
 fi
 
-if ! command -v fuzzel >/dev/null 2>&1; then
-  printf 'blackarch-menu: fuzzel not found\n' >&2
+# menu_pick <prompt>: read newline items from stdin, present them, print the
+# pick. Noctalia's own launcher first (this is a Noctalia desktop, so the picker
+# matches the rest of the shell); fuzzel where Noctalia isn't available.
+if command -v noctalia >/dev/null 2>&1; then
+  menu_pick() { noctalia dmenu --prompt "$1"; }
+elif command -v fuzzel >/dev/null 2>&1; then
+  menu_pick() { fuzzel --dmenu --prompt "$1 "; }
+else
+  printf 'blackarch-menu: no launcher (noctalia or fuzzel) found\n' >&2
   exit 1
 fi
 
-choice="$(emit_menu | fuzzel --dmenu --prompt 'blackarch ')" || exit 0
+choice="$(emit_menu | menu_pick 'blackarch')" || exit 0
 [ -n "$choice" ] || exit 0
 
 if [ "$choice" = "$INSTALL_LABEL" ]; then
   # Second stage: pick a group to install, run pacman in a held window. pacman's
   # own [Y/n] still gates it, so a misclick installs nothing on its own.
   grp="$(pacman -Sg 2>/dev/null | awk '$1 ~ /^blackarch-/ {print $1}' | sort -u |
-    fuzzel --dmenu --prompt 'install ')" || exit 0
+    menu_pick 'install')" || exit 0
   [ -n "$grp" ] || exit 0
   exec ghostty --wait-after-command=true -e sudo pacman -S "$grp"
 fi

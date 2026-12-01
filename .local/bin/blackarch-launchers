@@ -5,7 +5,7 @@
 # Writes ONE XDG entry into Noctalia's launcher:
 #   ${XDG_DATA_HOME:-~/.local/share}/applications/blackarch.desktop
 # whose Exec is `blackarch-menu` -- a single "BlackArch" category that opens a
-# grouped fuzzel picker of every installed BlackArch tool.
+# grouped picker of every installed BlackArch tool in Noctalia's launcher.
 #
 # BlackArch tools are CLI and Noctalia's launcher has no Security section, so
 # the old generator sprayed ~2600 per-tool .desktop entries across its
