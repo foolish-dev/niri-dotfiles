@@ -6,22 +6,6 @@
 -- [[launcher_provider.category]] chips in plugin.toml; a tool is tagged with the
 -- first of its groups that maps to a chip.
 
--- BlackArch group short -> filter-bar chip label (must match plugin.toml labels).
-local CHIP = {
-  scanner = "Scanners",
-  webapp = "Web",
-  exploitation = "Exploit",
-  recon = "Recon",
-  cracker = "Crackers",
-  fuzzer = "Fuzzers",
-  proxy = "Proxies",
-  sniffer = "Sniffers",
-  wireless = "Wireless",
-  forensic = "Forensics",
-  crypto = "Crypto",
-  dos = "DoS",
-}
-
 local function cachePath()
   local data = noctalia.getenv("XDG_DATA_HOME")
   if not data or data == "" then
@@ -43,14 +27,9 @@ local function loadRows()
   for line in content:gmatch("[^\n]+") do
     local tool, groups, bin = line:match("^([^\t]+)\t([^\t]*)\t([^\t]+)$")
     if tool and bin then
-      -- first group that maps to a chip, else no category (still searchable)
-      local cat = nil
-      for g in (groups .. ","):gmatch("([^,]+),") do
-        if CHIP[g] then
-          cat = CHIP[g]
-          break
-        end
-      end
+      -- first group (raw short); plugin.toml declares a chip for every group,
+      -- so this always matches a filter-bar label.
+      local cat = groups:match("^([^,]+)")
       table.insert(ALL, { tool = tool, groups = groups, bin = bin, cat = cat })
     end
   end

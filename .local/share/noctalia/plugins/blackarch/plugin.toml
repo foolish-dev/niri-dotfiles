@@ -1,8 +1,8 @@
 # BlackArch launcher provider -- a native Noctalia launcher category for the
 # installed BlackArch tool set. Typed as `/ba` in the launcher; results are the
 # tools blackarch-launchers caches in ~/.local/share/blackarch/tools.tsv, with a
-# category filter bar for the common BlackArch groups. Activating a tool runs it
-# in a held ghostty window (BlackArch tools are CLI).
+# category filter bar carrying a chip for every BlackArch group. Activating a
+# tool runs it in a held ghostty window (BlackArch tools are CLI).
 #
 # Noctalia's built-in left-hand "Categories" view is desktop-entry-only and
 # cannot be extended by a plugin; a launcher provider is the sanctioned way to
@@ -25,54 +25,214 @@ glyph = "shield-lock"
 # 2500+ CLI tools would swamp unprefixed search, so keep it to the `/ba` prefix.
 include_in_global_search = false
 
-  # Category filter bar (ManifestLauncherCategory). Each label must match the
-  # `category` a result row sets; provider.luau maps a tool's BlackArch group to
-  # the first of these that applies. Tools in other groups stay searchable, just
-  # without a chip.
-  [[launcher_provider.category]]
-  label = "Scanners"
-  glyph = "radar"
+  # Category filter bar (ManifestLauncherCategory): one chip per BlackArch group,
+  # so every group menu is a filter. provider.luau tags each tool with its first
+  # group (the raw short), which matches a label below.
 
   [[launcher_provider.category]]
-  label = "Web"
-  glyph = "world-www"
+  label = "ai"
+  glyph = "tag"
 
   [[launcher_provider.category]]
-  label = "Exploit"
-  glyph = "bomb"
+  label = "anti-forensic"
+  glyph = "tag"
 
   [[launcher_provider.category]]
-  label = "Recon"
-  glyph = "binoculars"
+  label = "automation"
+  glyph = "tag"
 
   [[launcher_provider.category]]
-  label = "Crackers"
+  label = "automobile"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "backdoor"
+  glyph = "door"
+
+  [[launcher_provider.category]]
+  label = "binary"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "bluetooth"
+  glyph = "bluetooth"
+
+  [[launcher_provider.category]]
+  label = "code-audit"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "config"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "cracker"
   glyph = "key"
 
   [[launcher_provider.category]]
-  label = "Fuzzers"
-  glyph = "bug"
-
-  [[launcher_provider.category]]
-  label = "Proxies"
-  glyph = "arrows-exchange"
-
-  [[launcher_provider.category]]
-  label = "Sniffers"
-  glyph = "eye"
-
-  [[launcher_provider.category]]
-  label = "Wireless"
-  glyph = "wifi"
-
-  [[launcher_provider.category]]
-  label = "Forensics"
-  glyph = "fingerprint"
-
-  [[launcher_provider.category]]
-  label = "Crypto"
+  label = "crypto"
   glyph = "lock"
 
   [[launcher_provider.category]]
-  label = "DoS"
+  label = "database"
+  glyph = "database"
+
+  [[launcher_provider.category]]
+  label = "debugger"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "decompiler"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "defensive"
+  glyph = "shield-check"
+
+  [[launcher_provider.category]]
+  label = "disassembler"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "dos"
   glyph = "flame"
+
+  [[launcher_provider.category]]
+  label = "drone"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "exploitation"
+  glyph = "bomb"
+
+  [[launcher_provider.category]]
+  label = "fingerprint"
+  glyph = "fingerprint"
+
+  [[launcher_provider.category]]
+  label = "firmware"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "forensic"
+  glyph = "fingerprint"
+
+  [[launcher_provider.category]]
+  label = "fuzzer"
+  glyph = "bug"
+
+  [[launcher_provider.category]]
+  label = "gpu"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "hardware"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "honeypot"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "ids"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "keylogger"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "malware"
+  glyph = "virus"
+
+  [[launcher_provider.category]]
+  label = "misc"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "mobile"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "networking"
+  glyph = "network"
+
+  [[launcher_provider.category]]
+  label = "nfc"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "packer"
+  glyph = "package"
+
+  [[launcher_provider.category]]
+  label = "proxy"
+  glyph = "arrows-exchange"
+
+  [[launcher_provider.category]]
+  label = "radio"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "recon"
+  glyph = "binoculars"
+
+  [[launcher_provider.category]]
+  label = "reocn"
+  glyph = "binoculars"
+
+  [[launcher_provider.category]]
+  label = "reversing"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "scanner"
+  glyph = "radar"
+
+  [[launcher_provider.category]]
+  label = "sniffer"
+  glyph = "eye"
+
+  [[launcher_provider.category]]
+  label = "social"
+  glyph = "users"
+
+  [[launcher_provider.category]]
+  label = "spoof"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "stego"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "threat-model"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "tunnel"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "unpacker"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "voip"
+  glyph = "tag"
+
+  [[launcher_provider.category]]
+  label = "webapp"
+  glyph = "world-www"
+
+  [[launcher_provider.category]]
+  label = "windows"
+  glyph = "brand-windows"
+
+  [[launcher_provider.category]]
+  label = "wireless"
+  glyph = "wifi"
+
+  [[launcher_provider.category]]
+  label = "wordlist"
+  glyph = "list"
