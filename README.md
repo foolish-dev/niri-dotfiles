@@ -98,7 +98,7 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 - **For teleia:** clangd, rust-analyzer + `rust-src`, Node.js + npm for the `npx`-launched MCP servers, and GitHub's `github-mcp-server` (AUR).
 - **HexStrike AI:** cloned, its venv built, its server made to bind loopback and answer only loopback names.
 - **AUR:** the Bibata cursor theme the configs name, `sddm-theme-noctalia-git`, and `noctalia-unofficial-auth-agent-git` (built from a locally patched PKGBUILD, GCC 16 fix).
-- **Login:** the noctalia SDDM theme via `/etc/sddm.conf.d/` with `sddm.service` enabled (never overriding a third-party display manager); `greetd` + `greetd-regreet` + `cage` with a noctalia-themed ReGreet config, kept as a disabled fallback.
+- **Login:** the noctalia SDDM theme via `/etc/sddm.conf.d/` with `sddm.service` enabled (never overriding a third-party display manager), seeded a **pinned crimson** by default (remove `~/.config/noctalia/greeter-pinned` to let grogu track the wallpaper instead); `greetd` + `greetd-regreet` + `cage` with a noctalia-themed ReGreet config, kept as a disabled fallback.
 
 ### `dotctl deploy`
 
