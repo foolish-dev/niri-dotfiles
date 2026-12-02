@@ -41,10 +41,11 @@ app_grid = false
 width    = 900
 
 [bar.default]
-# v4's bar, no compositor blur: see-through over the sharp wallpaper, widgets
-# in capsules (capsule_opacity keeps them legible). v4's one SystemMonitor
-# showed CPU/temp/mem; v5 has a widget per statistic.
-compositor_blur    = false
+# v4's bar, frosted: compositor_blur rides niri 26.04's blur so the translucent
+# bar frosts the wallpaper behind it. Widgets in capsules (capsule_opacity keeps
+# them legible). v4's one SystemMonitor showed CPU/temp/mem; v5 has a widget per
+# statistic.
+compositor_blur    = true
 background_opacity = 0.2
 capsule            = true
 capsule_opacity    = 0.85

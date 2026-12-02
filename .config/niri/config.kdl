@@ -119,14 +119,18 @@ layout {
 // ---------------------------------------------------------------------------
 // Window rules  (Noctalia integration + general)
 // ---------------------------------------------------------------------------
-// Rounded corners + transparency, no blur: the wallpaper shows through the
-// translucent windows sharp, not frosted. Opacity here stacks multiplicatively
-// with the app's own opacity. (kitty's background_blur and Noctalia's
-// compositor_blur are separate, in their own configs.)
+// Rounded corners + translucency, frosted: niri 26.04's xray blur frosts the
+// wallpaper behind every translucent window (the terminal, etc.). Opacity here
+// stacks multiplicatively with the app's own opacity. xray is auto-enabled and
+// samples only the wallpaper (cheap); firefox below is opaque, so it shows no
+// blur. (Noctalia's bar has its own compositor_blur, in its config.)
 window-rule {
     geometry-corner-radius 14
     clip-to-geometry true
     opacity 0.72
+    background-effect {
+        blur true
+    }
 }
 
 // Browser: keep fully opaque so page content (images, video, dark themes)
