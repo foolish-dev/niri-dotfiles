@@ -49,10 +49,6 @@ compositor_blur    = true
 background_opacity = 0.2
 capsule            = true
 capsule_opacity    = 0.85
-# Bigger top-bar widget buttons: scale enlarges the capsules, font_scale their
-# icons/labels.
-scale      = 1.2
-font_scale = 1.15
 start  = ["launcher", "clock", "cpu", "temp", "ram", "media"]
 center = ["workspaces"]
 end    = ["tray", "notifications", "battery", "volume", "brightness", "control-center"]
