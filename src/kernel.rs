@@ -456,4 +456,101 @@ options root=UUID=1111-2222 rw rootflags=subvol=@ quiet
         // a UKI-style entry (efi, no linux/initrd) is not something we clone
         assert!(!entry_qualifies("title x\nefi /EFI/Linux/arch.efi\n"));
     }
+
+    // ── pick_template_entry: which working entry we clone ────────────────
+    //
+    // The riskiest selection in the module: clone the wrong template and the
+    // new kernel inherits a broken cmdline. It takes a real directory, so it
+    // is pinned over a tempdir of loader entries rather than left to runtime.
+
+    const ZEN_ENTRY: &str = "\
+title Arch Zen
+linux /vmlinuz-linux-zen
+initrd /initramfs-linux-zen.img
+options root=UUID=9999 rw
+";
+
+    const LTS_ENTRY: &str = "\
+title Arch LTS
+linux /vmlinuz-linux-lts
+initrd /initramfs-linux-lts.img
+options root=UUID=8888 rw
+";
+
+    fn entries_dir(files: &[(&str, &str)]) -> tempfile::TempDir {
+        let dir = tempfile::TempDir::new().unwrap();
+        for (name, body) in files {
+            fs::write(dir.path().join(name), body).unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn pick_prefers_the_stock_linux_entry_over_a_variant() {
+        // ZEN scores +1 (non-fallback); STOCK scores +3 (exact /vmlinuz-linux
+        // plus non-fallback), so the stock entry wins regardless of read order.
+        let dir = entries_dir(&[("zen.conf", ZEN_ENTRY), ("arch.conf", STOCK_ENTRY)]);
+        let chosen = pick_template_entry(dir.path(), "linux-hardened")
+            .unwrap()
+            .expect("a qualifying template exists");
+        assert!(
+            chosen.contains("/vmlinuz-linux\n"),
+            "the exact stock image must win: {chosen}"
+        );
+    }
+
+    #[test]
+    fn pick_prefers_a_non_fallback_entry() {
+        // Both name the stock image (+2); only the non-fallback also gets +1.
+        let fallback = STOCK_ENTRY
+            .replace("Arch Linux", "Arch Linux fallback")
+            .replace("initramfs-linux.img", "initramfs-linux-fallback.img");
+        let dir = entries_dir(&[("fallback.conf", &fallback), ("arch.conf", STOCK_ENTRY)]);
+        let chosen = pick_template_entry(dir.path(), "linux-zen")
+            .unwrap()
+            .expect("a qualifying template exists");
+        assert!(
+            !chosen.contains("fallback"),
+            "a fallback entry must lose to its non-fallback twin: {chosen}"
+        );
+    }
+
+    #[test]
+    fn pick_never_clones_the_entry_it_is_about_to_write() {
+        // The only .conf present is the dest itself — nothing else to clone, so
+        // the kernel must not become a self-clone.
+        let dir = entries_dir(&[("linux-zen.conf", STOCK_ENTRY)]);
+        assert!(
+            pick_template_entry(dir.path(), "linux-zen")
+                .unwrap()
+                .is_none(),
+            "{dir:?}: must skip the {{kernel}}.conf it would write"
+        );
+    }
+
+    #[test]
+    fn pick_ignores_non_qualifying_entries_and_non_conf_files() {
+        let uki = "title x\nefi /EFI/Linux/arch.efi\n"; // qualifies? no
+        let dir = entries_dir(&[("uki.conf", uki), ("arch.txt", STOCK_ENTRY)]);
+        assert!(
+            pick_template_entry(dir.path(), "linux-zen")
+                .unwrap()
+                .is_none(),
+            "a UKI entry and a non-.conf file leave nothing to clone"
+        );
+    }
+
+    #[test]
+    fn pick_accepts_any_qualifying_entry_when_the_stock_one_is_absent() {
+        // An -lts entry scores 0 on the stock-image check but is still a valid,
+        // bootable template, so it is used rather than routing to the fallback.
+        let dir = entries_dir(&[("lts.conf", LTS_ENTRY)]);
+        let chosen = pick_template_entry(dir.path(), "linux-zen")
+            .unwrap()
+            .expect("a qualifying template exists");
+        assert!(
+            chosen.contains("/vmlinuz-linux-lts"),
+            "any qualifying entry is a usable template: {chosen}"
+        );
+    }
 }
