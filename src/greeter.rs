@@ -93,15 +93,25 @@ fn pin(home: &Path, repo: &Path, variant: &str) -> Result<()> {
         wallpaper.display()
     ));
     let wp = wallpaper.to_string_lossy().into_owned();
-    exec("grogu", &["apply", "--only", "sddm", "--extract", &wp])?;
+    if let Err(e) = exec("grogu", &["apply", "--only", "sddm", "--extract", &wp]) {
+        // grogu failed after unlock() opened the files — relock them so a
+        // failed theming never leaves the login world-writable, then report.
+        let _ = lock(&conf, &bg);
+        return Err(e);
+    }
 
     // Record the pin — and that the greeter is now user-managed, so deploy's
     // one-time crimson seed won't clobber this — then relock it read-only.
     mark(home, true);
-    lock(&conf, &bg);
-    ok(&format!(
-        "login pinned to the {variant} reaper (relocked read-only) — `dotctl greeter track` to resume wallpaper-tracking"
-    ));
+    if lock(&conf, &bg) {
+        ok(&format!(
+            "login pinned to the {variant} reaper (relocked read-only) — `dotctl greeter track` to resume wallpaper-tracking"
+        ));
+    } else {
+        warn(&format!(
+            "login pinned to the {variant} reaper, but relocking failed (see above) — the greeter files may be writable; re-run `dotctl greeter {variant}`"
+        ));
+    }
     Ok(())
 }
 
@@ -215,8 +225,9 @@ fn unlock(conf: &Path, bg: &Path) {
 }
 
 /// Lock the greeter files root-owned and read-only, so a wallpaper change can't
-/// retint a pinned login.
-fn lock(conf: &Path, bg: &Path) {
+/// retint a pinned login. Returns whether every present file was locked.
+fn lock(conf: &Path, bg: &Path) -> bool {
+    let mut locked = true;
     for f in [conf, bg] {
         if f.is_file() {
             let p = f.to_string_lossy().into_owned();
@@ -224,9 +235,11 @@ fn lock(conf: &Path, bg: &Path) {
                 .and_then(|()| exec("sudo", &["chmod", "644", &p]))
             {
                 warn(&format!("couldn't lock greeter file {p}: {e}"));
+                locked = false;
             }
         }
     }
+    locked
 }
 
 #[cfg(test)]
