@@ -53,45 +53,45 @@ echo "=== Recapturing README screenshots into docs/shots/ ==="
 echo "    Each step opens an app; press Enter when it's ready, then drag the region."
 echo
 
-echo "[1/7] desktop -- the Noctalia bar over the crimson wallpaper (full screen)"
+echo "[1/8] desktop -- the Noctalia bar over the crimson wallpaper (full screen)"
 echo "    close/minimise focused windows so only the bar + wallpaper show"
 pause
 grim "$SHOTS/desktop.png" && echo "    -> wrote docs/shots/desktop.png"
 echo
 
-echo "[2/7] fastfetch -- the logo + system specs"
+echo "[2/8] fastfetch -- the logo + system specs"
 spawn shot-fastfetch sh -c 'fastfetch; exec zsh'
 capture_region fastfetch
 close_shot
 echo
 
-echo "[3/7] launcher -- Noctalia launcher listing BlackArch tools"
+echo "[3/8] launcher -- Noctalia launcher listing BlackArch tools"
 noctalia msg panel-toggle launcher 2>/dev/null || true
 echo "    type a tool name (e.g. 'nmap') so BlackArch entries show"
 capture_region launcher
 noctalia msg panel-toggle launcher 2>/dev/null || true
 echo
 
-echo "[4/7] lazygit -- the themed git UI in this repo"
+echo "[4/8] lazygit -- the themed git UI in this repo"
 spawn shot-lazygit sh -c "cd '$REPO' && lazygit"
 capture_region lazygit
 close_shot
 echo
 
-echo "[5/7] terminal -- eza listing + git log graph"
+echo "[5/8] terminal -- eza listing + git log graph"
 spawn shot-term sh -c "cd '$REPO' && eza -la --icons --git; echo; git -c color.ui=always log --oneline --graph -15; exec zsh"
 capture_region terminal
 close_shot
 echo
 
-echo "[6/7] nvim -- file tree + init.lua, grogu-themed"
+echo "[6/8] nvim -- file tree + init.lua, grogu-themed"
 spawn shot-nvim sh -c "cd '$REPO' && nvim .config/nvim/init.lua"
 echo "    open the file-tree sidebar (your NvimTree/neo-tree mapping) if it is not"
 capture_region nvim
 close_shot
 echo
 
-echo "[7/7] tmux -- btop + eza + git log split, with the crimson status + RAM bar"
+echo "[7/8] tmux -- btop + eza + git log split, with the crimson status + RAM bar"
 ghostty --class=shot-tmux -e sh -c "
   cd '$REPO'
   tmux kill-session -t shots 2>/dev/null
@@ -107,6 +107,13 @@ sleep 1
 capture_region tmux
 close_shot
 tmux kill-session -t shots 2>/dev/null || true
+echo
+
+echo "[8/8] blackarch -- the /ba launcher category: installed BlackArch tools + group chips"
+noctalia msg panel-toggle launcher 2>/dev/null || true
+echo "    type '/ba' so the BlackArch category and its group-filter chips show"
+capture_region blackarch
+noctalia msg panel-toggle launcher 2>/dev/null || true
 echo
 
 echo "=== Done. Review docs/shots/*.png. ==="
