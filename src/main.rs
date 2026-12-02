@@ -10,6 +10,7 @@ use std::path::PathBuf;
 
 mod deploy;
 mod distro;
+mod greeter;
 mod hardware;
 mod hexstrike;
 mod install;
@@ -57,6 +58,11 @@ enum Cmd {
         /// Kernel package to install, e.g. linux-zen
         name: String,
     },
+    /// Manage the SDDM login screen: pin it to a reaper variant, hand it back to grogu's wallpaper-tracking, or show its state
+    Greeter {
+        /// crimson | cyber-blue | toxic-green | void-purple | track | status
+        what: String,
+    },
     /// Clone (or pull) the repo, then install + deploy
     All {
         /// Never install an AUR helper, even when one is available from a
@@ -92,6 +98,7 @@ fn main() -> Result<()> {
             deploy(&repo, &home())
         }
         Cmd::Kernel { name } => install_kernel(distro, &name),
+        Cmd::Greeter { what } => greeter::run(&home(), &repo, &what),
         Cmd::All { no_aur_helper } => {
             ensure_repo(&repo)?;
             if binary_is_stale(&repo) {
@@ -115,7 +122,7 @@ fn main() -> Result<()> {
 /// repo root: the source, the manifest and lockfile, and each asset compiled
 /// in with `include_str!`. `BUILT_FROM` hashes the same files in the same
 /// order; a test holds the two lists together.
-const SELF_SOURCE: [&str; 18] = [
+const SELF_SOURCE: [&str; 19] = [
     "src/main.rs",
     "Cargo.toml",
     "Cargo.lock",
@@ -134,4 +141,5 @@ const SELF_SOURCE: [&str; 18] = [
     "src/util.rs",
     "src/kernel.rs",
     "assets/sddm/theme.conf",
+    "src/greeter.rs",
 ];

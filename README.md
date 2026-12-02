@@ -98,7 +98,7 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 - **For teleia:** clangd, rust-analyzer + `rust-src`, Node.js + npm for the `npx`-launched MCP servers, and GitHub's `github-mcp-server` (AUR).
 - **HexStrike AI:** cloned, its venv built, its server made to bind loopback and answer only loopback names.
 - **AUR:** the Bibata cursor theme the configs name, `sddm-theme-noctalia-git`, and `noctalia-unofficial-auth-agent-git` (built from a locally patched PKGBUILD, GCC 16 fix).
-- **Login:** the noctalia SDDM theme via `/etc/sddm.conf.d/` with `sddm.service` enabled (never overriding a third-party display manager), seeded a **pinned crimson** by default (remove `~/.config/noctalia/greeter-pinned` to let grogu track the wallpaper instead); `greetd` + `greetd-regreet` + `cage` with a noctalia-themed ReGreet config, kept as a disabled fallback.
+- **Login:** the noctalia SDDM theme via `/etc/sddm.conf.d/` with `sddm.service` enabled (never overriding a third-party display manager), seeded a **pinned crimson** by default and switchable with `dotctl greeter <crimson|cyber-blue|toxic-green|void-purple>` — which retints *only* the login from that reaper wallpaper (via `grogu apply --only sddm`) and pins it — or `dotctl greeter track` to let grogu follow the desktop wallpaper again, `dotctl greeter status` to inspect; `greetd` + `greetd-regreet` + `cage` with a noctalia-themed ReGreet config, kept as a disabled fallback.
 
 ### `dotctl deploy`
 

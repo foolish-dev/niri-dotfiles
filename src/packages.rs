@@ -246,10 +246,11 @@ type Version = (u32, u32, u32);
 /// v5's palettes/Grogu.json, which .config/noctalia/config.toml selects (0.1.x
 /// writes only v4's files, and its first step fails without v4's settings.json,
 /// taking every other theme target down with it). 0.2.1 adds a busy_timeout on
-/// teleia's sqlite so a wallpaper repaint can't abort when teleia is mid-write;
-/// the floor is raised to it so dotctl force-rebuilds the 0.2.0 binaries that
-/// report as current yet silently lack the fix.
-pub(crate) const GROGU_MIN_VERSION: Version = (0, 2, 1);
+/// teleia's sqlite so a wallpaper repaint can't abort when teleia is mid-write.
+/// 0.3.9 adds `apply --only`, which `dotctl greeter` drives to retint just the
+/// login screen; the floor is raised to it so dotctl force-rebuilds any older
+/// binary that reports as current yet lacks the flag `dotctl greeter` needs.
+pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 9);
 
 /// The version `<bin> --version` reports, or None when it will not say.
 fn installed_version(bin: &str) -> Option<Version> {
@@ -861,9 +862,9 @@ mod tests {
     #[test]
     fn needs_update_compares_numerically_and_distrusts_an_unreadable_version() {
         assert!(needs_update(Some((0, 1, 0)), GROGU_MIN_VERSION));
-        assert!(needs_update(Some((0, 2, 0)), GROGU_MIN_VERSION));
-        assert!(!needs_update(Some((0, 2, 1)), GROGU_MIN_VERSION));
-        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.2.1".
+        assert!(needs_update(Some((0, 3, 8)), GROGU_MIN_VERSION));
+        assert!(!needs_update(Some((0, 3, 9)), GROGU_MIN_VERSION));
+        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.9".
         assert!(!needs_update(Some((0, 10, 0)), GROGU_MIN_VERSION));
         assert!(needs_update(None, GROGU_MIN_VERSION));
     }
