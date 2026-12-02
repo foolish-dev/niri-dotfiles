@@ -179,10 +179,6 @@ include_in_global_search = true
   glyph = "binoculars"
 
   [[launcher_provider.category]]
-  label = "reocn"
-  glyph = "binoculars"
-
-  [[launcher_provider.category]]
   label = "reversing"
   glyph = "tag"
 
