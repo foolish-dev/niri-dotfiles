@@ -97,16 +97,23 @@ pub(crate) fn sudo_write_owned(path: &str, content: &str) -> Result<()> {
     match fs::read_to_string(path) {
         Ok(existing) if existing == content => {
             ok(&format!("{path} already current"));
-            Ok(())
+            return Ok(());
         }
-        Ok(_) => {
-            let bak = format!("{path}.dotctl-bak");
-            run("sudo", &["cp", "-a", path, &bak])?;
-            warn(&format!("Backed up: {path} -> {bak}"));
-            sudo_write(path, content)
+        // Readable and different: preserve it below.
+        Ok(_) => {}
+        // Genuinely absent: nothing to preserve, write it straight.
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return sudo_write(path, content);
         }
-        Err(_) => sudo_write(path, content),
+        // Exists but unreadable here (e.g. root-owned mode 600) or not UTF-8:
+        // the file is still there, so back it up before overwriting rather than
+        // mistaking the read error for "absent". sudo cp reads it as root.
+        Err(_) => {}
     }
+    let bak = format!("{path}.dotctl-bak");
+    run("sudo", &["cp", "-a", path, &bak])?;
+    warn(&format!("Backed up: {path} -> {bak}"));
+    sudo_write(path, content)
 }
 
 pub(crate) fn cache_dir() -> PathBuf {
