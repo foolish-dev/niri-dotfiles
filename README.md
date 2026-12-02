@@ -102,7 +102,7 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 
 ### `dotctl deploy`
 
-- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces, and clears links an older deploy left for dropped files.
+- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml, xdg-terminals.list`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces, and clears links an older deploy left for dropped files.
 - Rebuilds bat's theme cache, so delta (git's pager) finds the grogu theme `.gitconfig` names.
 - Copies `wallpapers/` into `~/Pictures/Wallpapers` as real files, so a stray `cp` (the greeter's background sync) cannot write back into the repo.
 - Deploys the tracked `.gitconfig` through an untracked `~/.gitconfig` include-stub and seeds the `~/.gitconfig.local` identity.

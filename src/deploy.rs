@@ -407,7 +407,8 @@ fn link_dotfiles(repo: &Path, home: &Path) -> Result<()> {
         warn(BASE_DESKTOP_HINT);
     }
 
-    // .config trees (and starship.toml, a bare file — link_item handles both).
+    // .config trees (and starship.toml / xdg-terminals.list, bare files —
+    // link_item handles both file and directory sources).
     for d in [
         "teleia",
         "nvim",
@@ -417,6 +418,7 @@ fn link_dotfiles(repo: &Path, home: &Path) -> Result<()> {
         "fuzzel",
         "gtk-3.0",
         "gtk-4.0",
+        "ghostty",
         "kitty",
         "lazygit",
         "niri",
@@ -425,6 +427,7 @@ fn link_dotfiles(repo: &Path, home: &Path) -> Result<()> {
         "qt6ct",
         "bat",
         "starship.toml",
+        "xdg-terminals.list",
     ] {
         let src = repo.join(".config").join(d);
         if src.exists() {
