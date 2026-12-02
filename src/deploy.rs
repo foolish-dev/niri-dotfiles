@@ -2,7 +2,7 @@ use crate::hexstrike::{
     patch_hexstrike_bind, patch_hexstrike_host_guard, BindState, HostGuardState,
 };
 use crate::update::git_has_conflicts;
-use crate::util::{command_exists, info, ok, run, run_in, warn};
+use crate::util::{command_exists, info, ok, run, run_in, sudo_write, warn};
 use anyhow::{anyhow, Context, Result};
 use std::fs;
 use std::os::unix::fs::symlink;
@@ -553,6 +553,105 @@ fn link_dotfiles(repo: &Path, home: &Path) -> Result<()> {
 /// testable: a test can point it at a temp dir instead of scribbling symlinks
 /// over the developer's real `~/.config`. [`link_item`] already took its home
 /// this way; this brings `deploy` in line with it.
+/// The noctalia SDDM theme directory whose `theme.conf` colours and
+/// `Assets/background.png` make up the graphical login screen.
+const SDDM_GREETER_DIR: &str = "/usr/share/sddm/themes/noctalia";
+
+/// The crimson colour scheme shipped as the thanatos login. Just hex values —
+/// unlike the background image, free to redistribute — so every install
+/// reproduces the branded crimson greeter even where the wallpaper clone is
+/// unreachable (see [`ensure_wallpapers`]).
+const CRIMSON_GREETER_THEME_CONF: &str = include_str!("../assets/sddm/theme.conf");
+
+/// Basename of the crimson login background inside the private wallpapers
+/// clone. Copied only when the owner's clone carries it; otherwise the crimson
+/// colours sit over the theme's stock background, since the reaper wallpapers'
+/// redistribution was never cleared (see [`ensure_wallpapers`]).
+const CRIMSON_GREETER_WALLPAPER: &str = "thanatos-reaper-crimson-4k.png";
+
+/// Seed the thanatos crimson login once, pinned by default. A pinned greeter is
+/// static by definition — grogu's wallpaper-tracking skips it (see
+/// `login::setup_noctalia_login`) — so it is exactly a shipped asset: write the
+/// crimson `theme.conf`, copy the crimson wallpaper over the stock background
+/// when the owner's clone carries it, create the pin marker, and lock both
+/// files root-owned.
+///
+/// One-time, keyed off `greeter-seeded`: a user who later removes the pin
+/// marker to resume wallpaper tracking is never re-pinned on the next deploy.
+/// Best-effort throughout — the login screen is decoration, not worth a failed
+/// deploy — and `login::setup_noctalia_login` re-asserts the lock on every run.
+fn seed_crimson_greeter(repo: &Path, home: &Path) {
+    let greeter = Path::new(SDDM_GREETER_DIR);
+    if !greeter.is_dir() {
+        return;
+    }
+    let seed_marker = home.join(".config/noctalia/greeter-seeded");
+    if seed_marker.exists() {
+        return;
+    }
+    info(
+        "Seeding the thanatos crimson login (pinned; remove \
+         ~/.config/noctalia/greeter-pinned to track the wallpaper) ...",
+    );
+
+    let conf = greeter.join("theme.conf").to_string_lossy().into_owned();
+    if let Err(e) = sudo_write(&conf, CRIMSON_GREETER_THEME_CONF) {
+        warn(&format!(
+            "could not write the crimson greeter theme.conf: {e} — the login keeps its stock colours"
+        ));
+    }
+
+    let bg = greeter
+        .join("Assets/background.png")
+        .to_string_lossy()
+        .into_owned();
+    let wallpaper = repo.join("wallpapers").join(CRIMSON_GREETER_WALLPAPER);
+    if wallpaper.is_file() {
+        let wp = wallpaper.to_string_lossy().into_owned();
+        if let Err(e) = run("sudo", &["cp", &wp, &bg]) {
+            warn(&format!(
+                "could not copy the crimson login background: {e} — keeping the theme's stock image"
+            ));
+        }
+    }
+
+    // The pin marker lives in the user's HOME (no root needed): it is what
+    // `login::setup_noctalia_login` reads to lock the greeter rather than let
+    // grogu track the wallpaper.
+    let pin_marker = home.join(".config/noctalia/greeter-pinned");
+    if let Some(parent) = pin_marker.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Err(e) = fs::write(&pin_marker, "") {
+        warn(&format!(
+            "could not pin the greeter ({}): {e}",
+            pin_marker.display()
+        ));
+    }
+
+    // Lock now rather than wait for the next deploy's `setup_noctalia_login`:
+    // between seeding and that run the files would otherwise stay writable and
+    // grogu could retint the login on a wallpaper change.
+    for f in [&conf, &bg] {
+        if Path::new(f).is_file() {
+            if let Err(e) = run("sudo", &["chown", "root:root", f])
+                .and_then(|()| run("sudo", &["chmod", "644", f]))
+            {
+                warn(&format!("could not lock greeter file {f}: {e}"));
+            }
+        }
+    }
+
+    if let Err(e) = fs::write(&seed_marker, "") {
+        warn(&format!(
+            "crimson greeter seeded but could not record {}: {e} — it may re-seed next deploy",
+            seed_marker.display()
+        ));
+    } else {
+        ok("thanatos crimson login seeded (pinned)");
+    }
+}
+
 pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     link_dotfiles(repo, home)?;
     // bat loads custom themes (.config/bat/themes, linked just above) only from
@@ -582,6 +681,11 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
             Err(e) => warn(&format!("fastfetch logo seed failed: {e}")),
         }
     }
+
+    // Seed the branded crimson login (pinned by default). After
+    // `ensure_wallpapers`, so the owner's clone is present to copy the crimson
+    // background from; one-time, so a later unpin sticks.
+    seed_crimson_greeter(repo, home);
 
     let h = home.to_path_buf();
 
@@ -895,6 +999,21 @@ mod tests {
     use std::env;
     use std::path::PathBuf;
     use tempfile::TempDir;
+
+    // The crimson login is seeded from a compiled-in asset; nothing else
+    // checks it, so an emptied or recoloured file would hand every fresh
+    // install the wrong login screen with no error anywhere. #b01624 is the
+    // thanatos crimson the ReGreet fallback (assets/greetd/regreet.css) names
+    // too, and the theme reads its background from Assets/background.png.
+    #[test]
+    fn the_shipped_crimson_greeter_is_the_thanatos_scheme() {
+        assert!(!CRIMSON_GREETER_THEME_CONF.trim().is_empty());
+        assert!(
+            CRIMSON_GREETER_THEME_CONF.contains("mPrimary=#b01624"),
+            "the seeded greeter must carry the thanatos crimson primary"
+        );
+        assert!(CRIMSON_GREETER_THEME_CONF.contains("background=Assets/background.png"));
+    }
 
     #[test]
     fn gtk_setting_reads_a_value_and_handles_the_edges() {

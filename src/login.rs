@@ -262,20 +262,24 @@ pub(crate) fn setup_noctalia_login() -> Result<()> {
         ));
     }
 
-    // Greeter sync vs. pin. By default grogu keeps the SDDM greeter in step with
-    // the wallpaper: run as the user from Noctalia's hook, it retints the noctalia
-    // theme's `theme.conf` and copies the current wallpaper into
-    // `Assets/background.png`. sddm-theme-noctalia-git ships both root-owned and a
-    // package update resets them, so re-assert the writable perms grogu documents
-    // on every install — theme.conf root-owned 666 (a config it edits),
-    // background.png chowned to the user + 644 (an asset it overwrites).
+    // Greeter pin vs. sync. dotctl seeds a pinned crimson login by default
+    // (`deploy::seed_crimson_greeter`); this block *enforces* that pin, and
+    // handles the opposite case — a user who removed the marker to let grogu
+    // track the wallpaper instead.
     //
-    // Unless the greeter is PINNED: `~/.config/noctalia/greeter-pinned` means the
-    // user has locked the login to a fixed wallpaper (root-owned, read-only to
-    // grogu). Then do the opposite and re-assert the LOCK, so a package update
-    // that re-opened the files can't let the next wallpaper change overwrite the
-    // pinned login. Remove that marker to resume live tracking. Best-effort both
-    // ways: a failure just leaves the login as it was until the next install.
+    // PINNED (`~/.config/noctalia/greeter-pinned` present — the default, or the
+    // user's own choice): the login is locked to a fixed look, root-owned and
+    // read-only to grogu. Re-assert the LOCK, so a package update that re-opened
+    // the files can't let the next wallpaper change overwrite the pinned login.
+    //
+    // Tracking (marker removed): grogu keeps the greeter in step with the
+    // wallpaper — run as the user from Noctalia's hook, it retints the noctalia
+    // theme's `theme.conf` and copies the current wallpaper into
+    // `Assets/background.png`. sddm-theme-noctalia-git ships both root-owned and
+    // a package update resets them, so re-assert the writable perms grogu needs
+    // — theme.conf 666 (a config it edits), background.png chowned to the user +
+    // 644 (an asset it overwrites). Best-effort both ways: a failure just leaves
+    // the login as it was until the next install.
     let greeter = std::path::Path::new("/usr/share/sddm/themes/noctalia");
     if greeter.is_dir() {
         let pinned = std::env::var("HOME")

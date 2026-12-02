@@ -115,7 +115,7 @@ fn main() -> Result<()> {
 /// repo root: the source, the manifest and lockfile, and each asset compiled
 /// in with `include_str!`. `BUILT_FROM` hashes the same files in the same
 /// order; a test holds the two lists together.
-const SELF_SOURCE: [&str; 17] = [
+const SELF_SOURCE: [&str; 18] = [
     "src/main.rs",
     "Cargo.toml",
     "Cargo.lock",
@@ -133,4 +133,5 @@ const SELF_SOURCE: [&str; 17] = [
     "src/update.rs",
     "src/util.rs",
     "src/kernel.rs",
+    "assets/sddm/theme.conf",
 ];
