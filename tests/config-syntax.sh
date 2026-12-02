@@ -139,6 +139,16 @@ try:
         cp = configparser.ConfigParser(strict=True, interpolation=None)
         with open(path, encoding="utf-8") as fh:
             cp.read_file(fh)
+    elif kind == "ini_flat":
+        # The noctalia SDDM theme.conf is flat key=value with no section header
+        # (its Globals.qml reads it that way, and the stock file ships none), so
+        # strict configparser's MissingSectionHeaderError is wrong here. Parse
+        # under a synthetic section to still catch a malformed line or a
+        # duplicate key -- the actual failure shapes for a hand-edit.
+        import configparser
+        cp = configparser.ConfigParser(strict=True, interpolation=None)
+        with open(path, encoding="utf-8") as fh:
+            cp.read_string("[sddm]\n" + fh.read(), path)
     elif kind == "python":
         # ast.parse, not py_compile: compiling writes __pycache__ into the repo.
         import ast
@@ -445,6 +455,9 @@ while IFS= read -r -d '' f; do
         missing_tool "$f" "tmux not installed; only tmux can execute its config"
       fi
       ;;
+    assets/sddm/*)
+      # The noctalia SDDM theme.conf is sectionless key=value (see ini_flat).
+      check ini_flat "$f" ;;
     *)
       # gtk-3.0/gtk-4.0 settings.ini, qt5ct/qt6ct .conf and fuzzel.ini are all
       # section-and-key INI, and all five parse under configparser (checked).
