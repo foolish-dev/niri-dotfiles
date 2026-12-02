@@ -236,12 +236,21 @@ fn try_systemd_boot_entry(kernel: &str) -> Result<SdOutcome> {
             "no ESP with loader/entries under /boot, /efi or /boot/efi".into(),
         ));
     };
-    // A type-#1 entry's `/vmlinuz-*` resolves against the volume the entry lives
-    // on. If the freshly-installed image isn't on that volume (a separate /boot
-    // that isn't the ESP), a cloned entry would point at nothing — fall back.
+    // A type-#1 entry's `/vmlinuz-*` and `/initramfs-*.img` resolve against the
+    // volume the entry lives on. If the freshly-installed image — or the
+    // initramfs mkinitcpio's hook should have built — isn't on that volume (a
+    // separate /boot that isn't the ESP, or a hook that failed while pacman
+    // still exited 0), a cloned entry would point at nothing. Check both, and
+    // fall back rather than write an entry that boots to a dead stop.
     if !esp.join(format!("vmlinuz-{kernel}")).exists() {
         return Ok(SdOutcome::Fallback(format!(
             "vmlinuz-{kernel} is not on the ESP ({})",
+            esp.display()
+        )));
+    }
+    if !esp.join(format!("initramfs-{kernel}.img")).exists() {
+        return Ok(SdOutcome::Fallback(format!(
+            "initramfs-{kernel}.img is not on the ESP ({}) — the mkinitcpio hook may not have built it",
             esp.display()
         )));
     }
