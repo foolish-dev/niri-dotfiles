@@ -2,8 +2,8 @@
 # =============================================================================
 # docs/gen-banner.sh -- regenerate the README hero banner (docs/banner.png).
 #
-# A branded lockup (torch badge + wordmark + tagline) in the Thanatos torch /
-# grogu palette. Not a screenshot. The torch is base64-embedded so the SVG is
+# A branded lockup (scythe badge + wordmark + tagline) in the Thanatos crimson /
+# grogu palette. Not a screenshot. The icon is base64-embedded so the SVG is
 # self-contained and rsvg-convert needs no external-file access.
 #
 # Usage: docs/gen-banner.sh   (run from anywhere; needs rsvg-convert + base64)
@@ -11,8 +11,8 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
-torch=".config/fastfetch/thanatos-torch.png"
-b64="$(base64 -w0 "$torch")"
+icon="assets/scythe.png"
+b64="$(base64 -w0 "$icon")"
 
 svg="$(mktemp --suffix=.svg)"
 trap 'rm -f "$svg"' EXIT
