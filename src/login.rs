@@ -12,8 +12,8 @@ use std::fs;
 /// silently shadowed it, while `dotctl install` still reported success.
 ///
 /// A drop-in rather than /etc/sddm.conf so other settings (autologin,
-/// numlock, …) are left alone. SDDM stays installed as a themed fallback even
-/// though greetd is the active display manager.
+/// numlock, …) are left alone. SDDM is the active display manager this module
+/// enables; greetd + ReGreet stay installed as a disabled, themed fallback.
 const SDDM_THEME_CONF: &str = "/etc/sddm.conf.d/10-noctalia-theme.conf";
 
 /// The theme `dotctl install` selects, and the marker for "this drop-in is
