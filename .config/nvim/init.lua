@@ -29,7 +29,6 @@ vim.opt.rtp:prepend(lazypath)
 -- ── Load plugins ──────────────────────────────────────────────────────────
 require("lazy").setup("plugins", {
   defaults = { lazy = true },
-  install = { colorscheme = { "tokyonight" } },
   -- Left off (upstream default): with it on, lazy registers a VeryLazy
   -- autocmd whose first check is scheduled at max(last_check + 3600 - now, 0),
   -- so the first nvim of any day git-fetches all 108 plugins at once -- the
