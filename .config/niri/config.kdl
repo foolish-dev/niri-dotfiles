@@ -225,6 +225,9 @@ environment {
     QT_AUTO_SCREEN_SCALE_FACTOR "1"
     GDK_BACKEND "wayland"
     GTK_THEME "adw-gtk3-dark"
+    // Default terminal for apps that honour $TERMINAL; the XDG
+    // xdg-terminal-exec default is set in ~/.config/xdg-terminals.list.
+    TERMINAL "ghostty"
     MOZ_ENABLE_WAYLAND "1"
     // Electron apps (LM Studio, VSCode, Discord, Slack) default to XWayland
     // unless told otherwise, which burns a second compositor hop and breaks
