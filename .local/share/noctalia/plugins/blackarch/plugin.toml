@@ -32,19 +32,19 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "ai"
-  glyph = "tag"
+  glyph = "brain"
 
   [[launcher_provider.category]]
   label = "anti-forensic"
-  glyph = "tag"
+  glyph = "eraser"
 
   [[launcher_provider.category]]
   label = "automation"
-  glyph = "tag"
+  glyph = "robot"
 
   [[launcher_provider.category]]
   label = "automobile"
-  glyph = "tag"
+  glyph = "car"
 
   [[launcher_provider.category]]
   label = "backdoor"
@@ -52,7 +52,7 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "binary"
-  glyph = "tag"
+  glyph = "binary"
 
   [[launcher_provider.category]]
   label = "bluetooth"
@@ -60,11 +60,11 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "code-audit"
-  glyph = "tag"
+  glyph = "file-search"
 
   [[launcher_provider.category]]
   label = "config"
-  glyph = "tag"
+  glyph = "settings"
 
   [[launcher_provider.category]]
   label = "cracker"
@@ -80,11 +80,11 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "debugger"
-  glyph = "tag"
+  glyph = "stethoscope"
 
   [[launcher_provider.category]]
   label = "decompiler"
-  glyph = "tag"
+  glyph = "file-code"
 
   [[launcher_provider.category]]
   label = "defensive"
@@ -92,7 +92,7 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "disassembler"
-  glyph = "tag"
+  glyph = "puzzle"
 
   [[launcher_provider.category]]
   label = "dos"
@@ -100,7 +100,7 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "drone"
-  glyph = "tag"
+  glyph = "drone"
 
   [[launcher_provider.category]]
   label = "exploitation"
@@ -112,7 +112,7 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "firmware"
-  glyph = "tag"
+  glyph = "cpu"
 
   [[launcher_provider.category]]
   label = "forensic"
@@ -124,23 +124,23 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "gpu"
-  glyph = "tag"
+  glyph = "components"
 
   [[launcher_provider.category]]
   label = "hardware"
-  glyph = "tag"
+  glyph = "server"
 
   [[launcher_provider.category]]
   label = "honeypot"
-  glyph = "tag"
+  glyph = "fish-hook"
 
   [[launcher_provider.category]]
   label = "ids"
-  glyph = "tag"
+  glyph = "shield-search"
 
   [[launcher_provider.category]]
   label = "keylogger"
-  glyph = "tag"
+  glyph = "keyboard"
 
   [[launcher_provider.category]]
   label = "malware"
@@ -148,11 +148,11 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "misc"
-  glyph = "tag"
+  glyph = "box"
 
   [[launcher_provider.category]]
   label = "mobile"
-  glyph = "tag"
+  glyph = "device-mobile"
 
   [[launcher_provider.category]]
   label = "networking"
@@ -160,7 +160,7 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "nfc"
-  glyph = "tag"
+  glyph = "nfc"
 
   [[launcher_provider.category]]
   label = "packer"
@@ -172,7 +172,7 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "radio"
-  glyph = "tag"
+  glyph = "radio"
 
   [[launcher_provider.category]]
   label = "recon"
@@ -180,7 +180,7 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "reversing"
-  glyph = "tag"
+  glyph = "transform"
 
   [[launcher_provider.category]]
   label = "scanner"
@@ -196,27 +196,27 @@ include_in_global_search = true
 
   [[launcher_provider.category]]
   label = "spoof"
-  glyph = "tag"
+  glyph = "mask"
 
   [[launcher_provider.category]]
   label = "stego"
-  glyph = "tag"
+  glyph = "photo"
 
   [[launcher_provider.category]]
   label = "threat-model"
-  glyph = "tag"
+  glyph = "sitemap"
 
   [[launcher_provider.category]]
   label = "tunnel"
-  glyph = "tag"
+  glyph = "route"
 
   [[launcher_provider.category]]
   label = "unpacker"
-  glyph = "tag"
+  glyph = "package-import"
 
   [[launcher_provider.category]]
   label = "voip"
-  glyph = "tag"
+  glyph = "phone"
 
   [[launcher_provider.category]]
   label = "webapp"

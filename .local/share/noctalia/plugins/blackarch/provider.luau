@@ -18,6 +18,63 @@ end
 -- cache was still being built on first open.
 local ALL = {}
 
+-- Tabler glyph per BlackArch group, so a tool carries its category's icon
+-- instead of a bare terminal. Keys are the raw group shorts (t.cat); keep in
+-- lockstep with the [[launcher_provider.category]] glyphs in plugin.toml.
+local CATEGORY_GLYPH = {
+  ai = "brain",
+  ["anti-forensic"] = "eraser",
+  automation = "robot",
+  automobile = "car",
+  backdoor = "door",
+  binary = "binary",
+  bluetooth = "bluetooth",
+  ["code-audit"] = "file-search",
+  config = "settings",
+  cracker = "key",
+  crypto = "lock",
+  database = "database",
+  debugger = "stethoscope",
+  decompiler = "file-code",
+  defensive = "shield-check",
+  disassembler = "puzzle",
+  dos = "flame",
+  drone = "drone",
+  exploitation = "bomb",
+  fingerprint = "fingerprint",
+  firmware = "cpu",
+  forensic = "fingerprint",
+  fuzzer = "bug",
+  gpu = "components",
+  hardware = "server",
+  honeypot = "fish-hook",
+  ids = "shield-search",
+  keylogger = "keyboard",
+  malware = "virus",
+  misc = "box",
+  mobile = "device-mobile",
+  networking = "network",
+  nfc = "nfc",
+  packer = "package",
+  proxy = "arrows-exchange",
+  radio = "radio",
+  recon = "binoculars",
+  reversing = "transform",
+  scanner = "radar",
+  sniffer = "eye",
+  social = "users",
+  spoof = "mask",
+  stego = "photo",
+  ["threat-model"] = "sitemap",
+  tunnel = "route",
+  unpacker = "package-import",
+  voip = "phone",
+  webapp = "world-www",
+  windows = "brand-windows",
+  wireless = "wifi",
+  wordlist = "list",
+}
+
 local function loadRows()
   ALL = {}
   local content = noctalia.readFile(cachePath())
@@ -62,7 +119,7 @@ function onQuery(query)
         id = t.bin,
         title = t.tool,
         subtitle = t.groups,
-        glyph = "terminal-2",
+        glyph = CATEGORY_GLYPH[t.cat] or "terminal-2",
         category = t.cat,
       }
     end
