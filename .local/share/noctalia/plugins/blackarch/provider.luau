@@ -14,8 +14,8 @@ local function cachePath()
   return data .. "/blackarch/tools.tsv"
 end
 
--- Parsed rows: { tool, groups, bin, cat }. Loaded once; reloaded lazily if the
--- cache was still being built on first open.
+-- Parsed rows: { tool, groups, bin, cat }. Loaded at start and re-read each
+-- time the launcher opens (see onQuery).
 local ALL = {}
 
 -- Tabler glyph per BlackArch group, so a tool carries its category's icon
@@ -96,8 +96,10 @@ loadRows()
 
 function onQuery(query)
   local text = noctalia.string.trim(query):lower()
-  if #ALL == 0 then
-    -- cache may not have been built yet; try once more, then guide the user.
+  if text == "" or #ALL == 0 then
+    -- An empty query is the launcher opening: re-read the index then, so tools
+    -- installed since (and a rerun of blackarch-launchers) show without
+    -- reloading Noctalia. Also covers a cache not yet built on first open.
     loadRows()
   end
   if #ALL == 0 then

@@ -23,7 +23,14 @@
 # best-effort; rerun by hand (then reload Noctalia) after `pacman -S`ing tools.
 # A clean no-op off a BlackArch host.
 #
+# Not only BlackArch's own packages: the best-known tools (nmap, metasploit,
+# hashcat, ...) are packaged by Arch itself, belong to no BlackArch group and
+# would be missing from a menu built from groups alone. EXTRA_TOOLS below files
+# the installed ones under the BlackArch categories they belong to.
+#
 # Usage: blackarch-launchers [--quiet]
+# BLACKARCH_ROOT (tests only) is prefixed to a binary's path when checking that
+# it can be run.
 # =============================================================================
 set -euo pipefail
 
@@ -73,8 +80,87 @@ if [ "${#groups[@]}" -eq 0 ]; then
   exit 0
 fi
 
+# Security tools from Arch's own repos, which carry no BlackArch group:
+# "<package> <groups> [binary]". Listed only where installed and not already a
+# BlackArch group member; the binary defaults to the usual pick (the namesake,
+# else the package's first). Groups must be chips the provider declares.
+EXTRA_TOOLS='
+aircrack-ng wireless,cracker
+android-tools mobile adb
+arp-scan scanner,networking
+bettercap sniffer,spoof
+binwalk firmware,forensic
+bully wireless
+checksec binary
+cowpatty wireless,cracker
+ddrescue forensic
+dsniff sniffer,spoof
+ettercap sniffer,spoof
+exploitdb exploitation searchsploit
+fcrackzip cracker
+foremost forensic
+gdb debugger
+gobuster webapp,scanner
+hashcat cracker
+hcxdumptool wireless,sniffer
+hcxtools wireless,cracker hcxpcapngtool
+hping networking,dos
+hydra cracker
+john cracker
+kismet wireless,sniffer
+ltrace debugger
+lynis defensive,scanner
+macchanger spoof
+masscan scanner
+mdk4 wireless,dos
+medusa cracker
+metasploit exploitation msfconsole
+mitmproxy proxy,sniffer
+nbtscan scanner
+ncrack cracker
+ngrep sniffer
+nikto webapp,scanner
+nmap scanner,networking
+openbsd-netcat networking nc
+pdfcrack cracker
+pixiewps wireless,cracker
+proxychains-ng proxy proxychains
+pwndbg debugger,exploitation
+python-pwntools exploitation pwn
+radare2 reversing,disassembler r2
+reaver wireless
+rizin reversing,disassembler
+rkhunter defensive
+ropgadget exploitation ROPgadget
+ropper exploitation
+scapy networking,sniffer
+socat networking
+sqlmap webapp,exploitation
+sslscan scanner,crypto
+strace debugger
+swaks networking
+tcpdump sniffer,networking
+testssl.sh scanner,crypto testssl
+tor proxy,networking
+unhide defensive,forensic
+volatility3 forensic vol
+wifite wireless
+wireshark-cli sniffer,networking tshark
+wpscan webapp,scanner
+yara malware,forensic
+zmap scanner
+'
+
+declare -A installed=()
+while read -r pkg; do
+  installed[$pkg]=1
+done < <(pacman -Qq 2>/dev/null)
+
 # installed tool -> its BlackArch group shorts (the bare `blackarch` union group
-# tags every tool and carries no information, so it is dropped).
+# tags every tool and carries no information, so it is dropped). Membership
+# comes from the repo database (-Sgg), not the installed one (-Qg): a tool whose
+# installed copy came from another repo or the AUR has no groups there and
+# would drop out of the menu.
 declare -A pkg_groups=()
 while read -r grp pkg; do
   case $grp in
@@ -82,18 +168,39 @@ while read -r grp pkg; do
     blackarch-*) short=${grp#blackarch-} ;;
     *) continue ;;
   esac
+  [ -n "${installed[$pkg]:-}" ] || continue
   pkg_groups[$pkg]="${pkg_groups[$pkg]:-} $short"
-done < <(pacman -Qg 2>/dev/null)
+done < <(pacman -Sgg 2>/dev/null)
+
+# binary override for a package, where the usual pick is not its main command
+declare -A pkg_bin=()
+while read -r pkg grps bin; do
+  [ -n "$pkg" ] || continue
+  [ -n "${installed[$pkg]:-}" ] || continue
+  [ -z "${pkg_groups[$pkg]:-}" ] || continue
+  pkg_groups[$pkg]=" ${grps//,/ }"
+  [ -z "$bin" ] || pkg_bin[$pkg]=$bin
+done <<<"$EXTRA_TOOLS"
 
 # A single `pacman -Ql` over every candidate (xargs batches the list), parsed in
 # one awk pass -- a fork per package took minutes at ~2800 tools. Per package the
 # awk drops it if it ships its own /share/applications/*.desktop (a GUI app
 # already in the launcher), else picks its executable (the namesake binary, or
 # the first /usr/*bin entry). A library-only or GUI package emits nothing.
+# A pick that cannot be run -- a dangling symlink, a file without the execute
+# bit, a root-only binary; all three ship in BlackArch -- is left out, so every
+# entry in the menu starts something.
 mkdir -p "$cache_dir"
 : >"$cache"
 tools=0
-while IFS=$'\t' read -r pkg cmd; do
+broken=0
+root="${BLACKARCH_ROOT:-}"
+while IFS=$'\t' read -r pkg cmd dir; do
+  cmd=${pkg_bin[$pkg]:-$cmd}
+  if [ ! -x "$root$dir/$cmd" ]; then
+    broken=$((broken + 1))
+    continue
+  fi
   grps=${pkg_groups[$pkg]# } # values are " g1 g2"; strip the one leading space
   printf '%s\t%s\t%s\n' "$pkg" "${grps// /,}" "$cmd" >>"$cache"
   tools=$((tools + 1))
@@ -106,14 +213,15 @@ done < <(
         gui[pkg] = 1
       else if (path ~ /^\/usr\/s?bin\/[^/]+$/) {
         bin = path; sub(/.*\//, "", bin)
-        if (!(pkg in firstbin)) firstbin[pkg] = bin
+        dir = path; sub(/\/[^/]+$/, "", dir)
+        if (!(pkg in firstbin)) { firstbin[pkg] = bin; bindir[pkg] = dir }
         if (bin == pkg) exactbin[pkg] = bin
       }
     }
     END {
       for (pkg in firstbin) {
         if (pkg in gui) continue
-        print pkg "\t" ((pkg in exactbin) ? exactbin[pkg] : firstbin[pkg])
+        print pkg "\t" ((pkg in exactbin) ? exactbin[pkg] : firstbin[pkg]) "\t" bindir[pkg]
       }
     }
   '
@@ -121,7 +229,7 @@ done < <(
 # Stable, deterministic order (and for the test).
 sort -o "$cache" "$cache"
 
-log "blackarch-launchers: cached $tools tools -> $cache"
+log "blackarch-launchers: cached $tools tools -> $cache ($broken left out: their binary cannot be run)"
 
 # ── KDE Plasma: a categorised BlackArch menu for Kickoff ─────────────────────
 # Kickoff has no /ba provider (that is a Noctalia plugin), so build a real XDG

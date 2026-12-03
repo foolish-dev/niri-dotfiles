@@ -36,7 +36,7 @@ for t in awk sort grep mkdir rm cat xargs; do
   ln -s "$(command -v "$t")" "$REAL/$t"
 done
 
-# Fake pacman: answers -Sg / -Qg / -Ql from fixture files named by env vars.
+# Fake pacman: answers -Sg / -Sgg / -Qq / -Ql from fixture files named by env vars.
 # Absolute bash shebang so it needs no bash on the builder's restricted PATH.
 FAKES="$WORK/fakes"
 mkdir -p "$FAKES"
@@ -45,7 +45,8 @@ mkdir -p "$FAKES"
   cat <<'EOF'
 case "$1" in
   -Sg) cat "$PAC_SG" ;;
-  -Qg) cat "$PAC_QG" ;;
+  -Sgg) cat "$PAC_SGG" ;;
+  -Qq) cat "$PAC_QQ" ;;
   # -Ql takes one or many packages (the builder batches them); emit each
   # package's "pkg /path" fixture, like real pacman -Ql over several targets.
   -Ql) shift; for p in "$@"; do cat "$PAC_QL_DIR/$p" 2>/dev/null || true; done ;;
@@ -62,13 +63,14 @@ mkdir -p "$KDEBIN"
 printf '#!%s\nexit 0\n' "$BASH_BIN" >"$KDEBIN/plasmashell"
 chmod +x "$KDEBIN/plasmashell"
 
-# Fixtures. -Sg lists group names (blackarch* kept, the rest dropped); -Qg lists
-# "group package" for installed members; -Ql lists "package /path" per package.
+# Fixtures. -Sg lists group names (blackarch* kept, the rest dropped); -Sgg
+# lists "group package" for every member in the repo database; -Qq lists what
+# is installed; -Ql lists "package /path" per package.
 PAC_SG="$WORK/sg"
 printf '%s\n' base blackarch blackarch-scanner blackarch-webapp powerdevil >"$PAC_SG"
 
-PAC_QG="$WORK/qg"
-cat >"$PAC_QG" <<'EOF'
+PAC_SGG="$WORK/sgg"
+cat >"$PAC_SGG" <<'EOF'
 base bash
 blackarch-scanner nmap
 blackarch nmap
@@ -77,7 +79,15 @@ blackarch-webapp burpsuite
 blackarch-cracker hashcat
 blackarch-forensic autopsy
 blackarch-crypto libghost
+blackarch-recon notinstalled
+blackarch-misc deadlink
+blackarch-misc noexec
 EOF
+
+# Installed: every group member above but `notinstalled`, plus metasploit,
+# which is in no BlackArch group and comes in through EXTRA_TOOLS.
+PAC_QQ="$WORK/qq"
+printf '%s\n' bash nmap sqlmap burpsuite hashcat autopsy libghost deadlink noexec metasploit >"$PAC_QQ"
 
 PAC_QL_DIR="$WORK/ql"
 mkdir -p "$PAC_QL_DIR"
@@ -88,8 +98,27 @@ printf '%s\n' 'burpsuite /usr/bin/burpsuite' >"$PAC_QL_DIR/burpsuite"
 # autopsy has a binary but ships its own .desktop -> a GUI app, skipped.
 printf '%s\n' 'autopsy /usr/sbin/autopsy' 'autopsy /usr/share/applications/autopsy.desktop' >"$PAC_QL_DIR/autopsy"
 printf '%s\n' 'libghost /usr/lib/libghost.so' >"$PAC_QL_DIR/libghost" # no binary
+printf '%s\n' 'notinstalled /usr/bin/notinstalled' >"$PAC_QL_DIR/notinstalled"
+# two packaging faults BlackArch really ships: a dangling symlink, and a file
+# without the execute bit. Neither can be launched, so neither is listed.
+printf '%s\n' 'deadlink /usr/bin/deadlink' >"$PAC_QL_DIR/deadlink"
+printf '%s\n' 'noexec /usr/bin/noexec' >"$PAC_QL_DIR/noexec"
+# metasploit's first binary is not its main command; EXTRA_TOOLS names it.
+printf '%s\n' 'metasploit /usr/bin/msf-json-rpc.ru' 'metasploit /usr/bin/msfconsole' >"$PAC_QL_DIR/metasploit"
 
-export PAC_SG PAC_QG PAC_QL_DIR
+# The filesystem those paths are checked against (BLACKARCH_ROOT).
+ROOT="$WORK/root"
+mkdir -p "$ROOT/usr/bin" "$ROOT/usr/sbin"
+for b in nmap sqlmap hashcat burpsuite msf-json-rpc.ru msfconsole notinstalled; do
+  printf '#!/bin/sh\n' >"$ROOT/usr/bin/$b"
+  chmod +x "$ROOT/usr/bin/$b"
+done
+printf '#!/bin/sh\n' >"$ROOT/usr/sbin/autopsy"
+chmod +x "$ROOT/usr/sbin/autopsy"
+ln -s /nonexistent/target "$ROOT/usr/bin/deadlink"
+printf '#!/bin/sh\n' >"$ROOT/usr/bin/noexec"
+
+export PAC_SG PAC_SGG PAC_QQ PAC_QL_DIR
 
 # run_gen <xdg_data_home> [pac_sg_override] [nopacman|kde]
 run_gen() {
@@ -97,7 +126,8 @@ run_gen() {
   [ "$mode" = "nopacman" ] && path="$REAL"
   [ "$mode" = "kde" ] && path="$KDEBIN:$FAKES:$REAL"
   env -i PATH="$path" HOME="$WORK/home" XDG_DATA_HOME="$xdg" \
-    PAC_SG="$sg" PAC_QG="$PAC_QG" PAC_QL_DIR="$PAC_QL_DIR" \
+    PAC_SG="$sg" PAC_SGG="$PAC_SGG" PAC_QQ="$PAC_QQ" PAC_QL_DIR="$PAC_QL_DIR" \
+    BLACKARCH_ROOT="$ROOT" \
     "$BASH_BIN" "$GEN" --quiet
 }
 
@@ -144,9 +174,19 @@ line_has "$CACHE" "hashcat${TAB}cracker${TAB}hashcat"
 line_hasnt "$CACHE" "autopsy"
 line_hasnt "$CACHE" "libghost"
 line_hasnt "$CACHE" "bash"
-# exact tally: 4 tools
+# a member of a group that is not installed is not a tool here
+line_hasnt "$CACHE" "notinstalled"
+# a binary that cannot be run -- dangling symlink, no execute bit -- is left out
+line_hasnt "$CACHE" "deadlink"
+line_hasnt "$CACHE" "noexec"
+# an Arch-repo tool in no BlackArch group comes in through EXTRA_TOOLS, under
+# its BlackArch category and with its main command, not its first binary
+line_has "$CACHE" "metasploit${TAB}exploitation${TAB}msfconsole"
+# ...but a tool that IS a group member keeps the repo's groups, not the table's
+line_hasnt "$CACHE" "nmap${TAB}scanner,networking"
+# exact tally: 5 tools
 got="$(wc -l <"$CACHE")"
-if [ "$got" -eq 4 ]; then good; else bad "expected 4 cache lines, got $got"; fi
+if [ "$got" -eq 5 ]; then good; else bad "expected 5 cache lines, got $got"; fi
 
 # ── Case 2: regeneration wipes a withdrawn tool from the cache ───────────────
 printf 'zombie\tscanner\tzombie\n' >>"$CACHE"
