@@ -638,6 +638,13 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         &["burpsuite"],
         "Mod+Ctrl+B opens nothing",
     );
+    // Mod+Ctrl+N opens a terminal that announces "nmap ready"; make it true.
+    optional_pacman(
+        "nmap",
+        "nmap",
+        &["nmap"],
+        "Mod+Ctrl+N's terminal has no nmap to run",
+    );
 
     // grogu
     ensure_cargo_git(
@@ -661,6 +668,15 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         "https://github.com/foolish-dev/teleia",
         "Mod+T opens a kitty window that closes again until you rerun `dotctl install`",
         None,
+    );
+    // The Mod+T bind starts teleia with SUDO_ASKPASS=~/.local/bin/sudo-askpass,
+    // a tracked helper that asks for the password in a zenity dialog. Without
+    // zenity the helper prints nothing and the agent's sudo fails.
+    optional_pacman(
+        "zenity",
+        "zenity",
+        &["zenity"],
+        "sudo run by teleia's agent has no way to ask for the password",
     );
     // The language servers the tracked config's `[lsps.*]` tables name. teleia
     // spawns each only where its root_patterns match and reports a missing

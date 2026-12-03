@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# SUDO_ASKPASS helper: prompt on the desktop, print the password on stdout, store nothing.
+# sudo passes its prompt text as $1. stderr is discarded so GTK warnings cannot
+# contaminate the password stream sudo reads from stdout.
+exec zenity --password --title="sudo" --text="${1:-Password:}" --timeout=120 2>/dev/null
