@@ -696,6 +696,49 @@ fn seed_plasma_theme(home: &Path) {
     }
 }
 
+/// The grogu targets that are plain files (kitty, ghostty, tmux, Neovim, fzf,
+/// starship, bat, ...) and the keyboard backlight are painted by `grogu apply`,
+/// which under niri runs from Noctalia's `started` hook. A KDE Plasma session
+/// has no Noctalia, so nothing would re-theme them on login and the asusd
+/// backlight would sit on its rainbow default. This XDG autostart entry runs
+/// the same `grogu apply --theme thanatos` on Plasma login; `OnlyShowIn=KDE`
+/// keeps it out of the niri session, which already has the hook. $HOME is
+/// expanded via `sh -c` because autostart launchers do not reliably expand it
+/// in Exec. (Plasma's own chrome is themed separately by the seeded kdeglobals.)
+const PLASMA_GROGU_AUTOSTART: &str = "\
+[Desktop Entry]
+Type=Application
+Name=grogu — thanatos crimson theme
+Comment=Apply the fixed thanatos crimson palette on login (a KDE Plasma session has no Noctalia hook to do it)
+Exec=sh -c 'exec \"$HOME/.cargo/bin/grogu\" apply --theme thanatos --no-niri'
+OnlyShowIn=KDE;
+";
+
+/// Seed [`PLASMA_GROGU_AUTOSTART`] when Plasma is installed, written once like
+/// the kdeglobals and greeter seeds: once present (or disabled by the user in
+/// System Settings, which rewrites it), dotctl leaves it alone. Best-effort:
+/// the Plasma session is optional, so a failure here must not fail the deploy.
+fn seed_plasma_grogu_autostart(home: &Path) {
+    if !command_exists("plasmashell") {
+        return;
+    }
+    let entry = home.join(".config/autostart/grogu-thanatos.desktop");
+    if entry.exists() {
+        return;
+    }
+    if let Some(parent) = entry.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Err(e) = fs::write(&entry, PLASMA_GROGU_AUTOSTART) {
+        warn(&format!(
+            "could not seed the Plasma grogu autostart ({}): {e}",
+            entry.display()
+        ));
+    } else {
+        ok("grogu thanatos autostart seeded for KDE Plasma (~/.config/autostart/grogu-thanatos.desktop)");
+    }
+}
+
 pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     link_dotfiles(repo, home)?;
     // bat loads custom themes (.config/bat/themes, linked just above) only from
@@ -734,6 +777,10 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     // Seed the thanatos crimson KDE Plasma colours, if Plasma is installed and
     // has not written its own kdeglobals yet. One-time, like the greeter.
     seed_plasma_theme(home);
+
+    // And the grogu autostart, so a Plasma session (which has no Noctalia hook)
+    // paints the terminals, Neovim, keyboard backlight, etc. on login too.
+    seed_plasma_grogu_autostart(home);
 
     let h = home.to_path_buf();
 
@@ -1085,6 +1132,28 @@ mod tests {
             CRIMSON_KDEGLOBALS.contains("BackgroundNormal=20,22,24"),
             "the Breeze Dark [Colors:View] near-black must be embedded, not just the scheme name"
         );
+    }
+
+    // The Plasma grogu autostart carries the grogu invocation; nothing else
+    // checks it, so a wrong theme or a missing session guard would silently
+    // leave a Plasma login unthemed (or run it under niri, doubling the hook).
+    #[test]
+    fn the_plasma_grogu_autostart_applies_thanatos_only_under_kde() {
+        assert!(PLASMA_GROGU_AUTOSTART.starts_with("[Desktop Entry]"));
+        assert!(
+            PLASMA_GROGU_AUTOSTART.contains("apply --theme thanatos"),
+            "the autostart must apply the fixed thanatos crimson theme"
+        );
+        assert!(
+            PLASMA_GROGU_AUTOSTART.contains("--no-niri"),
+            "niri's focus-ring is owned by config.kdl, not grogu"
+        );
+        assert!(
+            PLASMA_GROGU_AUTOSTART.contains("OnlyShowIn=KDE;"),
+            "must run only under Plasma -- the niri session has Noctalia's hook"
+        );
+        // $HOME is expanded via a shell: autostart Exec does not do it reliably.
+        assert!(PLASMA_GROGU_AUTOSTART.contains("sh -c"));
     }
 
     #[test]
