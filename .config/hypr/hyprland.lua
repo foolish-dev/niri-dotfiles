@@ -227,6 +227,8 @@ hl.window_rule({ name = "float-pavucontrol", match = { class = "^(pavucontrol)$"
 hl.window_rule({ name = "telia-float", match = { class = "^(telia-float)$" }, float = true, size = "900 700" })
 -- Floating terminal (Mod+Shift+Return): kitty --class=floating-term.
 hl.window_rule({ name = "floating-term", match = { class = "^(floating-term)$" }, float = true, size = "900 600" })
+-- Armoury Crate tray dashboard (the ROG key toggles it): a panel, not a tile.
+hl.window_rule({ name = "armoury-crate-float", match = { class = "^(python3)$", title = "^(Armoury Crate)$" }, float = true })
 -- Burp Suite opens maximized.
 hl.window_rule({ name = "burp-maximize", match = { class = "^(burp-StartBurp)$" }, maximize = true })
 
