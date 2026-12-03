@@ -87,8 +87,12 @@ layout {
         proportion 0.5
     }
 
+    // Highlight the focused window. grogu.kdl (wallpaper-driven) overrides
+    // these colours on each Meta+W pick; this is the pre-grogu crimson default.
     focus-ring {
-        off
+        width 2
+        active-color "#b01624"
+        inactive-color "#565f89"
     }
 
     border {
