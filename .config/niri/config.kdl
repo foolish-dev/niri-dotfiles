@@ -180,6 +180,14 @@ window-rule {
     default-window-height { fixed 700; }
 }
 
+// Floating terminal — spawned by `Mod+Shift+Return` (kitty --class=floating-term).
+window-rule {
+    match app-id="floating-term"
+    open-floating true
+    default-column-width { fixed 900; }
+    default-window-height { fixed 600; }
+}
+
 // ---------------------------------------------------------------------------
 // Layer rules  (Noctalia shell layers)
 // ---------------------------------------------------------------------------

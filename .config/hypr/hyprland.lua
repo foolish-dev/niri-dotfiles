@@ -221,6 +221,8 @@ hl.window_rule({ name = "float-gnome-utils", match = { class = "^(org\\.gnome\\.
 hl.window_rule({ name = "float-pavucontrol", match = { class = "^(pavucontrol)$" }, float = true, size = "500 600" })
 -- Telia floating panel (Mod+T): kitty --class=telia-float -e teleia.
 hl.window_rule({ name = "telia-float", match = { class = "^(telia-float)$" }, float = true, size = "900 700" })
+-- Floating terminal (Mod+Shift+Return): kitty --class=floating-term.
+hl.window_rule({ name = "floating-term", match = { class = "^(floating-term)$" }, float = true, size = "900 600" })
 -- Burp Suite opens maximized.
 hl.window_rule({ name = "burp-maximize", match = { class = "^(burp-StartBurp)$" }, maximize = true })
 
