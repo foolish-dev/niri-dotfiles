@@ -110,17 +110,25 @@ main() {
     # empty reuses that saved pick, or installs all three if none was saved.
     sessions="${SESSIONS:-}"
     if [ -z "$sessions" ] && [ "${NO_AUTO_INSTALL:-0}" != 1 ] && [ -r /dev/tty ]; then
+        # Default to the pick dotctl saved last time, so re-running the installer
+        # and pressing Enter keeps your current session instead of reverting to
+        # niri. First install (nothing saved) defaults to niri.
+        statefile="${XDG_STATE_HOME:-$HOME/.local/state}/dotctl/sessions"
+        saved=""
+        [ -r "$statefile" ] && saved="$(cat "$statefile" 2>/dev/null)"
+        def="${saved:-niri}"
         printf '\nSelect your session:\n'
         printf '  1) niri         scrolling tiling -- the default; Noctalia + grogu built around it\n'
         printf '  2) Hyprland     dynamic tiling, mirrors the niri keybinds\n'
         printf '  3) KDE Plasma   full desktop environment\n'
-        printf 'Choice [1]: '
+        printf 'Choice [%s]: ' "$def"
         sans=""
         read -r sans </dev/tty 2>/dev/null || sans=""
         case "$sans" in
+            1) sessions=niri ;;
             2) sessions=hyprland ;;
             3) sessions=plasma ;;
-            *) sessions=niri ;;
+            *) sessions="$def" ;;
         esac
     fi
     if [ -n "$sessions" ]; then
