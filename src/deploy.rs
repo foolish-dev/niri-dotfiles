@@ -703,17 +703,27 @@ fn seed_plasma_theme(home: &Path) {
 /// the same `grogu apply --theme thanatos` on Plasma login; `OnlyShowIn=KDE`
 /// keeps it out of the niri session, which already has the hook. `--no-sddm`
 /// leaves the root-locked, pinned crimson greeter alone (as the Noctalia hooks
-/// do). $HOME is expanded via `sh -c` because autostart launchers do not
-/// reliably expand it in Exec. (Plasma's own chrome is themed separately by the
-/// seeded kdeglobals.)
+/// do). Exec names grogu by absolute path, filled in from the deploying user's
+/// home: a desktop entry has no way to expand $HOME, and the `sh -c '... "$HOME/..."'`
+/// wrapper this used to carry never ran under Plasma's systemd autostart, whose
+/// generated unit hands the shell a literal `\$HOME`. (Plasma's own chrome is
+/// themed separately by the seeded kdeglobals.)
 const PLASMA_GROGU_AUTOSTART: &str = "\
 [Desktop Entry]
 Type=Application
 Name=grogu — thanatos crimson theme
 Comment=Apply the fixed thanatos crimson palette on login (a KDE Plasma session has no Noctalia hook to do it)
-Exec=sh -c 'exec \"$HOME/.cargo/bin/grogu\" apply --theme thanatos --no-niri --no-ghostty --no-sddm'
+Exec=\"{HOME}/.cargo/bin/grogu\" apply --theme thanatos --no-niri --no-ghostty --no-sddm
 OnlyShowIn=KDE;
 ";
+
+/// The Exec line dotctl seeded before it learned the above. An entry still
+/// carrying it has never worked, so it is rewritten rather than left alone.
+const PLASMA_GROGU_AUTOSTART_BROKEN_EXEC: &str = "Exec=sh -c 'exec \"$HOME/.cargo/bin/grogu\"";
+
+fn plasma_grogu_autostart(home: &Path) -> String {
+    PLASMA_GROGU_AUTOSTART.replace("{HOME}", &home.display().to_string())
+}
 
 // Minimal btop.conf that selects grogu's theme. btop fills in the rest of its
 // defaults (and keeps color_theme) the first time it exits, so this only needs
@@ -744,20 +754,23 @@ fn seed_btop_conf(home: &Path) {
 
 /// Seed [`PLASMA_GROGU_AUTOSTART`] when Plasma is installed, written once like
 /// the kdeglobals and greeter seeds: once present (or disabled by the user in
-/// System Settings, which rewrites it), dotctl leaves it alone. Best-effort:
+/// System Settings, which rewrites it), dotctl leaves it alone -- unless it
+/// still carries the broken Exec line an older dotctl seeded. Best-effort:
 /// the Plasma session is optional, so a failure here must not fail the deploy.
 fn seed_plasma_grogu_autostart(home: &Path) {
     if !command_exists("plasmashell") {
         return;
     }
     let entry = home.join(".config/autostart/grogu-thanatos.desktop");
-    if entry.exists() {
+    if entry.exists()
+        && !fs::read_to_string(&entry).is_ok_and(|s| s.contains(PLASMA_GROGU_AUTOSTART_BROKEN_EXEC))
+    {
         return;
     }
     if let Some(parent) = entry.parent() {
         let _ = fs::create_dir_all(parent);
     }
-    if let Err(e) = fs::write(&entry, PLASMA_GROGU_AUTOSTART) {
+    if let Err(e) = fs::write(&entry, plasma_grogu_autostart(home)) {
         warn(&format!(
             "could not seed the Plasma grogu autostart ({}): {e}",
             entry.display()
@@ -1324,8 +1337,12 @@ mod tests {
             PLASMA_GROGU_AUTOSTART.contains("OnlyShowIn=KDE;"),
             "must run only under Plasma -- the niri session has Noctalia's hook"
         );
-        // $HOME is expanded via a shell: autostart Exec does not do it reliably.
-        assert!(PLASMA_GROGU_AUTOSTART.contains("sh -c"));
+        // Exec carries an absolute path: a desktop entry cannot expand $HOME,
+        // and systemd's autostart generator passes the shell a literal `\$HOME`.
+        let entry = plasma_grogu_autostart(Path::new("/home/u"));
+        assert!(entry.contains("Exec=\"/home/u/.cargo/bin/grogu\" apply"));
+        assert!(!entry.contains('$') && !entry.contains("{HOME}"));
+        assert!(!entry.contains(PLASMA_GROGU_AUTOSTART_BROKEN_EXEC));
     }
 
     #[test]
