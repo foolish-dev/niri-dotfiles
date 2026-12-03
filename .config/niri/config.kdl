@@ -527,6 +527,10 @@ binds {
     // forces a visible window (its config starts it hidden to tray).
     // If the button emits a different keysym, `wev` reveals it.
     XF86Launch1           { spawn-sh "pkill -USR2 -f 'armoury-crate-linux/src/command_center\\.py$' || rog-control-center --windowed"; }
+    // The 2025 Flow Z13's Armoury Crate button is KEY_PROG3 (XF86Launch3) —
+    // the key z13ctl's daemon watches too, non-exclusively. Other ROG laptops
+    // send KEY_PROG1 (XF86Launch1), so both carry the same action.
+    XF86Launch3           { spawn-sh "pkill -USR2 -f 'armoury-crate-linux/src/command_center\\.py$' || rog-control-center --windowed"; }
 
     // ── Lock / Power ──────────────────────────────────────────────────
     Mod+Escape           { spawn "noctalia" "msg" "session" "lock"; }

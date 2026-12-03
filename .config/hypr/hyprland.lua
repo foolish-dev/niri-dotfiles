@@ -175,6 +175,8 @@ hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl set 5%+"), { loc
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
 -- Toggles the Armoury Crate tray dashboard (SIGUSR2); rog-control-center without it.
 hl.bind("XF86Launch1",           hl.dsp.exec_cmd("pkill -USR2 -f 'armoury-crate-linux/src/command_center\\.py$' || rog-control-center --windowed"))
+-- The 2025 Flow Z13 sends KEY_PROG3 (XF86Launch3) for this button; other ROG laptops send Launch1.
+hl.bind("XF86Launch3",           hl.dsp.exec_cmd("pkill -USR2 -f 'armoury-crate-linux/src/command_center\\.py$' || rog-control-center --windowed"))
 
 -- Lock / power
 hl.bind(mod .. " + Escape",  hl.dsp.exec_cmd("noctalia msg session lock"))
