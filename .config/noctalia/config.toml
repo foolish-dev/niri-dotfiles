@@ -53,11 +53,9 @@ start  = ["launcher", "clock", "cpu", "temp", "ram", "media"]
 center = ["workspaces"]
 end    = ["tray", "notifications", "battery", "volume", "brightness", "control-center"]
 
-# Bar control-center ("home") button -> the thanatos scythe (scythe1.png).
-# `custom_image` overrides the glyph with an image; `glyph` ("skull") stays as
-# the fallback if the image is ever cleared. The launcher button keeps its glyph.
+# Bar control-center ("home") button -> the thanatos skull glyph (Tabler).
+# `glyph` sets the widget's icon; the launcher button keeps its default glyph.
 [widget.control-center]
-custom_image = "~/.config/noctalia/scythe1.png"
 glyph = "skull"
 
 # ── Wallpaper ────────────────────────────────────────────────────────────────
