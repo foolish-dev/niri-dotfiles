@@ -72,7 +72,7 @@ path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
 
 [hooks]
 # Everything follows the wallpaper. On every wallpaper change grogu
-# (>= 0.3.23, which `dotctl install` ensures) extracts a palette from the new
+# (>= 0.3.24, which `dotctl install` ensures) extracts a palette from the new
 # image and repaints every target with it: the Noctalia bar (and through it GTK
 # and Qt apps), niri's focus ring, Hyprland's border, kitty, tmux, Neovim, teleia, fzf, starship,
 # fuzzel, lazygit, bat, btop, the fastfetch logo, the ASUS keyboard backlight
