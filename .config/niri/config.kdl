@@ -415,15 +415,20 @@ binds {
     Mod+Down            { focus-window-down; }
     Mod+Up              { focus-window-up; }
 
-    // ── Mouse wheel over columns ──────────────────────────────────────
-    // Mod+wheel scrolls between columns (niri's horizontal tiling).
-    // cooldown-ms throttles the fast vertical wheel so one flick advances a
-    // column or two, not the whole row; the horizontal wheel (tilt) maps the
-    // same way. Plain wheel (no Mod) still scrolls the focused app's content.
-    Mod+WheelScrollDown  cooldown-ms=150 { focus-column-right; }
-    Mod+WheelScrollUp    cooldown-ms=150 { focus-column-left; }
-    Mod+WheelScrollRight { focus-column-right; }
-    Mod+WheelScrollLeft  { focus-column-left; }
+    // ── Scroll between columns (Mod + touchpad / wheel) ───────────────
+    // niri binds touchpad and mouse-wheel scroll SEPARATELY: TouchpadScroll*
+    // is the touchpad (this laptop), WheelScroll* is a mouse. Bind both so
+    // columns scroll from either. cooldown-ms throttles the fast vertical
+    // scroll so one flick advances a column or two, not the whole row. While
+    // Mod is held niri routes the scroll to this bind, not the focused app;
+    // plain scroll (no Mod) still scrolls the app. Directions follow the
+    // device's natural-scroll setting.
+    Mod+TouchpadScrollDown cooldown-ms=150 { focus-column-right; }
+    Mod+TouchpadScrollUp   cooldown-ms=150 { focus-column-left; }
+    Mod+WheelScrollDown    cooldown-ms=150 { focus-column-right; }
+    Mod+WheelScrollUp      cooldown-ms=150 { focus-column-left; }
+    Mod+WheelScrollRight   { focus-column-right; }
+    Mod+WheelScrollLeft    { focus-column-left; }
 
     // ── Window Movement ───────────────────────────────────────────────
     Mod+Shift+H         { move-column-left; }
