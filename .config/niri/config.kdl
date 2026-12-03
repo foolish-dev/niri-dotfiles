@@ -515,10 +515,12 @@ binds {
     XF86AudioMicMute      { spawn "wpctl" "set-mute"   "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
     XF86MonBrightnessUp   { spawn "brightnessctl" "set" "5%+"; }
     XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
-    // ROG / Armoury Crate key → rog-control-center (the Linux Armoury Crate).
-    // `--windowed` forces a visible window (its config starts it hidden to tray).
+    // ROG / Armoury Crate key → toggle the Armoury Crate tray dashboard (the
+    // command-center tray app opens or closes its panel on SIGUSR2). Without
+    // that tray running it falls back to rog-control-center; `--windowed`
+    // forces a visible window (its config starts it hidden to tray).
     // If the button emits a different keysym, `wev` reveals it.
-    XF86Launch1           { spawn "rog-control-center" "--windowed"; }
+    XF86Launch1           { spawn-sh "pkill -USR2 -f 'command-center/src/command_center\\.py$' || rog-control-center --windowed"; }
 
     // ── Lock / Power ──────────────────────────────────────────────────
     Mod+Escape           { spawn "noctalia" "msg" "session" "lock"; }
