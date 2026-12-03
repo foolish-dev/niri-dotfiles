@@ -103,6 +103,30 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // at all) — so on a helper-less box, which is every fresh CachyOS install,
     // it silently never installed.
     ensure_pacman("niri", "niri", &["niri"])?;
+    // Hyprland — an alternative compositor to niri. The greeter auto-discovers
+    // its wayland-session, and .config/hypr/hyprland.conf mirrors the niri
+    // keybinds + Noctalia setup. Optional: niri is the primary, so a missing
+    // Hyprland must not abort the install.
+    optional_pacman(
+        "Hyprland",
+        "hyprctl",
+        &["hyprland"],
+        "the Hyprland session (.config/hypr) will be unavailable",
+    );
+    // grim + slurp — screenshots for the Hyprland session (niri has a built-in;
+    // hyprland.conf binds Print to grim/slurp).
+    optional_pacman(
+        "grim",
+        "grim",
+        &["grim"],
+        "Hyprland's Print-screen binds will do nothing",
+    );
+    optional_pacman(
+        "slurp",
+        "slurp",
+        &["slurp"],
+        "Hyprland's region screenshots will do nothing",
+    );
     ensure_pacman("fuzzel", "fuzzel", &["fuzzel"])?;
     ensure_pacman("kitty", "kitty", &["kitty"])?;
     ensure_pacman("ghostty", "ghostty", &["ghostty"])?;

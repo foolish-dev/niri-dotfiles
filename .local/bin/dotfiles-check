@@ -46,7 +46,7 @@ DOTFILES="${DOTFILES_REPO:-${DOTFILES:-$HOME/thanatos-linux}}"
 # same order as the Rust so a drift diff reads cleanly.
 CONFIG_ITEMS=(
   teleia nvim noctalia fastfetch tmux fuzzel gtk-3.0 gtk-4.0 ghostty kitty
-  lazygit niri opencode qt5ct qt6ct bat starship.toml xdg-terminals.list
+  lazygit niri hypr opencode qt5ct qt6ct bat starship.toml xdg-terminals.list
 )
 HOME_ITEMS=(.zshrc .editorconfig .gitignore_global)
 # setup_gitconfig() links the tracked .gitconfig to a neutral XDG path. The

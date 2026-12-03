@@ -59,7 +59,7 @@ Both `install` and `deploy` are idempotent; `deploy` backs up anything it displa
 | **Theming** | `grogu` repaints **15 targets** from the current wallpaper, in one shot |
 | **Editor** | Neovim — **102 plugins**, **34 LSPs**, **21 formatters**/linters, **4 DAP adapters** |
 | **Offsec** | HexStrike AI (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages) |
-| **Desktop** | Niri + Noctalia v5, ghostty & kitty, tmux, zsh + starship, fastfetch, a themed login |
+| **Desktop** | Niri (or Hyprland) + Noctalia v5, ghostty & kitty, tmux, zsh + starship, fastfetch, a themed login |
 
 <details>
 <summary><b>Install internals</b> — subcommands in full, by hand, distros, secrets</summary>
@@ -102,7 +102,7 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 
 ### `dotctl deploy`
 
-- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, opencode, qt5ct/6ct, bat, starship.toml, xdg-terminals.list`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces, and clears links an older deploy left for dropped files.
+- Symlinks the `.config` set (`teleia, nvim, noctalia, fastfetch, tmux, fuzzel, gtk-3.0/4.0, ghostty, kitty, lazygit, niri, hypr, opencode, qt5ct/6ct, bat, starship.toml, xdg-terminals.list`), the home dotfiles (`.zshrc, .editorconfig, .gitignore_global`) and every `.local/bin/*`, backing up whatever it displaces, and clears links an older deploy left for dropped files.
 - Rebuilds bat's theme cache, so delta (git's pager) finds the grogu theme `.gitconfig` names.
 - Copies `wallpapers/` into `~/Pictures/Wallpapers` as real files, so a stray `cp` (the greeter's background sync) cannot write back into the repo.
 - Deploys the tracked `.gitconfig` through an untracked `~/.gitconfig` include-stub and seeds the `~/.gitconfig.local` identity.

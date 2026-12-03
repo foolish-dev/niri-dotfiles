@@ -422,6 +422,7 @@ fn link_dotfiles(repo: &Path, home: &Path) -> Result<()> {
         "kitty",
         "lazygit",
         "niri",
+        "hypr",
         "opencode",
         "qt5ct",
         "qt6ct",
