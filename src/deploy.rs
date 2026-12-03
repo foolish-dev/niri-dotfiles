@@ -1076,6 +1076,15 @@ mod tests {
             "the seeded kdeglobals must carry the thanatos crimson accent"
         );
         assert!(CRIMSON_KDEGLOBALS.contains("ColorScheme=BreezeDark"));
+        // The [Colors:*] groups must be embedded, not just the scheme name:
+        // Plasma reads the palette from them, so without them the dark base
+        // silently falls back to light on first login (the whole point of the
+        // seed). The View near-black proves the dark palette is really present.
+        assert!(CRIMSON_KDEGLOBALS.contains("[Colors:Window]"));
+        assert!(
+            CRIMSON_KDEGLOBALS.contains("BackgroundNormal=20,22,24"),
+            "the Breeze Dark [Colors:View] near-black must be embedded, not just the scheme name"
+        );
     }
 
     #[test]

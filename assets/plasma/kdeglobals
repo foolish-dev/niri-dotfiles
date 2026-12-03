@@ -1,21 +1,171 @@
 # Seeded once by dotctl (deploy.rs::seed_plasma_theme) so a fresh KDE Plasma
-# session opens in the thanatos crimson-on-dark look rather than stock Breeze
-# light. Plasma rewrites this file from System Settings, so dotctl writes it
-# only when it is absent and never again -- your in-session changes always win.
+# session opens in thanatos crimson-on-dark rather than stock Breeze light.
+# Plasma rewrites this file from System Settings, so dotctl writes it only when
+# it is absent and never again -- your in-session changes always win.
 #
-# AccentColor is #b01624 (176,22,36), the thanatos crimson used by the niri
-# focus-ring, the SDDM greeter and grogu. The dark base is Breeze Dark, which
-# ships with plasma-workspace; Plasma loads it from the named ColorScheme on
-# login (the [Colors:*] cache below is written by Plasma itself when you touch
-# the colours in Settings).
+# This is Breeze Dark (its full [Colors:*] groups must be present for the dark
+# palette to actually apply on first login -- `ColorScheme=` alone only records
+# the scheme NAME; apps read the colours from these groups) with the thanatos
+# crimson #b01624 (176,22,36) set as the Plasma 6 accent colour, which recolours
+# selections, focus and highlights crimson over the dark base. The niri
+# focus-ring, the SDDM greeter and grogu all use the same crimson.
+#
+# The [Colors:*], [WM] and [ColorEffects:*] values are Breeze Dark, by the KDE
+# Breeze authors (Andrew Lake, Marco Martin, Nate Graham, Noah Davis, Neal
+# Gompa, David Redondo, Thomas Duckworth), reproduced under their licence:
+#   SPDX-License-Identifier: LGPL-2.0-or-later
+# dotctl adds only the accent, widget style and icon theme.
+
+[ColorEffects:Disabled]
+Color=56,56,56
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color=112,111,110
+ColorAmount=0.025
+ColorEffect=2
+ContrastAmount=0.1
+ContrastEffect=2
+Enable=false
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate=30,87,116
+BackgroundNormal=41,44,48
+DecorationFocus=61,174,233
+DecorationHover=61,174,233
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Complementary]
+BackgroundAlternate=30,87,116
+BackgroundNormal=32,35,38
+DecorationFocus=61,174,233
+DecorationHover=61,174,233
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Header]
+BackgroundAlternate=32,35,38
+BackgroundNormal=41,44,48
+DecorationFocus=61,174,233
+DecorationHover=61,174,233
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Header][Inactive]
+BackgroundAlternate=41,44,48
+BackgroundNormal=32,35,38
+DecorationFocus=61,174,233
+DecorationHover=61,174,233
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Selection]
+BackgroundAlternate=30,87,116
+BackgroundNormal=61,174,233
+DecorationFocus=61,174,233
+DecorationHover=61,174,233
+ForegroundActive=252,252,252
+ForegroundInactive=161,169,177
+ForegroundLink=253,188,75
+ForegroundNegative=176,55,69
+ForegroundNeutral=198,92,0
+ForegroundNormal=252,252,252
+ForegroundPositive=23,104,57
+ForegroundVisited=155,89,182
+
+[Colors:Tooltip]
+BackgroundAlternate=32,35,38
+BackgroundNormal=41,44,48
+DecorationFocus=61,174,233
+DecorationHover=61,174,233
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:View]
+BackgroundAlternate=29,31,34
+BackgroundNormal=20,22,24
+DecorationFocus=61,174,233
+DecorationHover=61,174,233
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Window]
+BackgroundAlternate=41,44,48
+BackgroundNormal=32,35,38
+DecorationFocus=61,174,233
+DecorationHover=61,174,233
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
 
 [General]
+ColorScheme=BreezeDark
+Name=Breeze Dark
 AccentColor=176,22,36
 accentColorFromWallpaper=false
-ColorScheme=BreezeDark
+shadeSortColumn=true
 
 [KDE]
+contrast=4
 widgetStyle=Breeze
 
 [Icons]
 Theme=breeze-dark
+
+[WM]
+activeBackground=39,44,49
+activeBlend=252,252,252
+activeForeground=252,252,252
+inactiveBackground=32,36,40
+inactiveBlend=161,169,177
+inactiveForeground=161,169,177
