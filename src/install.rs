@@ -186,13 +186,23 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // KDE Plasma — a full desktop-environment session alternative to the niri
     // and Hyprland Wayland sessions. plasma-desktop pulls plasma-workspace,
     // which installs the Plasma Wayland session the greeter auto-discovers;
-    // deploy.rs seeds a thanatos-crimson kdeglobals on first run. Optional: a
-    // missing Plasma must not abort the install.
+    // deploy.rs seeds a thanatos-crimson kdeglobals on first run. The four
+    // applets make the panel actually usable without the full plasma-meta app
+    // suite: plasma-nm (network), plasma-pa (audio), powerdevil (power /
+    // brightness / suspend), kscreen (display config). Optional: a missing
+    // Plasma must not abort the install.
     if session_in(&sessions, "plasma") {
         optional_pacman(
             "KDE Plasma",
             "plasmashell",
-            &["plasma-desktop", "plasma-workspace"],
+            &[
+                "plasma-desktop",
+                "plasma-workspace",
+                "plasma-nm",
+                "plasma-pa",
+                "powerdevil",
+                "kscreen",
+            ],
             "the KDE Plasma session will be unavailable",
         );
     } else {
