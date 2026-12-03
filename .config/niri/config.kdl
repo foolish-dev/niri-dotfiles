@@ -137,6 +137,10 @@ window-rule {
     geometry-corner-radius 14
     clip-to-geometry true
     opacity 0.72
+    // Draw the focus-ring/border as an edge outline only, not a solid rectangle
+    // filled behind the window -- otherwise the crimson shows through the 0.72
+    // translucency and tints the whole focused window instead of just its edge.
+    draw-border-with-background false
     background-effect {
         blur true
     }
