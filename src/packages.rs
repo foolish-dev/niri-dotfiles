@@ -255,8 +255,10 @@ type Version = (u32, u32, u32);
 /// so on the default pinned (root-locked) greeter grogu would otherwise nag
 /// `sudo chmod 666 ...` on every wallpaper change -- the floor is raised to
 /// 0.3.12 so dotctl force-rebuilds any older binary. (0.3.9 had added `apply
-/// --only` for `dotctl greeter`, still present.)
-pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 12);
+/// --only` for `dotctl greeter`, still present.) 0.3.18 adds the btop target:
+/// `dotctl deploy` seeds a btop.conf naming the `grogu` theme, which only a
+/// grogu that new writes -- an older one would leave btop on its default.
+pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 18);
 
 /// The version `<bin> --version` reports, or None when it will not say.
 fn installed_version(bin: &str) -> Option<Version> {
@@ -868,9 +870,9 @@ mod tests {
     #[test]
     fn needs_update_compares_numerically_and_distrusts_an_unreadable_version() {
         assert!(needs_update(Some((0, 1, 0)), GROGU_MIN_VERSION));
-        assert!(needs_update(Some((0, 3, 11)), GROGU_MIN_VERSION));
-        assert!(!needs_update(Some((0, 3, 12)), GROGU_MIN_VERSION));
-        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.12".
+        assert!(needs_update(Some((0, 3, 17)), GROGU_MIN_VERSION));
+        assert!(!needs_update(Some((0, 3, 18)), GROGU_MIN_VERSION));
+        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.18".
         assert!(!needs_update(Some((0, 10, 0)), GROGU_MIN_VERSION));
         assert!(needs_update(None, GROGU_MIN_VERSION));
     }

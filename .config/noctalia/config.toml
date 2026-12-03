@@ -73,7 +73,7 @@ path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
 [hooks]
 # Pin the whole desktop -- and the keyboard backlight -- to grogu's fixed
 # `thanatos` crimson theme on every wallpaper change, regardless of the
-# wallpaper: grogu (>= 0.3.12, which `dotctl install` ensures) rewrites every
+# wallpaper: grogu (>= 0.3.18, which `dotctl install` ensures) rewrites every
 # file-based target to the crimson palette, sets the ASUS keyboard LED to the
 # crimson accent, and --reload repaints running kitty, tmux and teleia.
 # --no-niri leaves the focus-ring at its fixed crimson branding (config.kdl).
