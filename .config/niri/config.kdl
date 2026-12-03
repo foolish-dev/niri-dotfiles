@@ -415,6 +415,16 @@ binds {
     Mod+Down            { focus-window-down; }
     Mod+Up              { focus-window-up; }
 
+    // ── Mouse wheel over columns ──────────────────────────────────────
+    // Mod+wheel scrolls between columns (niri's horizontal tiling).
+    // cooldown-ms throttles the fast vertical wheel so one flick advances a
+    // column or two, not the whole row; the horizontal wheel (tilt) maps the
+    // same way. Plain wheel (no Mod) still scrolls the focused app's content.
+    Mod+WheelScrollDown  cooldown-ms=150 { focus-column-right; }
+    Mod+WheelScrollUp    cooldown-ms=150 { focus-column-left; }
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+WheelScrollLeft  { focus-column-left; }
+
     // ── Window Movement ───────────────────────────────────────────────
     Mod+Shift+H         { move-column-left; }
     Mod+Shift+L         { move-column-right; }
