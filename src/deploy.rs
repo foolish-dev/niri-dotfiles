@@ -291,12 +291,18 @@ fn setup_gitconfig(repo: &Path, h: &Path, backup_dir: &Path) -> Result<()> {
 
 /// Canonical marker that the Niri base desktop is present. `dotctl install`
 /// installs it (niri/fuzzel/kitty/wl-clip-persist); `dotctl deploy` alone does
-/// not, so it warns when this marker binary is missing.
+/// not, so it warns when no session marker binary is present.
 const BASE_DESKTOP_MARKER: &str = "niri";
-const BASE_DESKTOP_HINT: &str = "niri not found — `dotctl deploy` lays down configs but does not \
-    install the base desktop (compositor / terminal / launcher / clipboard). Run `dotctl install` \
-    (or `dotctl all`) first; otherwise the niri/fuzzel/kitty/etc. configs deployed here target \
-    software that isn't present.";
+/// The session-compositor binaries `dotctl install` can lay down (niri, plus
+/// the opt-in Hyprland and KDE Plasma — see `DOTCTL_SESSIONS`). deploy warns
+/// only when *none* is present, so a deliberate niri-less pick is not mistaken
+/// for a box that was never `install`ed.
+const SESSION_MARKERS: [&str; 3] = [BASE_DESKTOP_MARKER, "hyprctl", "plasmashell"];
+const BASE_DESKTOP_HINT: &str =
+    "no session found (niri / Hyprland / KDE Plasma) — `dotctl deploy` \
+    lays down configs but does not install the base desktop (compositor / terminal / launcher / \
+    clipboard). Run `dotctl install` (or `dotctl all`) first; otherwise the niri/fuzzel/kitty/etc. \
+    configs deployed here target software that isn't present.";
 
 /// Refuse to act on a repo with unmerged paths.
 ///
@@ -399,11 +405,12 @@ fn link_dotfiles(repo: &Path, home: &Path) -> Result<()> {
     info(&format!("=== Deploying from {} ===", repo.display()));
 
     // `dotctl deploy` lays down dotfiles; `dotctl install` is what installs the
-    // base desktop (compositor/terminal/launcher/clipboard). `niri` absent ⇒
-    // deploy onto a box that hasn't been `install`ed: deploy the configs anyway
-    // (best-effort), but warn so the user isn't left with configs for software
-    // that isn't installed.
-    if !command_exists(BASE_DESKTOP_MARKER) {
+    // base desktop (compositor/terminal/launcher/clipboard). No session binary
+    // present ⇒ deploy onto a box that hasn't been `install`ed: deploy the
+    // configs anyway (best-effort), but warn so the user isn't left with configs
+    // for software that isn't installed. Any one session counts, so a niri-less
+    // pick (Hyprland- or Plasma-only) is not flagged.
+    if !SESSION_MARKERS.iter().any(|b| command_exists(b)) {
         warn(BASE_DESKTOP_HINT);
     }
 
@@ -1928,6 +1935,9 @@ mod tests {
     fn base_desktop_hint_names_marker_and_install_cmd() {
         assert!(BASE_DESKTOP_HINT.contains(BASE_DESKTOP_MARKER));
         assert!(BASE_DESKTOP_HINT.contains("dotctl install"));
+        // The preflight treats any of the three sessions as a present desktop.
+        assert!(SESSION_MARKERS.contains(&BASE_DESKTOP_MARKER));
+        assert_eq!(SESSION_MARKERS, ["niri", "hyprctl", "plasmashell"]);
     }
 
     // The ~/.gitconfig stub must [include] both the tracked config and the
