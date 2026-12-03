@@ -125,27 +125,27 @@ hl.bind(mod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
--- Window movement (directional, via hyprctl dispatch)
-hl.bind(mod .. " + SHIFT + H",     hl.dsp.exec_cmd("hyprctl dispatch movewindow l"))
-hl.bind(mod .. " + SHIFT + L",     hl.dsp.exec_cmd("hyprctl dispatch movewindow r"))
-hl.bind(mod .. " + SHIFT + J",     hl.dsp.exec_cmd("hyprctl dispatch movewindow d"))
-hl.bind(mod .. " + SHIFT + K",     hl.dsp.exec_cmd("hyprctl dispatch movewindow u"))
-hl.bind(mod .. " + SHIFT + left",  hl.dsp.exec_cmd("hyprctl dispatch movewindow l"))
-hl.bind(mod .. " + SHIFT + right", hl.dsp.exec_cmd("hyprctl dispatch movewindow r"))
-hl.bind(mod .. " + SHIFT + down",  hl.dsp.exec_cmd("hyprctl dispatch movewindow d"))
-hl.bind(mod .. " + SHIFT + up",    hl.dsp.exec_cmd("hyprctl dispatch movewindow u"))
+-- Window movement (directional)
+hl.bind(mod .. " + SHIFT + H",     hl.dsp.window.move({ direction = "left" }))
+hl.bind(mod .. " + SHIFT + L",     hl.dsp.window.move({ direction = "right" }))
+hl.bind(mod .. " + SHIFT + J",     hl.dsp.window.move({ direction = "down" }))
+hl.bind(mod .. " + SHIFT + K",     hl.dsp.window.move({ direction = "up" }))
+hl.bind(mod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
+hl.bind(mod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
+hl.bind(mod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
 
 -- Size + fullscreen/maximize
-hl.bind(mod .. " + minus",         hl.dsp.exec_cmd("hyprctl dispatch resizeactive -10% 0"))
-hl.bind(mod .. " + equal",         hl.dsp.exec_cmd("hyprctl dispatch resizeactive 10% 0"))
-hl.bind(mod .. " + SHIFT + minus", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 -10%"))
-hl.bind(mod .. " + SHIFT + equal", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 10%"))
+hl.bind(mod .. " + minus",         hl.dsp.window.resize({ x = -100, y = 0, relative = true }))
+hl.bind(mod .. " + equal",         hl.dsp.window.resize({ x = 100, y = 0, relative = true }))
+hl.bind(mod .. " + SHIFT + minus", hl.dsp.window.resize({ x = 0, y = -100, relative = true }))
+hl.bind(mod .. " + SHIFT + equal", hl.dsp.window.resize({ x = 0, y = 100, relative = true }))
 hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mod .. " + SHIFT + F",     hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Grouping (niri consume/expel ~ Hyprland groups)
-hl.bind(mod .. " + bracketleft",  hl.dsp.exec_cmd("hyprctl dispatch togglegroup"))
-hl.bind(mod .. " + bracketright", hl.dsp.exec_cmd("hyprctl dispatch changegroupactive"))
+hl.bind(mod .. " + bracketleft",  hl.dsp.group.toggle())
+hl.bind(mod .. " + bracketright", hl.dsp.group.next())
 
 -- Workspaces 1-9 (focus + move-to)
 for i = 1, 9 do
@@ -155,10 +155,10 @@ end
 hl.bind(mod .. " + Tab", hl.dsp.focus({ workspace = "previous" }))
 
 -- Monitors
-hl.bind(mod .. " + CTRL + H",         hl.dsp.exec_cmd("hyprctl dispatch focusmonitor l"))
-hl.bind(mod .. " + CTRL + L",         hl.dsp.exec_cmd("hyprctl dispatch focusmonitor r"))
-hl.bind(mod .. " + SHIFT + CTRL + H", hl.dsp.exec_cmd("hyprctl dispatch movewindow mon:l"))
-hl.bind(mod .. " + SHIFT + CTRL + L", hl.dsp.exec_cmd("hyprctl dispatch movewindow mon:r"))
+hl.bind(mod .. " + CTRL + H",         hl.dsp.focus({ monitor = "l" }))
+hl.bind(mod .. " + CTRL + L",         hl.dsp.focus({ monitor = "r" }))
+hl.bind(mod .. " + SHIFT + CTRL + H", hl.dsp.window.move({ monitor = "l" }))
+hl.bind(mod .. " + SHIFT + CTRL + L", hl.dsp.window.move({ monitor = "r" }))
 
 -- Screenshots (grim + slurp; filename matches the niri session's)
 hl.bind("Print",             hl.dsp.exec_cmd([[grim -g "$(slurp)" "$HOME/Pictures/Screenshots/Screenshot-$(date +%Y-%m-%d-%H-%M-%S).png"]]))
@@ -176,7 +176,7 @@ hl.bind("XF86Launch1",           hl.dsp.exec_cmd("rog-control-center --windowed"
 
 -- Lock / power
 hl.bind(mod .. " + Escape",  hl.dsp.exec_cmd("noctalia msg session lock"))
-hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprctl dispatch dpms off"))
+hl.bind(mod .. " + SHIFT + P", hl.dsp.dpms({ mode = "off" }))
 
 -- Clipboard history picker (fuzzel over cliphist)
 hl.bind(mod .. " + V", hl.dsp.exec_cmd([[sh -c 'f=$HOME/.cache/grogu/fuzzel.ini; [ -f "$f" ] || f=$HOME/.config/fuzzel/fuzzel.ini; cliphist list | fuzzel --config "$f" -d | cliphist decode | wl-copy']]))
