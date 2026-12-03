@@ -104,7 +104,7 @@ blurred_desktop = true
 # into Noctalia's local plugin source (~/.local/share/noctalia/plugins/blackarch),
 # and this turns it on: type `/ba` in the launcher for a BlackArch category --
 # every installed tool (from blackarch-launchers' cache), with a group filter
-# bar, each launched in a held ghostty window. Noctalia's built-in left-hand
+# bar, each launched in a held kitty window. Noctalia's built-in left-hand
 # category list is desktop-entry-only, so a provider is the way to add one.
 [plugins]
 enabled = ["thanatos/blackarch"]

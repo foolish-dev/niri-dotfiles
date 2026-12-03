@@ -2,7 +2,7 @@
 # installed BlackArch tool set. Typed as `/ba` in the launcher; results are the
 # tools blackarch-launchers caches in ~/.local/share/blackarch/tools.tsv, with a
 # category filter bar carrying a chip for every BlackArch group. Activating a
-# tool runs it in a held ghostty window (BlackArch tools are CLI).
+# tool runs it in a held kitty window (BlackArch tools are CLI).
 #
 # Noctalia's built-in left-hand "Categories" view is desktop-entry-only and
 # cannot be extended by a plugin; a launcher provider is the sanctioned way to

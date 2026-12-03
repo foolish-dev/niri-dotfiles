@@ -26,7 +26,7 @@ hl.env("GDK_BACKEND", "wayland")
 hl.env("GTK_THEME", "adw-gtk3-dark")
 -- Default terminal for apps honouring $TERMINAL; xdg-terminal-exec uses
 -- ~/.config/xdg-terminals.list.
-hl.env("TERMINAL", "ghostty")
+hl.env("TERMINAL", "kitty")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.env("SDL_VIDEODRIVER", "wayland,x11")
@@ -103,8 +103,8 @@ hl.config({
 local mod = "SUPER"
 
 -- Core
-hl.bind(mod .. " + Return",         hl.dsp.exec_cmd("ghostty"))
-hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("ghostty --class=floating-term"))
+hl.bind(mod .. " + Return",         hl.dsp.exec_cmd("kitty"))
+hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("kitty --class=floating-term"))
 hl.bind(mod .. " + D",              hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind(mod .. " + Space",          hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind(mod .. " + Q",              hl.dsp.window.close())
@@ -140,8 +140,8 @@ hl.bind(mod .. " + minus",         hl.dsp.exec_cmd("hyprctl dispatch resizeactiv
 hl.bind(mod .. " + equal",         hl.dsp.exec_cmd("hyprctl dispatch resizeactive 10% 0"))
 hl.bind(mod .. " + SHIFT + minus", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 -10%"))
 hl.bind(mod .. " + SHIFT + equal", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 10%"))
-hl.bind(mod .. " + F",             hl.dsp.exec_cmd("hyprctl dispatch fullscreen 1"))
-hl.bind(mod .. " + SHIFT + F",     hl.dsp.exec_cmd("hyprctl dispatch fullscreen 0"))
+hl.bind(mod .. " + F",             hl.dsp.exec_cmd("hyprctl dispatch fullscreen 0")) -- 0 = true fullscreen
+hl.bind(mod .. " + SHIFT + F",     hl.dsp.exec_cmd("hyprctl dispatch fullscreen 1")) -- 1 = maximize
 
 -- Grouping (niri consume/expel ~ Hyprland groups)
 hl.bind(mod .. " + bracketleft",  hl.dsp.exec_cmd("hyprctl dispatch togglegroup"))
@@ -184,17 +184,17 @@ hl.bind(mod .. " + V", hl.dsp.exec_cmd([[sh -c 'f=$HOME/.cache/grogu/fuzzel.ini;
 -- Applications
 hl.bind(mod .. " + B", hl.dsp.exec_cmd("firefox"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"))
-hl.bind(mod .. " + N", hl.dsp.exec_cmd("ghostty -e nvim"))
--- Telia (TUI coding agent) in a floating ghostty; SUDO_ASKPASS lets its agent
+hl.bind(mod .. " + N", hl.dsp.exec_cmd("kitty -e nvim"))
+-- Telia (TUI coding agent) in a floating kitty; SUDO_ASKPASS lets its agent
 -- run sudo without a tty (see the niri config for the full rationale).
-hl.bind(mod .. " + T", hl.dsp.exec_cmd([[ghostty --class=telia-float -e sh -c 'SUDO_ASKPASS=$HOME/.local/bin/sudo-askpass exec teleia']]))
+hl.bind(mod .. " + T", hl.dsp.exec_cmd([[kitty --class=telia-float -e sh -c 'SUDO_ASKPASS=$HOME/.local/bin/sudo-askpass exec teleia']]))
 
 -- Cybersecurity quick-launch
-hl.bind(mod .. " + CTRL + W", hl.dsp.exec_cmd("ghostty --class=wireshark-term -e sudo wireshark"))
+hl.bind(mod .. " + CTRL + W", hl.dsp.exec_cmd("kitty --class=wireshark-term -e sudo wireshark"))
 hl.bind(mod .. " + CTRL + B", hl.dsp.exec_cmd("burpsuite"))
-hl.bind(mod .. " + CTRL + M", hl.dsp.exec_cmd("ghostty --class=metasploit -e msfconsole"))
-hl.bind(mod .. " + CTRL + N", hl.dsp.exec_cmd([[ghostty --class=nmap-term -e sh -c "echo '--- nmap ready ---' && zsh"]]))
-hl.bind(mod .. " + CTRL + T", hl.dsp.exec_cmd("ghostty --class=htop-term -e btop"))
+hl.bind(mod .. " + CTRL + M", hl.dsp.exec_cmd("kitty --class=metasploit -e msfconsole"))
+hl.bind(mod .. " + CTRL + N", hl.dsp.exec_cmd([[kitty --class=nmap-term -e sh -c "echo '--- nmap ready ---' && zsh"]]))
+hl.bind(mod .. " + CTRL + T", hl.dsp.exec_cmd("kitty --class=htop-term -e btop"))
 
 -- AI / local LLM
 hl.bind(mod .. " + CTRL + A", hl.dsp.exec_cmd("lm-studio"))
@@ -219,7 +219,7 @@ hl.window_rule({ name = "firefox-opaque", match = { class = "^(firefox)$" }, opa
 -- Float + size utility windows.
 hl.window_rule({ name = "float-gnome-utils", match = { class = "^(org\\.gnome\\.(Calculator|Calendar|clocks))$" }, float = true, size = "400 500" })
 hl.window_rule({ name = "float-pavucontrol", match = { class = "^(pavucontrol)$" }, float = true, size = "500 600" })
--- Telia floating panel (Mod+T): ghostty --class=telia-float -e teleia.
+-- Telia floating panel (Mod+T): kitty --class=telia-float -e teleia.
 hl.window_rule({ name = "telia-float", match = { class = "^(telia-float)$" }, float = true, size = "900 700" })
 -- Burp Suite opens maximized.
 hl.window_rule({ name = "burp-maximize", match = { class = "^(burp-StartBurp)$" }, maximize = true })

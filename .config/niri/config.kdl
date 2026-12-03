@@ -171,7 +171,7 @@ window-rule {
     open-maximized true
 }
 
-// Telia floating panel — spawned by `Mod+T` (ghostty --class=telia-float -e teleia).
+// Telia floating panel — spawned by `Mod+T` (kitty --class=telia-float -e teleia).
 // This rule lifts it out of the tiled column.
 window-rule {
     match app-id="telia-float"
@@ -240,7 +240,7 @@ environment {
     GTK_THEME "adw-gtk3-dark"
     // Default terminal for apps that honour $TERMINAL; the XDG
     // xdg-terminal-exec default is set in ~/.config/xdg-terminals.list.
-    TERMINAL "ghostty"
+    TERMINAL "kitty"
     MOZ_ENABLE_WAYLAND "1"
     // Electron apps (LM Studio, VSCode, Discord, Slack) default to XWayland
     // unless told otherwise, which burns a second compositor hop and breaks
@@ -406,8 +406,8 @@ debug {
 // ---------------------------------------------------------------------------
 binds {
     // ── Core ──────────────────────────────────────────────────────────
-    Mod+Return          { spawn "ghostty"; }
-    Mod+Shift+Return    { spawn "ghostty" "--class=floating-term"; }
+    Mod+Return          { spawn "kitty"; }
+    Mod+Shift+Return    { spawn "kitty" "--class=floating-term"; }
     Mod+D               { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+Q               { close-window; }
     Mod+Shift+E         { quit; }
@@ -522,22 +522,22 @@ binds {
     // ── Applications ──────────────────────────────────────────────────
     Mod+B                { spawn "firefox"; }
     Mod+E                { spawn "thunar"; }
-    Mod+N                { spawn "ghostty" "-e" "nvim"; }
-    // Telia (TUI coding agent) in a floating ghostty. The `telia-float`
+    Mod+N                { spawn "kitty" "-e" "nvim"; }
+    // Telia (TUI coding agent) in a floating kitty. The `telia-float`
     // app-id matches the window-rule above (open-floating + sized).
     // SUDO_ASKPASS lets teleia's agent run `sudo` without a tty (its bash
     // tool detaches via setsid): sudo then pops ~/.local/bin/sudo-askpass
     // (a zenity password dialog) instead of hanging. Set via `sh -c` so
     // $HOME expands at runtime — niri's `environment {}` does not expand it
     // — and scoped to teleia rather than the whole session.
-    Mod+T                { spawn "ghostty" "--class=telia-float" "-e" "sh" "-c" "SUDO_ASKPASS=$HOME/.local/bin/sudo-askpass exec teleia"; }
+    Mod+T                { spawn "kitty" "--class=telia-float" "-e" "sh" "-c" "SUDO_ASKPASS=$HOME/.local/bin/sudo-askpass exec teleia"; }
 
     // ── Cybersecurity Quick-Launch ────────────────────────────────────
-    Mod+Ctrl+W           { spawn "ghostty" "--class=wireshark-term" "-e" "sudo" "wireshark"; }
+    Mod+Ctrl+W           { spawn "kitty" "--class=wireshark-term" "-e" "sudo" "wireshark"; }
     Mod+Ctrl+B           { spawn "burpsuite"; }
-    Mod+Ctrl+M           { spawn "ghostty" "--class=metasploit" "-e" "msfconsole"; }
-    Mod+Ctrl+N           { spawn "ghostty" "--class=nmap-term" "-e" "sh" "-c" "echo '--- nmap ready ---' && zsh"; }
-    Mod+Ctrl+T           { spawn "ghostty" "--class=htop-term" "-e" "btop"; }
+    Mod+Ctrl+M           { spawn "kitty" "--class=metasploit" "-e" "msfconsole"; }
+    Mod+Ctrl+N           { spawn "kitty" "--class=nmap-term" "-e" "sh" "-c" "echo '--- nmap ready ---' && zsh"; }
+    Mod+Ctrl+T           { spawn "kitty" "--class=htop-term" "-e" "btop"; }
 
     // ── AI / Local LLM ────────────────────────────────────────────────
     Mod+Ctrl+A           { spawn "lm-studio"; }

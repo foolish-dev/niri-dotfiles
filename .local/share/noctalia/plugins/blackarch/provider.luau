@@ -2,7 +2,7 @@
 -- BlackArch launcher provider. Reads the tool index blackarch-launchers caches
 -- (~/.local/share/blackarch/tools.tsv: <tool>\t<groups>\t<binary> per line),
 -- lists every installed BlackArch tool under the `/ba` prefix, and runs the
--- chosen one in a held ghostty window. The category filter bar comes from the
+-- chosen one in a held kitty window. The category filter bar comes from the
 -- [[launcher_provider.category]] chips in plugin.toml; a tool is tagged with the
 -- first of its groups that maps to a chip.
 
@@ -133,5 +133,5 @@ function onActivate(id)
   end
   -- Hold the window open after the tool exits so its output stays readable.
   -- argv form (no shell parsing) since the binary comes from the cache.
-  noctalia.runAsync({ "ghostty", "--wait-after-command=true", "-e", id })
+  noctalia.runAsync({ "kitty", "--hold", "-e", id })
 end

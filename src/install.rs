@@ -566,13 +566,13 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // the config were deployed by dotctl while the binary was installed by
     // nobody: it exists on this machine only as an untracked 11MB file someone
     // dropped into ~/.local/bin by hand, so a fresh clone got a keybind that
-    // opens a ghostty window and closes it again. Same source-install shape as
+    // opens a kitty window and closes it again. Same source-install shape as
     // grogu above, for the same reason — our own crate, not packaged anywhere.
     ensure_cargo_git(
         "teleia (TUI coding agent)",
         "teleia",
         "https://github.com/foolish-dev/teleia",
-        "Mod+T opens a ghostty window that closes again until you rerun `dotctl install`",
+        "Mod+T opens a kitty window that closes again until you rerun `dotctl install`",
         None,
     );
     // The language servers the tracked config's `[lsps.*]` tables name. teleia
