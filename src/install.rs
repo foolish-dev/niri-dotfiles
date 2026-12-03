@@ -267,6 +267,12 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     }
     ensure_pacman("fuzzel", "fuzzel", &["fuzzel"])?;
     ensure_pacman("kitty", "kitty", &["kitty"])?;
+    // The browser and file manager the compositor configs bind (Mod+B, Mod+E)
+    // and that nothing installed: both were here only because this machine
+    // already had them, so on a fresh box the two binds did nothing. Optional —
+    // a mirror hiccup on either is no reason to abort the base desktop.
+    optional_pacman("Firefox", "firefox", &["firefox"], "Mod+B opens nothing");
+    optional_pacman("Thunar", "thunar", &["thunar"], "Mod+E opens nothing");
     // wl-clipboard is what actually provides wl-copy/wl-paste, and nothing here
     // installed it. config.kdl's `wl-paste --watch cliphist store` startup spawn
     // and the Mod+V pipe both need it; it was present on this box only because
