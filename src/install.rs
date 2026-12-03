@@ -17,6 +17,20 @@ use anyhow::{anyhow, Result};
 
 // ── install ───────────────────────────────────────────────────────────────────
 
+/// Whether `name` is one of the sessions in a `DOTCTL_SESSIONS` value. An empty
+/// list (or an unset var) means every session — the back-compat default from
+/// before `install.sh` offered a session pick. Matching ignores case and
+/// surrounding spaces, so `"niri, Hyprland"` selects both.
+fn session_in(list: &str, name: &str) -> bool {
+    let list = list.trim();
+    list.is_empty() || list.split(',').any(|s| s.trim().eq_ignore_ascii_case(name))
+}
+
+/// [`session_in`] against the live `DOTCTL_SESSIONS` environment variable.
+fn session_selected(name: &str) -> bool {
+    session_in(&std::env::var("DOTCTL_SESSIONS").unwrap_or_default(), name)
+}
+
 /// Brand the system "Thanatos Linux": rewrite os-release's display name while
 /// keeping `ID` so dotctl's own detection, pacman and makepkg still see the base
 /// distro. `/etc/os-release` is a real, package-unowned file, so this persists
@@ -102,42 +116,59 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // along (extra 0.5.0-2, ships /usr/bin/wl-clip-persist, and is in no AUR
     // at all) — so on a helper-less box, which is every fresh CachyOS install,
     // it silently never installed.
-    ensure_pacman("niri", "niri", &["niri"])?;
+    // Which sessions to install is chosen by DOTCTL_SESSIONS (install.sh's
+    // session pick sets it); unset or empty means all three, the back-compat
+    // default. niri is the primary and the Noctalia + grogu setup is built
+    // around it, so it stays the recommended default — but it can be opted out
+    // of like the others. The shared base (fuzzel, the Wayland tooling, the
+    // configs) installs regardless of the pick.
+    if session_selected("niri") {
+        ensure_pacman("niri", "niri", &["niri"])?;
+    } else {
+        info("skipping niri (not in DOTCTL_SESSIONS)");
+    }
     // Hyprland — an alternative compositor to niri. The greeter auto-discovers
     // its wayland-session, and .config/hypr/hyprland.lua mirrors the niri
-    // keybinds + Noctalia setup. Optional: niri is the primary, so a missing
-    // Hyprland must not abort the install.
-    optional_pacman(
-        "Hyprland",
-        "hyprctl",
-        &["hyprland"],
-        "the Hyprland session (.config/hypr) will be unavailable",
-    );
-    // grim + slurp — screenshots for the Hyprland session (niri has a built-in;
-    // hyprland.lua binds Print to grim/slurp).
-    optional_pacman(
-        "grim",
-        "grim",
-        &["grim"],
-        "Hyprland's Print-screen binds will do nothing",
-    );
-    optional_pacman(
-        "slurp",
-        "slurp",
-        &["slurp"],
-        "Hyprland's region screenshots will do nothing",
-    );
+    // keybinds + Noctalia setup. grim + slurp give it screenshots (niri has a
+    // built-in; hyprland.lua binds Print to them). Optional: a missing Hyprland
+    // must not abort the install.
+    if session_selected("hyprland") {
+        optional_pacman(
+            "Hyprland",
+            "hyprctl",
+            &["hyprland"],
+            "the Hyprland session (.config/hypr) will be unavailable",
+        );
+        optional_pacman(
+            "grim",
+            "grim",
+            &["grim"],
+            "Hyprland's Print-screen binds will do nothing",
+        );
+        optional_pacman(
+            "slurp",
+            "slurp",
+            &["slurp"],
+            "Hyprland's region screenshots will do nothing",
+        );
+    } else {
+        info("skipping the Hyprland session (not in DOTCTL_SESSIONS)");
+    }
     // KDE Plasma — a full desktop-environment session alternative to the niri
     // and Hyprland Wayland sessions. plasma-desktop pulls plasma-workspace,
     // which installs the Plasma Wayland session the greeter auto-discovers;
-    // deploy.rs seeds a thanatos-crimson kdeglobals on first run. Optional:
-    // niri is the primary, so a missing Plasma must not abort the install.
-    optional_pacman(
-        "KDE Plasma",
-        "plasmashell",
-        &["plasma-desktop", "plasma-workspace"],
-        "the KDE Plasma session will be unavailable",
-    );
+    // deploy.rs seeds a thanatos-crimson kdeglobals on first run. Optional: a
+    // missing Plasma must not abort the install.
+    if session_selected("plasma") {
+        optional_pacman(
+            "KDE Plasma",
+            "plasmashell",
+            &["plasma-desktop", "plasma-workspace"],
+            "the KDE Plasma session will be unavailable",
+        );
+    } else {
+        info("skipping the KDE Plasma session (not in DOTCTL_SESSIONS)");
+    }
     ensure_pacman("fuzzel", "fuzzel", &["fuzzel"])?;
     ensure_pacman("kitty", "kitty", &["kitty"])?;
     ensure_pacman("ghostty", "ghostty", &["ghostty"])?;
@@ -813,4 +844,23 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::session_in;
+
+    #[test]
+    fn session_in_matches_the_dotctl_sessions_list() {
+        // Empty or whitespace => every session (the default before a pick existed).
+        assert!(session_in("", "niri"));
+        assert!(session_in("   ", "plasma"));
+        // A list selects only its members, case- and space-insensitively.
+        assert!(session_in("niri,hyprland", "niri"));
+        assert!(session_in(" niri , Hyprland ", "hyprland"));
+        assert!(session_in("plasma", "plasma"));
+        // Non-members are excluded.
+        assert!(!session_in("niri,hyprland", "plasma"));
+        assert!(!session_in("plasma", "niri"));
+    }
 }

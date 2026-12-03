@@ -19,6 +19,8 @@
 #   BASE=cachyos                       # set the Arch-based base dotctl targets:
 #                                      # arch | cachyos | derivative (default: detect).
 #                                      # cachyos adds the [cachyos] repo if missing.
+#   SESSIONS=niri,hyprland,plasma      # which sessions to install, comma-separated
+#                                      # (default: all three). Shared base installs anyway.
 set -eu
 
 REPO="https://github.com/foolish-dev/thanatos-linux"
@@ -98,6 +100,34 @@ main() {
     if [ -n "$base" ]; then
         export DOTCTL_DISTRO="$base"
         say "base: $base (dotctl will configure its repos)"
+    fi
+
+    # Optional session pick, asked up front. Chooses which of niri / Hyprland /
+    # KDE Plasma dotctl installs; the shared base (Noctalia, grogu, fuzzel, the
+    # configs) installs either way. SESSIONS=<comma list of niri,hyprland,plasma>
+    # selects non-interactively; empty (or any non-interactive run) installs all
+    # three. Exported as DOTCTL_SESSIONS, which `dotctl install` reads.
+    sessions="${SESSIONS:-}"
+    if [ -z "$sessions" ] && [ "${NO_AUTO_INSTALL:-0}" != 1 ] && [ -r /dev/tty ]; then
+        printf '\nSelect the sessions to install (space/comma-separated, default: all):\n'
+        printf '  1) niri         scrolling tiling -- the default; Noctalia + grogu built around it\n'
+        printf '  2) Hyprland     dynamic tiling, mirrors the niri keybinds\n'
+        printf '  3) KDE Plasma   full desktop environment\n'
+        printf 'Choice [all]: '
+        sans=""
+        read -r sans </dev/tty 2>/dev/null || sans=""
+        # Collect members by presence of each digit, so order is always
+        # niri,hyprland,plasma and no empty selection slips through; blank or
+        # all-invalid input leaves $sessions empty, which means "all three".
+        sel=""
+        case "$sans" in *1*) sel="$sel,niri" ;; esac
+        case "$sans" in *2*) sel="$sel,hyprland" ;; esac
+        case "$sans" in *3*) sel="$sel,plasma" ;; esac
+        sessions="${sel#,}"
+    fi
+    if [ -n "$sessions" ]; then
+        export DOTCTL_SESSIONS="$sessions"
+        say "sessions: $sessions"
     fi
 
     # Optional kernel pick, asked up front and applied once dotctl is built. The

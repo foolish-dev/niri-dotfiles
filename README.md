@@ -83,9 +83,11 @@ cargo build --release
 # or: dotctl all
 ```
 
-`install.sh` overrides: `BRANCH=`, `DOTFILES_DIR=`, `AUTO_INSTALL=1`, `KERNEL=`, `BASE=`. `--repo <path>` / `DOTFILES_REPO=` overrides the default `~/thanatos-linux` source.
+`install.sh` overrides: `BRANCH=`, `DOTFILES_DIR=`, `AUTO_INSTALL=1`, `KERNEL=`, `BASE=`, `SESSIONS=`. `--repo <path>` / `DOTFILES_REPO=` overrides the default `~/thanatos-linux` source.
 
 On a terminal the installer also offers a **base pick** — `Arch`, `CachyOS`, or an Arch derivative — defaulting to what dotctl detects. The choice sets which repos dotctl configures: on a stock Arch box, picking CachyOS adds the `[cachyos]` optimized repos (via CachyOS's own `cachyos-repo.sh`, which detects your CPU's x86-64 level) and unlocks its kernels, while picking Arch forces the stock-Arch path (Chaotic-AUR for the helper). `BASE=cachyos` (or `DOTCTL_DISTRO=cachyos`) chooses non-interactively; `dotctl --distro cachyos install` does the same directly. A real CachyOS box is a no-op.
+
+On a terminal the installer offers a **session pick** — `niri`, `Hyprland`, `KDE Plasma`, any subset — defaulting to all three. niri is the primary (Noctalia and grogu are built around it), and the shared base installs whatever you pick; the choice only gates the three session packages. `SESSIONS=niri,plasma` (exported to dotctl as `DOTCTL_SESSIONS`) chooses non-interactively; unset installs all three.
 
 On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linux-zen`, `linux-hardened` (plus `linux-cachyos` / `linux-cachyos-lts` on CachyOS) — defaulting to the running kernel. `KERNEL=linux-zen` chooses non-interactively. The chosen kernel and its headers are installed and wired into the boot menu: GRUB is regenerated; for systemd-boot a loader entry is authored by cloning your current one (same `options` cmdline, repointed at the new kernel — an extra menu choice, your default is untouched); limine self-updates via its pacman hook. Re-run any time with `dotctl kernel <name>`.
 
