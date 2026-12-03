@@ -180,6 +180,12 @@ window-rule {
     default-window-height { fixed 700; }
 }
 
+// Armoury Crate tray dashboard (the ROG key toggles it): a panel, not a column.
+window-rule {
+    match app-id="^python3$" title="^Armoury Crate$"
+    open-floating true
+}
+
 // Floating terminal — spawned by `Mod+Shift+Return` (kitty --class=floating-term).
 window-rule {
     match app-id="floating-term"
