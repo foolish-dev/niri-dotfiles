@@ -26,9 +26,33 @@ fn session_in(list: &str, name: &str) -> bool {
     list.is_empty() || list.split(',').any(|s| s.trim().eq_ignore_ascii_case(name))
 }
 
-/// [`session_in`] against the live `DOTCTL_SESSIONS` environment variable.
-fn session_selected(name: &str) -> bool {
-    session_in(&std::env::var("DOTCTL_SESSIONS").unwrap_or_default(), name)
+/// Decide the session list from the explicit `DOTCTL_SESSIONS` value and the
+/// one persisted from a previous run. An explicit choice wins and is written to
+/// `state`, so a later `dotctl all` with no env keeps the same pick; otherwise
+/// the saved pick is used; otherwise `""` (all sessions). Best-effort: a failed
+/// read or write just falls back and never aborts the install.
+fn resolve_sessions_at(explicit: &str, state: &std::path::Path) -> String {
+    let explicit = explicit.trim();
+    if !explicit.is_empty() {
+        if let Some(parent) = state.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let _ = std::fs::write(state, explicit);
+        return explicit.to_string();
+    }
+    match std::fs::read_to_string(state) {
+        Ok(saved) if !saved.trim().is_empty() => saved.trim().to_string(),
+        _ => String::new(),
+    }
+}
+
+/// [`resolve_sessions_at`] against the live env and the on-disk state file
+/// (`$XDG_STATE_HOME/dotctl/sessions`).
+fn resolve_sessions() -> String {
+    resolve_sessions_at(
+        &std::env::var("DOTCTL_SESSIONS").unwrap_or_default(),
+        &crate::util::state_dir().join("dotctl/sessions"),
+    )
 }
 
 /// Brand the system "Thanatos Linux": rewrite os-release's display name while
@@ -117,12 +141,17 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // at all) — so on a helper-less box, which is every fresh CachyOS install,
     // it silently never installed.
     // Which sessions to install is chosen by DOTCTL_SESSIONS (install.sh's
-    // session pick sets it); unset or empty means all three, the back-compat
-    // default. niri is the primary and the Noctalia + grogu setup is built
-    // around it, so it stays the recommended default — but it can be opted out
-    // of like the others. The shared base (fuzzel, the Wayland tooling, the
-    // configs) installs regardless of the pick.
-    if session_selected("niri") {
+    // session pick sets it) and persisted, so a later `dotctl all` with no env
+    // keeps the same pick; unset with nothing saved means all three, the
+    // back-compat default. niri is the primary and the Noctalia + grogu setup
+    // is built around it, so it stays the recommended default — but it can be
+    // opted out of like the others. The shared base (fuzzel, the Wayland
+    // tooling, the configs) installs regardless of the pick.
+    let sessions = resolve_sessions();
+    if !sessions.is_empty() {
+        info(&format!("sessions: {sessions}"));
+    }
+    if session_in(&sessions, "niri") {
         ensure_pacman("niri", "niri", &["niri"])?;
     } else {
         info("skipping niri (not in DOTCTL_SESSIONS)");
@@ -132,7 +161,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // keybinds + Noctalia setup. grim + slurp give it screenshots (niri has a
     // built-in; hyprland.lua binds Print to them). Optional: a missing Hyprland
     // must not abort the install.
-    if session_selected("hyprland") {
+    if session_in(&sessions, "hyprland") {
         optional_pacman(
             "Hyprland",
             "hyprctl",
@@ -159,7 +188,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // which installs the Plasma Wayland session the greeter auto-discovers;
     // deploy.rs seeds a thanatos-crimson kdeglobals on first run. Optional: a
     // missing Plasma must not abort the install.
-    if session_selected("plasma") {
+    if session_in(&sessions, "plasma") {
         optional_pacman(
             "KDE Plasma",
             "plasmashell",
@@ -848,7 +877,33 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::session_in;
+    use super::{resolve_sessions_at, session_in};
+    use tempfile::TempDir;
+
+    #[test]
+    fn resolve_sessions_persists_an_explicit_pick_and_reuses_it() {
+        let tmp = TempDir::new().expect("tempdir");
+        let state = tmp.path().join("dotctl/sessions");
+        // An explicit pick wins and is written through (parent dir created).
+        assert_eq!(resolve_sessions_at("niri,plasma", &state), "niri,plasma");
+        assert_eq!(std::fs::read_to_string(&state).unwrap(), "niri,plasma");
+        // No env now: the saved pick is recovered, whitespace ignored.
+        assert_eq!(resolve_sessions_at("", &state), "niri,plasma");
+        assert_eq!(resolve_sessions_at("   ", &state), "niri,plasma");
+        // A new explicit choice overwrites the saved one.
+        assert_eq!(resolve_sessions_at("hyprland", &state), "hyprland");
+        assert_eq!(std::fs::read_to_string(&state).unwrap(), "hyprland");
+    }
+
+    #[test]
+    fn resolve_sessions_defaults_to_all_when_nothing_set_or_saved() {
+        let tmp = TempDir::new().expect("tempdir");
+        // No env and no saved file => "" (meaning all sessions).
+        assert_eq!(
+            resolve_sessions_at("", &tmp.path().join("dotctl/sessions")),
+            ""
+        );
+    }
 
     #[test]
     fn session_in_matches_the_dotctl_sessions_list() {

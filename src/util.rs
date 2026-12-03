@@ -122,6 +122,15 @@ pub(crate) fn cache_dir() -> PathBuf {
         .unwrap_or_else(|| home().join(".cache"))
 }
 
+/// Durable per-machine state (XDG_STATE_HOME, else ~/.local/state). Unlike
+/// `cache_dir`, this is meant to survive cache clears -- used for choices that
+/// must persist across runs, like the installed-session pick.
+pub(crate) fn state_dir() -> PathBuf {
+    std::env::var_os("XDG_STATE_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home().join(".local/state"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

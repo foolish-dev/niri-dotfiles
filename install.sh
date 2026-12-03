@@ -105,8 +105,9 @@ main() {
     # Optional session pick, asked up front. Chooses which of niri / Hyprland /
     # KDE Plasma dotctl installs; the shared base (Noctalia, grogu, fuzzel, the
     # configs) installs either way. SESSIONS=<comma list of niri,hyprland,plasma>
-    # selects non-interactively; empty (or any non-interactive run) installs all
-    # three. Exported as DOTCTL_SESSIONS, which `dotctl install` reads.
+    # selects non-interactively. Exported as DOTCTL_SESSIONS, which dotctl reads
+    # and remembers, so a later `dotctl all` keeps the same pick; leaving it
+    # empty reuses that saved pick, or installs all three if none was saved.
     sessions="${SESSIONS:-}"
     if [ -z "$sessions" ] && [ "${NO_AUTO_INSTALL:-0}" != 1 ] && [ -r /dev/tty ]; then
         printf '\nSelect the sessions to install (space/comma-separated, default: all):\n'
