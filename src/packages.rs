@@ -247,10 +247,12 @@ type Version = (u32, u32, u32);
 /// writes only v4's files, and its first step fails without v4's settings.json,
 /// taking every other theme target down with it). 0.2.1 adds a busy_timeout on
 /// teleia's sqlite so a wallpaper repaint can't abort when teleia is mid-write.
-/// 0.3.9 adds `apply --only`, which `dotctl greeter` drives to retint just the
-/// login screen; the floor is raised to it so dotctl force-rebuilds any older
-/// binary that reports as current yet lacks the flag `dotctl greeter` needs.
-pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 9);
+/// 0.3.11 adds the `thanatos` theme, which the Noctalia hooks drive via
+/// `grogu apply --theme thanatos` to pin the desktop to the fixed crimson; the
+/// floor is raised to it so dotctl force-rebuilds any older binary that would
+/// error "unknown theme 'thanatos'" and leave the desktop unthemed. (0.3.9 had
+/// added `apply --only` for `dotctl greeter`, still present.)
+pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 11);
 
 /// The version `<bin> --version` reports, or None when it will not say.
 fn installed_version(bin: &str) -> Option<Version> {
@@ -862,9 +864,9 @@ mod tests {
     #[test]
     fn needs_update_compares_numerically_and_distrusts_an_unreadable_version() {
         assert!(needs_update(Some((0, 1, 0)), GROGU_MIN_VERSION));
-        assert!(needs_update(Some((0, 3, 8)), GROGU_MIN_VERSION));
-        assert!(!needs_update(Some((0, 3, 9)), GROGU_MIN_VERSION));
-        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.9".
+        assert!(needs_update(Some((0, 3, 10)), GROGU_MIN_VERSION));
+        assert!(!needs_update(Some((0, 3, 11)), GROGU_MIN_VERSION));
+        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.11".
         assert!(!needs_update(Some((0, 10, 0)), GROGU_MIN_VERSION));
         assert!(needs_update(None, GROGU_MIN_VERSION));
     }

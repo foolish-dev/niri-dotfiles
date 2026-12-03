@@ -2,7 +2,7 @@
 # Thanatos Linux installer.
 #
 # Distils foolish-dev/thanatos-linux onto an Arch/CachyOS base: the niri
-# scrolling-tile session, the Noctalia shell, grogu wallpaper-driven theming,
+# scrolling-tile session, the Noctalia shell, grogu fixed-crimson theming,
 # teleia, the BlackArch tool set and the rest -- installed and deployed by the
 # `dotctl` binary, which also brands the system "Thanatos Linux".
 #
