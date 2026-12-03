@@ -59,7 +59,7 @@ Both `install` and `deploy` are idempotent; `deploy` backs up anything it displa
 | **Theming** | `grogu` repaints **15 targets** from the current wallpaper, in one shot |
 | **Editor** | Neovim — **102 plugins**, **34 LSPs**, **21 formatters**/linters, **4 DAP adapters** |
 | **Offsec** | HexStrike AI (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages) |
-| **Desktop** | Niri (or Hyprland) + Noctalia v5, ghostty & kitty, tmux, zsh + starship, fastfetch, a themed login |
+| **Desktop** | Niri (or Hyprland, or KDE Plasma) + Noctalia v5, ghostty & kitty, tmux, zsh + starship, fastfetch, a themed login |
 
 <details>
 <summary><b>Install internals</b> — subcommands in full, by hand, distros, secrets</summary>
@@ -188,7 +188,7 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 
 ```
 .
-├── assets/                                  # the avatar, greetd/ReGreet config + HexStrike Host guard compiled into dotctl
+├── assets/                                  # the avatar, greetd/ReGreet + SDDM + Plasma kdeglobals config + HexStrike Host guard compiled into dotctl
 ├── wallpapers/                              # gitignored: dotctl all clones the private niri-wallpapers here
 ├── .config/
 │   ├── teleia/config.toml                   # 9 MCP servers

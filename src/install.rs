@@ -127,6 +127,17 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         &["slurp"],
         "Hyprland's region screenshots will do nothing",
     );
+    // KDE Plasma — a full desktop-environment session alternative to the niri
+    // and Hyprland Wayland sessions. plasma-desktop pulls plasma-workspace,
+    // which installs the Plasma Wayland session the greeter auto-discovers;
+    // deploy.rs seeds a thanatos-crimson kdeglobals on first run. Optional:
+    // niri is the primary, so a missing Plasma must not abort the install.
+    optional_pacman(
+        "KDE Plasma",
+        "plasmashell",
+        &["plasma-desktop", "plasma-workspace"],
+        "the KDE Plasma session will be unavailable",
+    );
     ensure_pacman("fuzzel", "fuzzel", &["fuzzel"])?;
     ensure_pacman("kitty", "kitty", &["kitty"])?;
     ensure_pacman("ghostty", "ghostty", &["ghostty"])?;

@@ -1,0 +1,21 @@
+# Seeded once by dotctl (deploy.rs::seed_plasma_theme) so a fresh KDE Plasma
+# session opens in the thanatos crimson-on-dark look rather than stock Breeze
+# light. Plasma rewrites this file from System Settings, so dotctl writes it
+# only when it is absent and never again -- your in-session changes always win.
+#
+# AccentColor is #b01624 (176,22,36), the thanatos crimson used by the niri
+# focus-ring, the SDDM greeter and grogu. The dark base is Breeze Dark, which
+# ships with plasma-workspace; Plasma loads it from the named ColorScheme on
+# login (the [Colors:*] cache below is written by Plasma itself when you touch
+# the colours in Settings).
+
+[General]
+AccentColor=176,22,36
+accentColorFromWallpaper=false
+ColorScheme=BreezeDark
+
+[KDE]
+widgetStyle=Breeze
+
+[Icons]
+Theme=breeze-dark

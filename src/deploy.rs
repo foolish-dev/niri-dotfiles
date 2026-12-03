@@ -573,6 +573,12 @@ const CRIMSON_GREETER_THEME_CONF: &str = include_str!("../assets/sddm/theme.conf
 /// redistribution was never cleared (see [`ensure_wallpapers`]).
 const CRIMSON_GREETER_WALLPAPER: &str = "thanatos-reaper-crimson-4k.png";
 
+/// Seeded into `~/.config/kdeglobals` so a fresh KDE Plasma session opens in
+/// the thanatos crimson-on-dark look. Written only when absent and only when
+/// Plasma is installed (see [`seed_plasma_theme`]), so a niri-only box keeps
+/// its Noctalia-driven Qt theming and the user's own Plasma colours always win.
+const CRIMSON_KDEGLOBALS: &str = include_str!("../assets/plasma/kdeglobals");
+
 /// Seed the thanatos crimson login once, pinned by default. A pinned greeter is
 /// static by definition — grogu's wallpaper-tracking skips it (see
 /// `login::setup_noctalia_login`) — so it is exactly a shipped asset: write the
@@ -656,6 +662,33 @@ fn seed_crimson_greeter(repo: &Path, home: &Path) {
     }
 }
 
+/// One-time crimson theming for the KDE Plasma session. `kdeglobals` is shared
+/// by every KDE/Qt app, so this only runs when Plasma is actually installed (a
+/// niri-only box leaves Qt theming to Noctalia's qt5ct/qt6ct), and only when
+/// no `kdeglobals` exists yet — once Plasma has written its own, that file is
+/// the user's and dotctl never touches it. Best-effort: the Plasma session is
+/// optional, so a failure here must not fail the deploy.
+fn seed_plasma_theme(home: &Path) {
+    if !command_exists("plasmashell") {
+        return;
+    }
+    let kdeglobals = home.join(".config/kdeglobals");
+    if kdeglobals.exists() {
+        return;
+    }
+    if let Some(parent) = kdeglobals.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Err(e) = fs::write(&kdeglobals, CRIMSON_KDEGLOBALS) {
+        warn(&format!(
+            "could not seed the Plasma crimson kdeglobals ({}): {e}",
+            kdeglobals.display()
+        ));
+    } else {
+        ok("thanatos crimson KDE Plasma colours seeded (~/.config/kdeglobals)");
+    }
+}
+
 pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     link_dotfiles(repo, home)?;
     // bat loads custom themes (.config/bat/themes, linked just above) only from
@@ -690,6 +723,10 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     // `ensure_wallpapers`, so the owner's clone is present to copy the crimson
     // background from; one-time, so a later unpin sticks.
     seed_crimson_greeter(repo, home);
+
+    // Seed the thanatos crimson KDE Plasma colours, if Plasma is installed and
+    // has not written its own kdeglobals yet. One-time, like the greeter.
+    seed_plasma_theme(home);
 
     let h = home.to_path_buf();
 
@@ -1017,6 +1054,21 @@ mod tests {
             "the seeded greeter must carry the thanatos crimson primary"
         );
         assert!(CRIMSON_GREETER_THEME_CONF.contains("background=Assets/background.png"));
+    }
+
+    // The Plasma kdeglobals is compiled in and seeded on first deploy; nothing
+    // else checks it, so an emptied or recoloured file would theme every fresh
+    // Plasma session wrong with no error. 176,22,36 is #b01624, the thanatos
+    // crimson the greeter and focus-ring use too, and the dark base is Breeze
+    // Dark.
+    #[test]
+    fn the_shipped_plasma_kdeglobals_is_the_thanatos_scheme() {
+        assert!(!CRIMSON_KDEGLOBALS.trim().is_empty());
+        assert!(
+            CRIMSON_KDEGLOBALS.contains("AccentColor=176,22,36"),
+            "the seeded kdeglobals must carry the thanatos crimson accent"
+        );
+        assert!(CRIMSON_KDEGLOBALS.contains("ColorScheme=BreezeDark"));
     }
 
     #[test]
