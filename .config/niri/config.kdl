@@ -180,10 +180,12 @@ window-rule {
     default-window-height { fixed 700; }
 }
 
-// Armoury Crate tray dashboard (the ROG key toggles it): a panel, not a column.
+// Armoury Crate terminal app (the ROG key toggles it): a panel, not a column.
 window-rule {
-    match app-id="^python3$" title="^Armoury Crate$"
+    match app-id="^armoury-crate$"
     open-floating true
+    default-column-width { fixed 1100; }
+    default-window-height { fixed 720; }
 }
 
 // Floating terminal — spawned by `Mod+Shift+Return` (kitty --class=floating-term).
@@ -521,16 +523,16 @@ binds {
     XF86AudioMicMute      { spawn "wpctl" "set-mute"   "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
     XF86MonBrightnessUp   { spawn "brightnessctl" "set" "5%+"; }
     XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
-    // ROG / Armoury Crate key → toggle the Armoury Crate tray dashboard (the
-    // armoury-crate-linux tray app opens or closes its panel on SIGUSR2). Without
-    // that tray running it falls back to rog-control-center; `--windowed`
-    // forces a visible window (its config starts it hidden to tray).
+    // ROG / Armoury Crate key → open the Armoury Crate terminal app
+    // (foolish-dev/armoury-crate-linux) in a floating kitty, or close it if it
+    // is open. Without it installed it falls back to rog-control-center;
+    // `--windowed` forces a visible window (its config starts it hidden to tray).
     // If the button emits a different keysym, `wev` reveals it.
-    XF86Launch1           { spawn-sh "pkill -USR2 -f 'armoury-crate-linux/src/command_center\\.py$' || rog-control-center --windowed"; }
+    XF86Launch1           { spawn-sh "pkill -x armoury-crate || if [ -x ~/.cargo/bin/armoury-crate ]; then kitty --class=armoury-crate -e ~/.cargo/bin/armoury-crate; else rog-control-center --windowed; fi"; }
     // The 2025 Flow Z13's Armoury Crate button is KEY_PROG3 (XF86Launch3) —
     // the key z13ctl's daemon watches too, non-exclusively. Other ROG laptops
     // send KEY_PROG1 (XF86Launch1), so both carry the same action.
-    XF86Launch3           { spawn-sh "pkill -USR2 -f 'armoury-crate-linux/src/command_center\\.py$' || rog-control-center --windowed"; }
+    XF86Launch3           { spawn-sh "pkill -x armoury-crate || if [ -x ~/.cargo/bin/armoury-crate ]; then kitty --class=armoury-crate -e ~/.cargo/bin/armoury-crate; else rog-control-center --windowed; fi"; }
 
     // ── Lock / Power ──────────────────────────────────────────────────
     Mod+Escape           { spawn "noctalia" "msg" "session" "lock"; }

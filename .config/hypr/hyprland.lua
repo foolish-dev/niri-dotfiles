@@ -173,10 +173,10 @@ hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_
 hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
--- Toggles the Armoury Crate tray dashboard (SIGUSR2); rog-control-center without it.
-hl.bind("XF86Launch1",           hl.dsp.exec_cmd("pkill -USR2 -f 'armoury-crate-linux/src/command_center\\.py$' || rog-control-center --windowed"))
+-- Opens the Armoury Crate terminal app in a floating kitty, or closes it; rog-control-center without it.
+hl.bind("XF86Launch1",           hl.dsp.exec_cmd("pkill -x armoury-crate || if [ -x ~/.cargo/bin/armoury-crate ]; then kitty --class=armoury-crate -e ~/.cargo/bin/armoury-crate; else rog-control-center --windowed; fi"))
 -- The 2025 Flow Z13 sends KEY_PROG3 (XF86Launch3) for this button; other ROG laptops send Launch1.
-hl.bind("XF86Launch3",           hl.dsp.exec_cmd("pkill -USR2 -f 'armoury-crate-linux/src/command_center\\.py$' || rog-control-center --windowed"))
+hl.bind("XF86Launch3",           hl.dsp.exec_cmd("pkill -x armoury-crate || if [ -x ~/.cargo/bin/armoury-crate ]; then kitty --class=armoury-crate -e ~/.cargo/bin/armoury-crate; else rog-control-center --windowed; fi"))
 
 -- Lock / power
 hl.bind(mod .. " + Escape",  hl.dsp.exec_cmd("noctalia msg session lock"))
@@ -227,8 +227,8 @@ hl.window_rule({ name = "float-pavucontrol", match = { class = "^(pavucontrol)$"
 hl.window_rule({ name = "telia-float", match = { class = "^(telia-float)$" }, float = true, size = "900 700" })
 -- Floating terminal (Mod+Shift+Return): kitty --class=floating-term.
 hl.window_rule({ name = "floating-term", match = { class = "^(floating-term)$" }, float = true, size = "900 600" })
--- Armoury Crate tray dashboard (the ROG key toggles it): a panel, not a tile.
-hl.window_rule({ name = "armoury-crate-float", match = { class = "^(python3)$", title = "^(Armoury Crate)$" }, float = true })
+-- Armoury Crate terminal app (the ROG key toggles it): a panel, not a tile.
+hl.window_rule({ name = "armoury-crate-float", match = { class = "^(armoury-crate)$" }, float = true, size = "1100 720" })
 -- Burp Suite opens maximized.
 hl.window_rule({ name = "burp-maximize", match = { class = "^(burp-StartBurp)$" }, maximize = true })
 
