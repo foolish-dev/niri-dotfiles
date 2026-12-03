@@ -76,12 +76,14 @@ path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
 # `thanatos` theme -- a dark crimson palette -- to every file-based target
 # regardless of the wallpaper, and --reload repaints running kitty, tmux and
 # teleia. --no-niri leaves the focus-ring at its fixed crimson (config.kdl).
-wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --theme thanatos --no-niri --reload'
+# --no-sddm leaves the login screen alone: it is a root-locked, pinned crimson
+# greeter (see greeter.rs), so grogu must not try to repaint it every change.
+wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --theme thanatos --no-niri --no-sddm --reload'
 # Re-apply on every login. The file-based targets already hold the palette, but
 # the keyboard backlight is an asusd state that reverts to asusd's default
 # (rainbow) on boot -- so grogu must re-set its static thanatos colour each
 # start. `--theme thanatos` is wallpaper-independent, so this needs no path.
-started = '"$HOME/.cargo/bin/grogu" apply --theme thanatos --no-niri --reload'
+started = '"$HOME/.cargo/bin/grogu" apply --theme thanatos --no-niri --no-sddm --reload'
 
 [backdrop]
 # v4's blurred overview wallpaper, at v4's strengths. niri's layer rule for

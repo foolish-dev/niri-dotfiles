@@ -702,15 +702,17 @@ fn seed_plasma_theme(home: &Path) {
 /// has no Noctalia, so nothing would re-theme them on login and the asusd
 /// backlight would sit on its rainbow default. This XDG autostart entry runs
 /// the same `grogu apply --theme thanatos` on Plasma login; `OnlyShowIn=KDE`
-/// keeps it out of the niri session, which already has the hook. $HOME is
-/// expanded via `sh -c` because autostart launchers do not reliably expand it
-/// in Exec. (Plasma's own chrome is themed separately by the seeded kdeglobals.)
+/// keeps it out of the niri session, which already has the hook. `--no-sddm`
+/// leaves the root-locked, pinned crimson greeter alone (as the Noctalia hooks
+/// do). $HOME is expanded via `sh -c` because autostart launchers do not
+/// reliably expand it in Exec. (Plasma's own chrome is themed separately by the
+/// seeded kdeglobals.)
 const PLASMA_GROGU_AUTOSTART: &str = "\
 [Desktop Entry]
 Type=Application
 Name=grogu — thanatos crimson theme
 Comment=Apply the fixed thanatos crimson palette on login (a KDE Plasma session has no Noctalia hook to do it)
-Exec=sh -c 'exec \"$HOME/.cargo/bin/grogu\" apply --theme thanatos --no-niri'
+Exec=sh -c 'exec \"$HOME/.cargo/bin/grogu\" apply --theme thanatos --no-niri --no-sddm'
 OnlyShowIn=KDE;
 ";
 
@@ -1282,6 +1284,10 @@ mod tests {
         assert!(
             PLASMA_GROGU_AUTOSTART.contains("--no-niri"),
             "niri's focus-ring is owned by config.kdl, not grogu"
+        );
+        assert!(
+            PLASMA_GROGU_AUTOSTART.contains("--no-sddm"),
+            "the greeter is a root-locked, pinned crimson login screen -- leave it"
         );
         assert!(
             PLASMA_GROGU_AUTOSTART.contains("OnlyShowIn=KDE;"),
