@@ -19,8 +19,8 @@
 #   BASE=cachyos                       # set the Arch-based base dotctl targets:
 #                                      # arch | cachyos | derivative (default: detect).
 #                                      # cachyos adds the [cachyos] repo if missing.
-#   SESSIONS=niri,hyprland,plasma      # which sessions to install, comma-separated
-#                                      # (default: all three). Shared base installs anyway.
+#   SESSIONS=niri                      # session to install: niri | hyprland | plasma
+#                                      # (a comma list installs several; default: all).
 set -eu
 
 REPO="https://github.com/foolish-dev/thanatos-linux"
@@ -102,33 +102,30 @@ main() {
         say "base: $base (dotctl will configure its repos)"
     fi
 
-    # Optional session pick, asked up front. Chooses which of niri / Hyprland /
-    # KDE Plasma dotctl installs; the shared base (Noctalia, grogu, fuzzel, the
-    # configs) installs either way. SESSIONS=<comma list of niri,hyprland,plasma>
-    # selects non-interactively. Exported as DOTCTL_SESSIONS, which dotctl reads
+    # Optional session pick, asked up front: choose one of niri / Hyprland /
+    # KDE Plasma. The shared base (Noctalia, grogu, fuzzel, the configs) installs
+    # either way. SESSIONS=<name> selects non-interactively (a comma list still
+    # works for more than one). Exported as DOTCTL_SESSIONS, which dotctl reads
     # and remembers, so a later `dotctl all` keeps the same pick; leaving it
     # empty reuses that saved pick, or installs all three if none was saved.
     sessions="${SESSIONS:-}"
     if [ -z "$sessions" ] && [ "${NO_AUTO_INSTALL:-0}" != 1 ] && [ -r /dev/tty ]; then
-        printf '\nSelect the sessions to install (space/comma-separated, default: all):\n'
+        printf '\nSelect your session:\n'
         printf '  1) niri         scrolling tiling -- the default; Noctalia + grogu built around it\n'
         printf '  2) Hyprland     dynamic tiling, mirrors the niri keybinds\n'
         printf '  3) KDE Plasma   full desktop environment\n'
-        printf 'Choice [all]: '
+        printf 'Choice [1]: '
         sans=""
         read -r sans </dev/tty 2>/dev/null || sans=""
-        # Collect members by presence of each digit, so order is always
-        # niri,hyprland,plasma and no empty selection slips through; blank or
-        # all-invalid input leaves $sessions empty, which means "all three".
-        sel=""
-        case "$sans" in *1*) sel="$sel,niri" ;; esac
-        case "$sans" in *2*) sel="$sel,hyprland" ;; esac
-        case "$sans" in *3*) sel="$sel,plasma" ;; esac
-        sessions="${sel#,}"
+        case "$sans" in
+            2) sessions=hyprland ;;
+            3) sessions=plasma ;;
+            *) sessions=niri ;;
+        esac
     fi
     if [ -n "$sessions" ]; then
         export DOTCTL_SESSIONS="$sessions"
-        say "sessions: $sessions"
+        say "session: $sessions"
     fi
 
     # Optional kernel pick, asked up front and applied once dotctl is built. The
