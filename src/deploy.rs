@@ -715,10 +715,6 @@ Exec=sh -c 'exec \"$HOME/.cargo/bin/grogu\" apply --theme thanatos --no-niri --n
 OnlyShowIn=KDE;
 ";
 
-/// Seed [`PLASMA_GROGU_AUTOSTART`] when Plasma is installed, written once like
-/// the kdeglobals and greeter seeds: once present (or disabled by the user in
-/// System Settings, which rewrites it), dotctl leaves it alone. Best-effort:
-/// the Plasma session is optional, so a failure here must not fail the deploy.
 // Minimal btop.conf that selects grogu's theme. btop fills in the rest of its
 // defaults (and keeps color_theme) the first time it exits, so this only needs
 // the one setting plus theme_background so the themed surface colours show.
@@ -746,6 +742,10 @@ fn seed_btop_conf(home: &Path) {
     }
 }
 
+/// Seed [`PLASMA_GROGU_AUTOSTART`] when Plasma is installed, written once like
+/// the kdeglobals and greeter seeds: once present (or disabled by the user in
+/// System Settings, which rewrites it), dotctl leaves it alone. Best-effort:
+/// the Plasma session is optional, so a failure here must not fail the deploy.
 fn seed_plasma_grogu_autostart(home: &Path) {
     if !command_exists("plasmashell") {
         return;
