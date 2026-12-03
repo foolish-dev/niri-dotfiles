@@ -786,7 +786,7 @@ fn group_has_key(contents: &str, header: &str, key: &str) -> bool {
     false
 }
 
-/// Install the crimson skull launcher icon and point the Plasma launcher at it,
+/// Install the white skull launcher icon and point the Plasma launcher at it,
 /// so a Plasma Kickoff shows the thanatos skull like the Noctalia bar's glyph.
 /// The icon goes into the user icon theme (hicolor fallback) when Plasma is
 /// present; the launcher's `icon` key is set best-effort via kwriteconfig6, and
@@ -901,7 +901,7 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     // paints the terminals, Neovim, keyboard backlight, etc. on login too.
     seed_plasma_grogu_autostart(home);
 
-    // And the crimson skull on the Plasma launcher, to match the Noctalia bar.
+    // And the white skull on the Plasma launcher, to match the Noctalia bar.
     seed_plasma_launcher_skull(home);
 
     let h = home.to_path_buf();
