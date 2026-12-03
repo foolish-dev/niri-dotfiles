@@ -257,6 +257,26 @@ if rust-analyzer --version >/dev/null 2>&1; then
 else
   bad "rust-analyzer does not run -- teleia's Rust language server (run \`dotctl install\`)"
 fi
+# What the compositor binds launch. `dotctl install` treats each as optional (a
+# failed install only warns), so a missing one is a dead bind and a warning
+# here, not a failed check.
+BIND_TOOLS=(
+  "firefox|Mod+B"
+  "thunar|Mod+E"
+  "wireshark|Mod+Ctrl+W"
+  "msfconsole|Mod+Ctrl+M"
+  "burpsuite|Mod+Ctrl+B"
+  "nmap|Mod+Ctrl+N"
+  "zenity|sudo-askpass, the password dialog for sudo run by teleia's agent (Mod+T)"
+)
+for entry in "${BIND_TOOLS[@]}"; do
+  tool="${entry%%|*}"
+  if command -v "$tool" >/dev/null 2>&1; then
+    ok "$tool"
+  else
+    warn "$tool not installed -- ${entry#*|} does nothing (run \`dotctl install\`)"
+  fi
+done
 
 echo "==> HexStrike answers only loopback names"
 # The bind itself is verified where it matters, at every start, by

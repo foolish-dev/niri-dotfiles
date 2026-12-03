@@ -89,7 +89,8 @@ stub() {  # stub <name> <line>... -- a bash script in STUB_BIN
   { printf '#!%s\n' "$BASH_BIN"; printf '%s\n' "$@"; } >"$STUB_BIN/$name"
   chmod +x "$STUB_BIN/$name"
 }
-for t in npx github-mcp-server lazygit clangd delta fzf btop rg unzip; do stub "$t" 'exit 0'; done
+for t in npx github-mcp-server lazygit clangd delta fzf btop rg unzip \
+  firefox thunar wireshark msfconsole burpsuite nmap zenity; do stub "$t" 'exit 0'; done
 # `bat --list-themes` lists ~/.fake-bat-themes, one name per line.
 # shellcheck disable=SC2016
 stub bat \
@@ -140,7 +141,7 @@ stub grogu \
   'v=0.2.0; [[ -f "$HOME/.fake-grogu-version" ]] && v="$(<"$HOME/.fake-grogu-version")"' \
   'echo "grogu $v"'
 for t in npx github-mcp-server lazygit clangd delta fzf bat btop rg unzip rust-analyzer secret-tool pkgfile \
-  curl noctalia grogu; do
+  curl noctalia grogu firefox thunar wireshark msfconsole burpsuite nmap zenity; do
   ln -sf "$STUB_BIN/$t" "$NOSYSTEMD_BIN/$t"
 done
 
@@ -658,6 +659,17 @@ run_check
 expect_rc 1
 expect_out "FAIL lazygit not installed"
 expect_fail_count 1
+end_case
+
+start_case "a_missing_program_a_bind_launches_warns_without_failing"
+seed_repo
+seed_home
+seed_installed
+path_without nmap
+run_check
+expect_rc 0
+expect_out "WARN nmap not installed -- Mod+Ctrl+N does nothing"
+expect_no_out "FAIL"
 end_case
 
 start_case "a_rust_analyzer_proxy_without_its_component_fails"
