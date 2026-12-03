@@ -93,13 +93,13 @@ layout {
     // Alpha ~0.72 (b8) so they blend with the frosted-glass window opacity
     // rather than sitting on top as hard, fully-opaque lines.
     focus-ring {
-        width 2
+        width 1
         active-color "#b01624b8"
         inactive-color "#3a2328b8"
     }
 
     border {
-        width 2
+        width 1
         active-color "#b01624b8"
         inactive-color "#3a2328b8"
     }
