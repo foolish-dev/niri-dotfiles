@@ -178,11 +178,23 @@ const ASUS_PLATFORM_DEVICE: &str = "asus-nb-wmi";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum AsusPack {
     /// `asus-nb-wmi` is bound, so asusd has the device it drives and the
-    /// Armoury Crate key has something to open.
+    /// Armoury Crate key has something to open where armoury-crate, which a
+    /// Flow Z13 gets, is not installed.
     Install,
     /// No ASUS notebook WMI device. Skip it: asusd would exit with
     /// `MissingFunction` and the GUI would open onto nothing.
     Skip,
+}
+
+/// Whether this host is an ASUS ROG Flow Z13, from its DMI product name.
+///
+/// DMI here, where [`asus_pack`] refuses it, because the question differs.
+/// z13ctl (and armoury-crate, the panel in front of it) drives this one model
+/// family's fan, TDP and lighting controllers and nothing else, so "is this
+/// that laptop" is exactly what has to be true. The product name reads
+/// `ROG Flow Z13 GZ302EA_GZ302EA` on the 2025 model.
+pub(crate) fn is_flow_z13(product_name: &str) -> bool {
+    product_name.contains("Flow Z13")
 }
 
 /// Decide from the platform bus alone.
@@ -419,6 +431,13 @@ mod tests {
             asus_pack(&platform_bus(&GZ302EA_PLATFORM_BUS)),
             AsusPack::Install
         );
+    }
+
+    #[test]
+    fn only_a_flow_z13_gets_z13ctl() {
+        assert!(is_flow_z13("ROG Flow Z13 GZ302EA_GZ302EA\n"));
+        assert!(!is_flow_z13("ROG Zephyrus G14 GA403UV_GA403UV"));
+        assert!(!is_flow_z13(""));
     }
 
     #[test]

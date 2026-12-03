@@ -2,8 +2,8 @@ use crate::distro::{
     chaotic_aur_policy, setup_blackarch, setup_cachyos_repo, setup_chaotic_aur, ChaoticAur, Distro,
 };
 use crate::hardware::{
-    amdxdna_memlock_conf, asus_pack, memlock_user, npu_pack, pci_devices, platform_devices,
-    AsusPack, NpuPack,
+    amdxdna_memlock_conf, asus_pack, is_flow_z13, memlock_user, npu_pack, pci_devices,
+    platform_devices, AsusPack, NpuPack,
 };
 use crate::hexstrike::setup_hexstrike;
 use crate::login::{setup_noctalia_login, CURSOR_THEME_PKG};
@@ -579,9 +579,10 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // then starts.
     ensure_aur_pkg(helper, "iio-niri", "iio-niri")?;
     ensure_aur_pkg(helper, "wvkbd", "wvkbd")?;
-    // The Armoury Crate key (XF86Launch1) is bound to `rog-control-center` in
-    // config.kdl and nothing installed it — missing from PATH here too, so that
-    // key has never done anything.
+    // The Armoury Crate key (XF86Launch1/3) falls back to `rog-control-center`
+    // in config.kdl where armoury-crate (below) is not installed, and nothing
+    // installed it — missing from PATH here too, so on any ASUS laptop but the
+    // Flow Z13 that key would do nothing.
     //
     // Gated on the ASUS platform device, because it was not: this pulls in
     // `asusctl`, an ASUS vendor daemon that the package's own udev rule starts
@@ -604,6 +605,28 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
             "No ASUS notebook WMI platform device on this host — skipping rog-control-center \
              and the asusctl daemon it depends on (the XF86Launch1 bind stays dead)",
         ),
+    }
+    // On a Flow Z13 the Armoury Crate key opens armoury-crate, our terminal
+    // panel over z13ctl, and grogu sets the lightbar through z13ctl because
+    // asusd reports that bar as unsupported. Both were on the author's machine
+    // by hand only: a fresh install got a key that fell back to
+    // rog-control-center and a lightbar that never followed the wallpaper.
+    // z13ctl-bin's own install script runs `z13ctl setup` and enables its user
+    // units, so installing the package is all there is to do.
+    let product = std::fs::read_to_string("/sys/class/dmi/id/product_name").unwrap_or_default();
+    if is_flow_z13(&product) {
+        ensure_aur_pkg(
+            helper,
+            "z13ctl (Flow Z13 power, fan and lighting control)",
+            "z13ctl-bin",
+        )?;
+        ensure_cargo_git(
+            "armoury-crate (terminal control panel for the Flow Z13)",
+            "armoury-crate",
+            "https://github.com/foolish-dev/armoury-crate-linux",
+            "the Armoury Crate key opens rog-control-center instead until you rerun `dotctl install`",
+            None,
+        );
     }
 
     // BlackArch (2800+ offensive-security tools, paired with HexStrike AI)
