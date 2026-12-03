@@ -152,7 +152,12 @@ const BUILT_FROM: u64 = {
         SELF_SOURCE[18],
         include_bytes!("../assets/plasma/kdeglobals"),
     );
-    fingerprint_file(h, SELF_SOURCE[19], include_bytes!("greeter.rs"))
+    let h = fingerprint_file(h, SELF_SOURCE[19], include_bytes!("greeter.rs"));
+    fingerprint_file(
+        h,
+        SELF_SOURCE[20],
+        include_bytes!("../assets/thanatos-skull.svg"),
+    )
 };
 
 /// Set on the rebuilt dotctl that [`rebuild_and_reexec`] starts, so a binary

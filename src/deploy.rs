@@ -739,6 +739,125 @@ fn seed_plasma_grogu_autostart(home: &Path) {
     }
 }
 
+const SKULL_ICON_SVG: &str = include_str!("../assets/thanatos-skull.svg");
+
+/// Find the first application-launcher applet in a Plasma `appletsrc`, returning
+/// its (containment id, applet id). Matches the three stock launchers. An
+/// applet's own group header is exactly `[Containments][C][Applets][A]` (four
+/// bracket segments); its `plugin=` line follows before any sub-group, so the
+/// id tracked when that line is reached is the launcher's.
+fn find_launcher_applet(appletsrc: &str) -> Option<(String, String)> {
+    const LAUNCHERS: [&str; 3] = [
+        "org.kde.plasma.kickoff",
+        "org.kde.plasma.kicker",
+        "org.kde.plasma.kickerdash",
+    ];
+    let mut current: Option<(String, String)> = None;
+    for line in appletsrc.lines() {
+        let line = line.trim();
+        if let Some(inner) = line.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
+            let parts: Vec<&str> = inner.split("][").collect();
+            current = if parts.len() == 4 && parts[0] == "Containments" && parts[2] == "Applets" {
+                Some((parts[1].to_string(), parts[3].to_string()))
+            } else {
+                None
+            };
+        } else if let Some(plugin) = line.strip_prefix("plugin=") {
+            if LAUNCHERS.contains(&plugin) {
+                return current;
+            }
+        }
+    }
+    None
+}
+
+/// True if `header`'s group already defines `key` in `contents` -- used so a
+/// launcher icon the user set themselves is never overwritten.
+fn group_has_key(contents: &str, header: &str, key: &str) -> bool {
+    let mut in_group = false;
+    for line in contents.lines() {
+        let line = line.trim();
+        if line.starts_with('[') && line.ends_with(']') {
+            in_group = line == header;
+        } else if in_group && line.split('=').next() == Some(key) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Install the crimson skull launcher icon and point the Plasma launcher at it,
+/// so a Plasma Kickoff shows the thanatos skull like the Noctalia bar's glyph.
+/// The icon goes into the user icon theme (hicolor fallback) when Plasma is
+/// present; the launcher's `icon` key is set best-effort via kwriteconfig6, and
+/// only when the user has not set one of their own. Setting it needs the panel
+/// to already exist (after a first Plasma login), so on a brand-new profile the
+/// icon is installed now and the key is set on a later deploy once the panel is
+/// there. Best-effort: never fails the deploy.
+fn seed_plasma_launcher_skull(home: &Path) {
+    if !command_exists("plasmashell") {
+        return;
+    }
+    let icon = home.join(".local/share/icons/hicolor/scalable/apps/thanatos-skull.svg");
+    if !icon.exists() {
+        if let Some(parent) = icon.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        if let Err(e) = fs::write(&icon, SKULL_ICON_SVG) {
+            warn(&format!(
+                "could not install the skull launcher icon ({}): {e}",
+                icon.display()
+            ));
+            return;
+        }
+        ok("thanatos skull launcher icon installed (~/.local/share/icons/hicolor/scalable/apps/thanatos-skull.svg)");
+    }
+
+    if !command_exists("kwriteconfig6") {
+        return;
+    }
+    let appletsrc = home.join(".config/plasma-org.kde.plasma.desktop-appletsrc");
+    let Ok(contents) = fs::read_to_string(&appletsrc) else {
+        return; // no panel yet -- the key is set on a later deploy once it exists
+    };
+    let Some((cont, applet)) = find_launcher_applet(&contents) else {
+        return;
+    };
+    let general = format!("[Containments][{cont}][Applets][{applet}][Configuration][General]");
+    if group_has_key(&contents, &general, "icon") {
+        return; // the user (or Plasma) already chose a launcher icon -- keep it
+    }
+    let status = Command::new("kwriteconfig6")
+        .args([
+            "--file",
+            "plasma-org.kde.plasma.desktop-appletsrc",
+            "--group",
+            "Containments",
+            "--group",
+            &cont,
+            "--group",
+            "Applets",
+            "--group",
+            &applet,
+            "--group",
+            "Configuration",
+            "--group",
+            "General",
+            "--key",
+            "icon",
+            "thanatos-skull",
+        ])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+    match status {
+        Ok(s) if s.success() => {
+            ok("Plasma launcher icon set to the thanatos skull (restart plasmashell to see it)")
+        }
+        _ => warn("could not set the Plasma launcher icon (kwriteconfig6 failed)"),
+    }
+}
+
 pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     link_dotfiles(repo, home)?;
     // bat loads custom themes (.config/bat/themes, linked just above) only from
@@ -781,6 +900,9 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     // And the grogu autostart, so a Plasma session (which has no Noctalia hook)
     // paints the terminals, Neovim, keyboard backlight, etc. on login too.
     seed_plasma_grogu_autostart(home);
+
+    // And the crimson skull on the Plasma launcher, to match the Noctalia bar.
+    seed_plasma_launcher_skull(home);
 
     let h = home.to_path_buf();
 
@@ -1167,6 +1289,59 @@ mod tests {
         );
         // $HOME is expanded via a shell: autostart Exec does not do it reliably.
         assert!(PLASMA_GROGU_AUTOSTART.contains("sh -c"));
+    }
+
+    const SAMPLE_APPLETSRC: &str = "\
+[Containments][2]
+immutability=1
+plugin=org.kde.panel
+
+[Containments][2][Applets][3]
+immutability=1
+plugin=org.kde.plasma.kickoff
+
+[Containments][2][Applets][3][Configuration][General]
+favoritesPortedToKAstats=true
+
+[Containments][2][Applets][5]
+plugin=org.kde.plasma.icontasks
+";
+
+    #[test]
+    fn find_launcher_applet_locates_the_kickoff_ids() {
+        assert_eq!(
+            find_launcher_applet(SAMPLE_APPLETSRC),
+            Some(("2".to_string(), "3".to_string()))
+        );
+        // No launcher present -> None (so a panel without one is left alone).
+        assert_eq!(
+            find_launcher_applet(
+                "[Containments][2][Applets][5]\nplugin=org.kde.plasma.icontasks\n"
+            ),
+            None
+        );
+        // A kicker/kickerdash launcher is matched too.
+        assert_eq!(
+            find_launcher_applet(
+                "[Containments][1][Applets][9]\nplugin=org.kde.plasma.kickerdash\n"
+            ),
+            Some(("1".to_string(), "9".to_string()))
+        );
+    }
+
+    #[test]
+    fn group_has_key_respects_a_user_set_icon() {
+        let general = "[Containments][2][Applets][3][Configuration][General]";
+        // The sample has no icon -> dotctl may set the skull.
+        assert!(!group_has_key(SAMPLE_APPLETSRC, general, "icon"));
+        // With a user icon present -> left untouched.
+        let with_icon = SAMPLE_APPLETSRC.replace(
+            "favoritesPortedToKAstats=true",
+            "favoritesPortedToKAstats=true\nicon=my-own-icon",
+        );
+        assert!(group_has_key(&with_icon, general, "icon"));
+        // The key must belong to the named group, not a different one.
+        assert!(!group_has_key(SAMPLE_APPLETSRC, general, "plugin"));
     }
 
     #[test]
