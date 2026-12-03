@@ -247,15 +247,15 @@ type Version = (u32, u32, u32);
 /// writes only v4's files, and its first step fails without v4's settings.json,
 /// taking every other theme target down with it). 0.2.1 adds a busy_timeout on
 /// teleia's sqlite so a wallpaper repaint can't abort when teleia is mid-write.
-/// 0.3.11 adds the `thanatos` theme, which the KDE Plasma autostart drives via
-/// `grogu apply --theme thanatos` to pin Plasma to the fixed crimson (the
-/// Noctalia hooks instead extract from the wallpaper); an older binary would
-/// error "unknown theme 'thanatos'" and leave Plasma unthemed. 0.3.12 makes
-/// grogu skip a read-only greeter calmly: the Noctalia hooks run `grogu apply
-/// --extract` with no `--no-sddm`, so on the default pinned (root-locked)
-/// greeter grogu would otherwise nag `sudo chmod 666 ...` on every wallpaper
-/// change -- the floor is raised to 0.3.12 so dotctl force-rebuilds any older
-/// binary. (0.3.9 had added `apply --only` for `dotctl greeter`, still present.)
+/// 0.3.11 adds the `thanatos` theme, which both the Noctalia hooks and the KDE
+/// Plasma autostart drive via `grogu apply --theme thanatos` to pin the desktop
+/// to the fixed crimson regardless of the wallpaper; an older binary would
+/// error "unknown theme 'thanatos'" and leave it unthemed. 0.3.12 makes grogu
+/// skip a read-only greeter calmly: the Noctalia hooks run with no `--no-sddm`,
+/// so on the default pinned (root-locked) greeter grogu would otherwise nag
+/// `sudo chmod 666 ...` on every wallpaper change -- the floor is raised to
+/// 0.3.12 so dotctl force-rebuilds any older binary. (0.3.9 had added `apply
+/// --only` for `dotctl greeter`, still present.)
 pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 12);
 
 /// The version `<bin> --version` reports, or None when it will not say.
