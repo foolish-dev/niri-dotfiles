@@ -96,6 +96,7 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 ### `dotctl install`
 
 - **Repos:** BlackArch everywhere, plus Chaotic AUR on non-CachyOS hosts (both idempotent), and an AUR helper: `yay` from `[cachyos]` on CachyOS, from Chaotic AUR on Arch, or whichever of `yay`/`paru` is already present.
+- **Quick-launch tools:** Wireshark, Metasploit and Burp Suite, the three the Mod+Ctrl+W / M / B binds start (Burp Suite from BlackArch; each optional, a failure only warns). Mod+Ctrl+A's LM Studio is not installed: it is a proprietary AUR package, `lmstudio-bin`.
 - **Base desktop** (`pacman -S`): niri, fuzzel and kitty, Firefox and Thunar (the Mod+B and Mod+E binds), plus what `config.kdl` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, zsh, starship, pkgfile (with its daily database timer), the JetBrainsMono Nerd font, and the Qt 5/6 Wayland plugins `QT_QPA_PLATFORM` asks for.
 - **Tools:** tmux, fastfetch, neovim, lazygit, fwupd, `noctalia` (v5, from Arch `extra`), and what the configs call with no fallback: `git-delta`, `fzf`, `bat`, `btop`, `ripgrep`, `unzip`.
 - **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.3.18 (the floor the `thanatos` theme, the calm skip of the root-locked greeter and the btop theme need) is rebuilt.

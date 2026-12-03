@@ -614,6 +614,31 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         ));
     }
 
+    // The three tools the "Cybersecurity Quick-Launch" binds start (Mod+Ctrl+W,
+    // B and M in both compositor configs). Nothing installed them, so on a
+    // fresh box those binds did nothing. After the BlackArch step because that
+    // is the only repo carrying burpsuite; the other two are in [extra].
+    // Optional: none of them is worth aborting the install over. (Mod+Ctrl+A's
+    // LM Studio is left to the user: a proprietary AUR package.)
+    optional_pacman(
+        "Wireshark",
+        "wireshark",
+        &["wireshark-qt"],
+        "Mod+Ctrl+W opens a terminal that closes again",
+    );
+    optional_pacman(
+        "Metasploit",
+        "msfconsole",
+        &["metasploit"],
+        "Mod+Ctrl+M opens a terminal that closes again",
+    );
+    optional_pacman(
+        "Burp Suite",
+        "burpsuite",
+        &["burpsuite"],
+        "Mod+Ctrl+B opens nothing",
+    );
+
     // grogu
     ensure_cargo_git(
         "grogu (wallpaper-driven theme propagator)",
