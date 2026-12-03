@@ -458,12 +458,6 @@ while IFS= read -r -d '' f; do
     assets/sddm/*)
       # The noctalia SDDM theme.conf is sectionless key=value (see ini_flat).
       check ini_flat "$f" ;;
-    .config/hypr/*)
-      # hyprland.conf is Hyprland's own format (not INI), and there is no
-      # offline validator without Hyprland itself — which CI does not install.
-      # The live session catches a bad config on login, as niri's config.kdl
-      # does; this is a genuine no-parser case, not a missing tool.
-      skip "$f" "Hyprland config format; no offline parser (needs Hyprland)" ;;
     *)
       # gtk-3.0/gtk-4.0 settings.ini, qt5ct/qt6ct .conf and fuzzel.ini are all
       # section-and-key INI, and all five parse under configparser (checked).

@@ -104,7 +104,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // it silently never installed.
     ensure_pacman("niri", "niri", &["niri"])?;
     // Hyprland — an alternative compositor to niri. The greeter auto-discovers
-    // its wayland-session, and .config/hypr/hyprland.conf mirrors the niri
+    // its wayland-session, and .config/hypr/hyprland.lua mirrors the niri
     // keybinds + Noctalia setup. Optional: niri is the primary, so a missing
     // Hyprland must not abort the install.
     optional_pacman(
@@ -114,7 +114,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         "the Hyprland session (.config/hypr) will be unavailable",
     );
     // grim + slurp — screenshots for the Hyprland session (niri has a built-in;
-    // hyprland.conf binds Print to grim/slurp).
+    // hyprland.lua binds Print to grim/slurp).
     optional_pacman(
         "grim",
         "grim",

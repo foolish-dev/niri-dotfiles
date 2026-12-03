@@ -1,0 +1,231 @@
+-- =============================================================================
+-- Hyprland Lua Config -- Arch/CachyOS / Noctalia Shell / Cybersecurity
+-- ~/.config/hypr/hyprland.lua
+--
+-- A Hyprland alternative to the niri session (.config/niri/config.kdl): same
+-- keybinds, apps, environment and Noctalia integration. Hyprland 0.57 switched
+-- to a Lua config and dropped the old hyprland.conf format, so this is Lua.
+-- Pick "Hyprland" at the greeter.
+--
+-- Not ported (niri-specific): scrollable columns (dwindle here), niri's
+-- per-window xray blur (global in `decoration` here), and grogu's
+-- wallpaper-driven focus-ring (grogu themes niri, not Hyprland -- the border
+-- here is the static thanatos crimson). Docs: https://wiki.hypr.land/configuring/
+-- =============================================================================
+
+-- Monitors: auto-detect. Adjust per hardware, e.g.:
+--   hl.monitor({ output = "eDP-1", mode = "2560x1600@180", position = "0x0", scale = "1.333" })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
+-- Environment ---------------------------------------------------------------
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
+hl.env("GDK_BACKEND", "wayland")
+hl.env("GTK_THEME", "adw-gtk3-dark")
+-- Default terminal for apps honouring $TERMINAL; xdg-terminal-exec uses
+-- ~/.config/xdg-terminals.list.
+hl.env("TERMINAL", "ghostty")
+hl.env("MOZ_ENABLE_WAYLAND", "1")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
+hl.env("SDL_VIDEODRIVER", "wayland,x11")
+hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")
+hl.env("XCURSOR_THEME", "Bibata-Modern-DarkRed")
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_THEME", "Bibata-Modern-DarkRed")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("GTK_IM_MODULE", "simple")
+
+-- Autostart -----------------------------------------------------------------
+-- Hyprland has built-in XWayland, so there is no xwayland-satellite (unlike niri).
+hl.on("hyprland.start", function()
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE")
+    hl.exec_cmd("noctalia")
+    hl.exec_cmd("wl-paste --watch cliphist store")
+    hl.exec_cmd("wl-clip-persist --clipboard regular")
+end)
+
+-- Look and feel + input -----------------------------------------------------
+hl.config({
+    general = {
+        gaps_in  = 7,
+        gaps_out = 14,
+        -- niri runs borderless; Hyprland's tiling needs a focus cue, so a 1px
+        -- thanatos-crimson active border instead of none.
+        border_size = 1,
+        col = {
+            active_border   = "rgba(b01624ff)",
+            inactive_border = "rgba(00000000)",
+        },
+        resize_on_border = true,
+        layout = "dwindle",
+    },
+    decoration = {
+        rounding = 14,
+        -- Translucent + frosted, like the niri session. firefox is forced
+        -- opaque in the window rules. xray samples the wallpaper (cheap).
+        active_opacity   = 0.72,
+        inactive_opacity = 0.72,
+        shadow = { enabled = true, range = 24, render_power = 3, color = 0xaa000000 },
+        blur   = { enabled = true, size = 8, passes = 3, xray = true },
+    },
+    dwindle = {
+        preserve_split = true,
+    },
+    misc = {
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        focus_on_activate = true,
+    },
+    input = {
+        kb_layout = "gb",
+        repeat_delay = 300,
+        repeat_rate = 50,
+        follow_mouse = 1,
+        accel_profile = "flat",
+        sensitivity = 0,
+        touchpad = {
+            natural_scroll = true,
+            tap_to_click = true,
+            disable_while_typing = true,
+        },
+    },
+    cursor = {
+        no_hardware_cursors = false,
+    },
+    animations = {
+        enabled = true,
+    },
+})
+
+-- Keybinds ------------------------------------------------------------------
+local mod = "SUPER"
+
+-- Core
+hl.bind(mod .. " + Return",         hl.dsp.exec_cmd("ghostty"))
+hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("ghostty --class=floating-term"))
+hl.bind(mod .. " + D",              hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
+hl.bind(mod .. " + Space",          hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
+hl.bind(mod .. " + Q",              hl.dsp.window.close())
+hl.bind(mod .. " + SHIFT + E",      hl.dsp.exit())
+hl.bind(mod .. " + SHIFT + C",      hl.dsp.exec_cmd("hyprctl reload"))
+
+-- Window focus (H/J/K/L + arrows)
+hl.bind(mod .. " + H",     hl.dsp.focus({ direction = "left" }))
+hl.bind(mod .. " + L",     hl.dsp.focus({ direction = "right" }))
+hl.bind(mod .. " + J",     hl.dsp.focus({ direction = "down" }))
+hl.bind(mod .. " + K",     hl.dsp.focus({ direction = "up" }))
+hl.bind(mod .. " + left",  hl.dsp.focus({ direction = "left" }))
+hl.bind(mod .. " + right", hl.dsp.focus({ direction = "right" }))
+hl.bind(mod .. " + down",  hl.dsp.focus({ direction = "down" }))
+hl.bind(mod .. " + up",    hl.dsp.focus({ direction = "up" }))
+
+-- Mod + scroll -> switch workspace (niri scrolled columns; Hyprland workspaces)
+hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(mod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+
+-- Window movement (directional, via hyprctl dispatch)
+hl.bind(mod .. " + SHIFT + H",     hl.dsp.exec_cmd("hyprctl dispatch movewindow l"))
+hl.bind(mod .. " + SHIFT + L",     hl.dsp.exec_cmd("hyprctl dispatch movewindow r"))
+hl.bind(mod .. " + SHIFT + J",     hl.dsp.exec_cmd("hyprctl dispatch movewindow d"))
+hl.bind(mod .. " + SHIFT + K",     hl.dsp.exec_cmd("hyprctl dispatch movewindow u"))
+hl.bind(mod .. " + SHIFT + left",  hl.dsp.exec_cmd("hyprctl dispatch movewindow l"))
+hl.bind(mod .. " + SHIFT + right", hl.dsp.exec_cmd("hyprctl dispatch movewindow r"))
+hl.bind(mod .. " + SHIFT + down",  hl.dsp.exec_cmd("hyprctl dispatch movewindow d"))
+hl.bind(mod .. " + SHIFT + up",    hl.dsp.exec_cmd("hyprctl dispatch movewindow u"))
+
+-- Size + fullscreen/maximize
+hl.bind(mod .. " + minus",         hl.dsp.exec_cmd("hyprctl dispatch resizeactive -10% 0"))
+hl.bind(mod .. " + equal",         hl.dsp.exec_cmd("hyprctl dispatch resizeactive 10% 0"))
+hl.bind(mod .. " + SHIFT + minus", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 -10%"))
+hl.bind(mod .. " + SHIFT + equal", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 10%"))
+hl.bind(mod .. " + F",             hl.dsp.exec_cmd("hyprctl dispatch fullscreen 1"))
+hl.bind(mod .. " + SHIFT + F",     hl.dsp.exec_cmd("hyprctl dispatch fullscreen 0"))
+
+-- Grouping (niri consume/expel ~ Hyprland groups)
+hl.bind(mod .. " + bracketleft",  hl.dsp.exec_cmd("hyprctl dispatch togglegroup"))
+hl.bind(mod .. " + bracketright", hl.dsp.exec_cmd("hyprctl dispatch changegroupactive"))
+
+-- Workspaces 1-9 (focus + move-to)
+for i = 1, 9 do
+    hl.bind(mod .. " + " .. i,         hl.dsp.focus({ workspace = i }))
+    hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+end
+hl.bind(mod .. " + Tab", hl.dsp.focus({ workspace = "previous" }))
+
+-- Monitors
+hl.bind(mod .. " + CTRL + H",         hl.dsp.exec_cmd("hyprctl dispatch focusmonitor l"))
+hl.bind(mod .. " + CTRL + L",         hl.dsp.exec_cmd("hyprctl dispatch focusmonitor r"))
+hl.bind(mod .. " + SHIFT + CTRL + H", hl.dsp.exec_cmd("hyprctl dispatch movewindow mon:l"))
+hl.bind(mod .. " + SHIFT + CTRL + L", hl.dsp.exec_cmd("hyprctl dispatch movewindow mon:r"))
+
+-- Screenshots (grim + slurp; filename matches the niri session's)
+hl.bind("Print",             hl.dsp.exec_cmd([[grim -g "$(slurp)" "$HOME/Pictures/Screenshots/Screenshot-$(date +%Y-%m-%d-%H-%M-%S).png"]]))
+hl.bind(mod .. " + Print",         hl.dsp.exec_cmd([[grim "$HOME/Pictures/Screenshots/Screenshot-$(date +%Y-%m-%d-%H-%M-%S).png"]]))
+hl.bind(mod .. " + SHIFT + Print", hl.dsp.exec_cmd([[grim -g "$(slurp)" "$HOME/Pictures/Screenshots/Screenshot-$(date +%Y-%m-%d-%H-%M-%S).png"]]))
+
+-- Media + brightness keys (work while locked / repeat)
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"),    { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),    { locked = true, repeating = true })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),   { locked = true })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86Launch1",           hl.dsp.exec_cmd("rog-control-center --windowed"))
+
+-- Lock / power
+hl.bind(mod .. " + Escape",  hl.dsp.exec_cmd("noctalia msg session lock"))
+hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprctl dispatch dpms off"))
+
+-- Clipboard history picker (fuzzel over cliphist)
+hl.bind(mod .. " + V", hl.dsp.exec_cmd([[sh -c 'f=$HOME/.cache/grogu/fuzzel.ini; [ -f "$f" ] || f=$HOME/.config/fuzzel/fuzzel.ini; cliphist list | fuzzel --config "$f" -d | cliphist decode | wl-copy']]))
+
+-- Applications
+hl.bind(mod .. " + B", hl.dsp.exec_cmd("firefox"))
+hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"))
+hl.bind(mod .. " + N", hl.dsp.exec_cmd("ghostty -e nvim"))
+-- Telia (TUI coding agent) in a floating ghostty; SUDO_ASKPASS lets its agent
+-- run sudo without a tty (see the niri config for the full rationale).
+hl.bind(mod .. " + T", hl.dsp.exec_cmd([[ghostty --class=telia-float -e sh -c 'SUDO_ASKPASS=$HOME/.local/bin/sudo-askpass exec teleia']]))
+
+-- Cybersecurity quick-launch
+hl.bind(mod .. " + CTRL + W", hl.dsp.exec_cmd("ghostty --class=wireshark-term -e sudo wireshark"))
+hl.bind(mod .. " + CTRL + B", hl.dsp.exec_cmd("burpsuite"))
+hl.bind(mod .. " + CTRL + M", hl.dsp.exec_cmd("ghostty --class=metasploit -e msfconsole"))
+hl.bind(mod .. " + CTRL + N", hl.dsp.exec_cmd([[ghostty --class=nmap-term -e sh -c "echo '--- nmap ready ---' && zsh"]]))
+hl.bind(mod .. " + CTRL + T", hl.dsp.exec_cmd("ghostty --class=htop-term -e btop"))
+
+-- AI / local LLM
+hl.bind(mod .. " + CTRL + A", hl.dsp.exec_cmd("lm-studio"))
+
+-- On-screen keyboard (convertible/tablet)
+hl.bind(mod .. " + O", hl.dsp.exec_cmd("sh -c 'pkill -x wvkbd-mobintl || wvkbd-mobintl'"))
+
+-- Noctalia shell toggles
+hl.bind(mod .. " + S",         hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"))
+hl.bind(mod .. " + comma",     hl.dsp.exec_cmd("noctalia msg settings-toggle"))
+hl.bind(mod .. " + W",         hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
+hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("noctalia msg panel-toggle noctalia/mpvpaper:picker"))
+hl.bind(mod .. " + R",         hl.dsp.exec_cmd("noctalia msg wallpaper-random"))
+
+-- Mouse drag to move/resize floating windows
+hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Window rules --------------------------------------------------------------
+-- firefox opaque (overrides the global 0.72 so page content renders cleanly).
+hl.window_rule({ name = "firefox-opaque", match = { class = "^(firefox)$" }, opacity = "1.0 override" })
+-- Float + size utility windows.
+hl.window_rule({ name = "float-gnome-utils", match = { class = "^(org\\.gnome\\.(Calculator|Calendar|clocks))$" }, float = true, size = "400 500" })
+hl.window_rule({ name = "float-pavucontrol", match = { class = "^(pavucontrol)$" }, float = true, size = "500 600" })
+-- Telia floating panel (Mod+T): ghostty --class=telia-float -e teleia.
+hl.window_rule({ name = "telia-float", match = { class = "^(telia-float)$" }, float = true, size = "900 700" })
+-- Burp Suite opens maximized.
+hl.window_rule({ name = "burp-maximize", match = { class = "^(burp-StartBurp)$" }, maximize = true })
+
+-- Layer rules (Noctalia shell) ----------------------------------------------
+-- Frost the launcher + noctalia overlay surfaces; ignore_alpha keeps the blur
+-- out of fully-transparent pixels (rounded corners, gaps).
+hl.layer_rule({ name = "launcher-blur", match = { namespace = "launcher" }, blur = true })
+hl.layer_rule({ name = "noctalia-blur", match = { namespace = "^(noctalia-.*)$" }, blur = true, ignore_alpha = 0 })
