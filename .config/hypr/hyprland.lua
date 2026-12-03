@@ -140,8 +140,8 @@ hl.bind(mod .. " + minus",         hl.dsp.exec_cmd("hyprctl dispatch resizeactiv
 hl.bind(mod .. " + equal",         hl.dsp.exec_cmd("hyprctl dispatch resizeactive 10% 0"))
 hl.bind(mod .. " + SHIFT + minus", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 -10%"))
 hl.bind(mod .. " + SHIFT + equal", hl.dsp.exec_cmd("hyprctl dispatch resizeactive 0 10%"))
-hl.bind(mod .. " + F",             hl.dsp.exec_cmd("hyprctl dispatch fullscreen 0")) -- 0 = true fullscreen
-hl.bind(mod .. " + SHIFT + F",     hl.dsp.exec_cmd("hyprctl dispatch fullscreen 1")) -- 1 = maximize
+hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind(mod .. " + SHIFT + F",     hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Grouping (niri consume/expel ~ Hyprland groups)
 hl.bind(mod .. " + bracketleft",  hl.dsp.exec_cmd("hyprctl dispatch togglegroup"))
