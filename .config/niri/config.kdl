@@ -87,10 +87,11 @@ layout {
         proportion 0.5
     }
 
-    // Highlight the focused window in thanatos crimson. Fixed brand colour,
-    // not wallpaper-driven (grogu themes terminals/nvim/etc., never the ring).
-    // Alpha ~0.72 (b8) so the ring blends with the frosted-glass window opacity
-    // rather than sitting on top as a hard, fully-opaque line.
+    // Highlight the focused window in thanatos crimson, on BOTH the focus-ring
+    // (out in the gap) and the border (at the window edge). Fixed brand colour,
+    // not wallpaper-driven (grogu themes terminals/nvim/etc., never these).
+    // Alpha ~0.72 (b8) so they blend with the frosted-glass window opacity
+    // rather than sitting on top as hard, fully-opaque lines.
     focus-ring {
         width 2
         active-color "#b01624b8"
@@ -98,7 +99,9 @@ layout {
     }
 
     border {
-        off
+        width 2
+        active-color "#b01624b8"
+        inactive-color "#3a2328b8"
     }
 
     // Deeper, softer drop shadow for the floating-glass aesthetic.
