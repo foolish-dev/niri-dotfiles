@@ -40,6 +40,8 @@
 
 # niri — grogu writes the focus-ring/palette fragment at runtime
 .config/niri/grogu.kdl
+# Hyprland — likewise, the active border colour
+.config/hypr/grogu.lua
 
 # opencode — vendored fork (git submodule upstream) + node deps, not dotfiles
 .config/opencode/heimdall_opencode/

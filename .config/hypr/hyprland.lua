@@ -8,9 +8,9 @@
 -- Pick "Hyprland" at the greeter.
 --
 -- Not ported (niri-specific): scrollable columns (dwindle here), niri's
--- per-window xray blur (global in `decoration` here), and grogu's
--- wallpaper-driven focus-ring (grogu themes niri, not Hyprland -- the border
--- here is the static thanatos crimson). Docs: https://wiki.hypr.land/configuring/
+-- per-window xray blur (global in `decoration` here). The active border
+-- follows the wallpaper as niri's focus ring does: grogu writes its colour to
+-- grogu.lua, loaded below. Docs: https://wiki.hypr.land/configuring/
 -- =============================================================================
 
 -- Monitors: auto-detect. Adjust per hardware, e.g.:
@@ -51,8 +51,9 @@ hl.config({
     general = {
         gaps_in  = 7,
         gaps_out = 14,
-        -- niri runs borderless; Hyprland's tiling needs a focus cue, so a 1px
-        -- thanatos-crimson active border instead of none.
+        -- Hyprland's tiling needs a focus cue, so a 1px active border. This
+        -- crimson is the fallback until grogu has run; grogu.lua (loaded after
+        -- this block) replaces it with the wallpaper's accent.
         border_size = 1,
         col = {
             active_border   = "rgba(b01624ff)",
@@ -98,6 +99,12 @@ hl.config({
         enabled = true,
     },
 })
+
+-- The wallpaper-driven active border, written by `grogu apply` on every
+-- wallpaper change (see the hooks in .config/noctalia/config.toml). Generated
+-- and gitignored, so loading it may fail: the crimson above then stays.
+-- `require` finds it beside this file, as Hyprland's example config does.
+pcall(require, "grogu")
 
 -- Keybinds ------------------------------------------------------------------
 local mod = "SUPER"

@@ -261,7 +261,8 @@ type Version = (u32, u32, u32);
 /// 0.3.22: the Noctalia hooks now run `apply --extract` with niri included, so
 /// everything follows the wallpaper; that needs the Flow Z13 lightbar through
 /// z13ctl (0.3.21) and a focus ring in the UI accent, not ANSI blue (0.3.22).
-pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 22);
+/// 0.3.23 adds the Hyprland target: hyprland.lua loads the grogu.lua it writes.
+pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 23);
 
 /// The version `<bin> --version` reports, or None when it will not say.
 fn installed_version(bin: &str) -> Option<Version> {
@@ -873,9 +874,9 @@ mod tests {
     #[test]
     fn needs_update_compares_numerically_and_distrusts_an_unreadable_version() {
         assert!(needs_update(Some((0, 1, 0)), GROGU_MIN_VERSION));
-        assert!(needs_update(Some((0, 3, 21)), GROGU_MIN_VERSION));
-        assert!(!needs_update(Some((0, 3, 22)), GROGU_MIN_VERSION));
-        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.22".
+        assert!(needs_update(Some((0, 3, 22)), GROGU_MIN_VERSION));
+        assert!(!needs_update(Some((0, 3, 23)), GROGU_MIN_VERSION));
+        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.23".
         assert!(!needs_update(Some((0, 10, 0)), GROGU_MIN_VERSION));
         assert!(needs_update(None, GROGU_MIN_VERSION));
     }
