@@ -30,6 +30,14 @@
 # noctalia — grogu writes the palette at runtime (config.toml selects it)
 .config/noctalia/palettes/Grogu.json
 
+# noctalia — dotctl's greeter state markers, written per-machine at runtime.
+# greeter.rs/deploy.rs/login.rs key the SDDM pin and the one-time crimson seed
+# off these; machine-local state, not dotfiles. (~/.config/noctalia is a
+# directory symlink into this repo, so the markers would otherwise show up as
+# untracked here.)
+.config/noctalia/greeter-pinned
+.config/noctalia/greeter-seeded
+
 # niri — grogu writes the focus-ring/palette fragment at runtime
 .config/niri/grogu.kdl
 
