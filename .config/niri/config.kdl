@@ -87,12 +87,12 @@ layout {
         proportion 0.5
     }
 
-    // Highlight the focused window. grogu.kdl (wallpaper-driven) overrides
-    // these colours on each Meta+W pick; this is the pre-grogu crimson default.
+    // Highlight the focused window in thanatos crimson. Fixed brand colour,
+    // not wallpaper-driven (grogu themes terminals/nvim/etc., never the ring).
     focus-ring {
         width 2
         active-color "#b01624"
-        inactive-color "#565f89"
+        inactive-color "#3a2328"
     }
 
     border {
@@ -163,7 +163,7 @@ window-rule {
 }
 
 // Telia floating panel — spawned by `Mod+T` (ghostty --class=telia-float -e teleia).
-// grogu.kdl paints its focus-ring; this rule lifts it out of the tiled column.
+// This rule lifts it out of the tiled column.
 window-rule {
     match app-id="telia-float"
     open-floating true
@@ -554,10 +554,3 @@ binds {
     // Randomize: one random wallpaper applied to all monitors (fires grogu too).
     Mod+R     { spawn "noctalia" "msg" "wallpaper-random"; }
 }
-
-// grogu — wallpaper-driven focus-ring colours, regenerated on every Meta+W pick.
-// Optional: the file is gitignored and only exists after the first pick. A
-// mandatory include would make the whole config unparseable on a fresh
-// install, so niri would fall back to its built-in defaults — which have no
-// Meta+W bind to generate it with.
-include "grogu.kdl" optional=true
