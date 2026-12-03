@@ -425,7 +425,6 @@ fn link_dotfiles(repo: &Path, home: &Path) -> Result<()> {
         "fuzzel",
         "gtk-3.0",
         "gtk-4.0",
-        "ghostty",
         "kitty",
         "lazygit",
         "niri",
@@ -696,7 +695,7 @@ fn seed_plasma_theme(home: &Path) {
     }
 }
 
-/// The grogu targets that are plain files (kitty, ghostty, tmux, Neovim, fzf,
+/// The grogu targets that are plain files (kitty, tmux, Neovim, fzf,
 /// starship, bat, ...) and the keyboard backlight are painted by `grogu apply`,
 /// which under niri runs from Noctalia's `started` hook. A KDE Plasma session
 /// has no Noctalia, so nothing would re-theme them on login and the asusd
@@ -712,7 +711,7 @@ const PLASMA_GROGU_AUTOSTART: &str = "\
 Type=Application
 Name=grogu — thanatos crimson theme
 Comment=Apply the fixed thanatos crimson palette on login (a KDE Plasma session has no Noctalia hook to do it)
-Exec=sh -c 'exec \"$HOME/.cargo/bin/grogu\" apply --theme thanatos --no-niri --no-sddm'
+Exec=sh -c 'exec \"$HOME/.cargo/bin/grogu\" apply --theme thanatos --no-niri --no-ghostty --no-sddm'
 OnlyShowIn=KDE;
 ";
 

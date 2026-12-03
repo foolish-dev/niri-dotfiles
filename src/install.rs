@@ -80,6 +80,63 @@ fn brand_os_release() {
     }
 }
 
+/// The thanatos crimson palette for the Linux virtual consoles, in the format
+/// `setvtrgb` reads: one line each of red, green and blue, sixteen values in
+/// ANSI order. The same sixteen colours grogu's `thanatos` theme gives kitty,
+/// except colour 0 is the theme background, since a VT paints its whole screen
+/// with colour 0.
+const CONSOLE_VTRGB: &str = "\
+26,176,106,201,90,154,90,205,107,224,131,224,122,185,120,227
+20,22,158,169,127,106,160,191,85,53,192,192,159,138,192,217
+25,36,90,78,176,176,160,197,96,73,111,102,208,208,192,220
+";
+const CONSOLE_VTRGB_PATH: &str = "/etc/thanatos/vtrgb";
+const CONSOLE_UNIT_PATH: &str = "/etc/systemd/system/thanatos-console-colors.service";
+const CONSOLE_UNIT: &str = "\
+[Unit]
+Description=Thanatos crimson palette for the virtual consoles
+After=systemd-vconsole-setup.service
+ConditionPathExists=/dev/tty0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/setvtrgb /etc/thanatos/vtrgb
+
+[Install]
+WantedBy=multi-user.target
+";
+
+/// Paint the text consoles (Ctrl+Alt+F3 and friends) thanatos crimson. Nothing
+/// in a Wayland session can reach them, and the kernel resets the palette each
+/// boot, so a root oneshot unit runs `setvtrgb` (from kbd, part of the base
+/// system) at boot. The palette is fixed, like the greeter's: the desktop is
+/// pinned to the same crimson. Best-effort and idempotent.
+fn setup_console_palette() {
+    if !command_exists("setvtrgb") {
+        warn("setvtrgb not found (kbd) — the text consoles keep the kernel palette");
+        return;
+    }
+    for (path, content) in [
+        (CONSOLE_VTRGB_PATH, CONSOLE_VTRGB),
+        (CONSOLE_UNIT_PATH, CONSOLE_UNIT),
+    ] {
+        if std::fs::read_to_string(path).is_ok_and(|c| c == content) {
+            continue;
+        }
+        if let Err(e) = sudo_write(path, content) {
+            warn(&format!("could not write {path}: {e}"));
+            return;
+        }
+    }
+    let unit = "thanatos-console-colors.service";
+    match run("sudo", &["systemctl", "daemon-reload"])
+        .and_then(|()| run("sudo", &["systemctl", "enable", "--now", unit]))
+    {
+        Ok(()) => ok("text consoles painted thanatos crimson (thanatos-console-colors.service)"),
+        Err(e) => warn(&format!("could not enable {unit}: {e}")),
+    }
+}
+
 pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     if !command_exists("cargo") {
         return Err(anyhow!(
@@ -210,7 +267,6 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     }
     ensure_pacman("fuzzel", "fuzzel", &["fuzzel"])?;
     ensure_pacman("kitty", "kitty", &["kitty"])?;
-    ensure_pacman("ghostty", "ghostty", &["ghostty"])?;
     // wl-clipboard is what actually provides wl-copy/wl-paste, and nothing here
     // installed it. config.kdl's `wl-paste --watch cliphist store` startup spawn
     // and the Mod+V pipe both need it; it was present on this box only because
@@ -858,6 +914,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     setup_noctalia_login()?;
     ensure_noctalia_auth_agent()?;
     brand_os_release();
+    setup_console_palette();
 
     // HexStrike AI. Warn-and-continue, and the widest failure surface in this
     // function by a distance: a GitHub clone, a Python venv and a `pip install
@@ -887,8 +944,21 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{resolve_sessions_at, session_in};
+    use super::{resolve_sessions_at, session_in, CONSOLE_UNIT, CONSOLE_VTRGB, CONSOLE_VTRGB_PATH};
     use tempfile::TempDir;
+
+    #[test]
+    fn the_console_palette_is_three_rows_of_sixteen_bytes_in_crimson() {
+        let rows: Vec<Vec<u8>> = CONSOLE_VTRGB
+            .lines()
+            .map(|l| l.split(',').map(|v| v.parse().expect("0-255")).collect())
+            .collect();
+        assert_eq!(rows.len(), 3, "setvtrgb wants red, green and blue lines");
+        assert!(rows.iter().all(|r| r.len() == 16));
+        // Colour 1 is the thanatos crimson, #b01624.
+        assert_eq!((rows[0][1], rows[1][1], rows[2][1]), (0xb0, 0x16, 0x24));
+        assert!(CONSOLE_UNIT.contains(&format!("setvtrgb {CONSOLE_VTRGB_PATH}")));
+    }
 
     #[test]
     fn resolve_sessions_persists_an_explicit_pick_and_reuses_it() {

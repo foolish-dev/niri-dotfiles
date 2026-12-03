@@ -45,7 +45,7 @@ DOTFILES="${DOTFILES_REPO:-${DOTFILES:-$HOME/thanatos-linux}}"
 # Mirrors of the two by-name lists in link_dotfiles() (src/deploy.rs), in the
 # same order as the Rust so a drift diff reads cleanly.
 CONFIG_ITEMS=(
-  teleia nvim noctalia fastfetch tmux fuzzel gtk-3.0 gtk-4.0 ghostty kitty
+  teleia nvim noctalia fastfetch tmux fuzzel gtk-3.0 gtk-4.0 kitty
   lazygit niri hypr opencode qt5ct qt6ct bat starship.toml xdg-terminals.list
 )
 HOME_ITEMS=(.zshrc .editorconfig .gitignore_global)

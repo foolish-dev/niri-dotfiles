@@ -553,7 +553,7 @@ binds {
     Mod+Comma { spawn "noctalia" "msg" "settings-toggle"; }
     // Opens Noctalia's wallpaper selector. Picking a wallpaper fires
     // Noctalia's `wallpaper_changed` hook (~/.config/noctalia/config.toml),
-    // which runs grogu to repaint niri/kitty/ghostty/tmux/vim/telia +
+    // which runs grogu to repaint niri/kitty/tmux/vim/telia +
     // Noctalia itself.
     Mod+W     { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
     // Live (video) wallpaper picker — the Noctalia mpvpaper plugin. Pick a clip
