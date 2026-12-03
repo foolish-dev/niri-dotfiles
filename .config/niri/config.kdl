@@ -87,21 +87,19 @@ layout {
         proportion 0.5
     }
 
-    // Highlight the focused window in thanatos crimson, on BOTH the focus-ring
-    // (out in the gap) and the border (at the window edge). Fixed brand colour,
-    // not wallpaper-driven (grogu themes terminals/nvim/etc., never these).
-    // Alpha ~0.72 (b8) so they blend with the frosted-glass window opacity
-    // rather than sitting on top as hard, fully-opaque lines.
+    // Highlight the focused window with a focus-ring. This crimson is only
+    // the fallback for a machine where grogu has not run yet: the `include
+    // "grogu.kdl"` at the end of this file replaces the ring's colours with
+    // the current wallpaper's accent. The border stays off so there is one
+    // line, in one colour, around the focused window.
     focus-ring {
-        width 1
-        active-color "#b01624b8"
-        inactive-color "#3a2328b8"
+        width 2
+        active-color "#b01624"
+        inactive-color "#3a2328"
     }
 
     border {
-        width 1
-        active-color "#b01624b8"
-        inactive-color "#3a2328b8"
+        off
     }
 
     // Deeper, softer drop shadow for the floating-glass aesthetic.
@@ -585,3 +583,8 @@ binds {
     // Randomize: one random wallpaper applied to all monitors (fires grogu too).
     Mod+R     { spawn "noctalia" "msg" "wallpaper-random"; }
 }
+
+// The wallpaper-driven focus ring, written by `grogu apply` on every wallpaper
+// change (see the hooks in .config/noctalia/config.toml). Generated and
+// gitignored, so optional: without it the crimson fallback above applies.
+include "grogu.kdl" optional=true

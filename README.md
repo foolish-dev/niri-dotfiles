@@ -56,7 +56,7 @@ Both `install` and `deploy` are idempotent; `deploy` backs up anything it displa
 |---|---|
 | **Binary** | `dotctl` — one Rust crate (clap-derive + anyhow, no async), three subcommands |
 | **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · hexstrike-ai · playwright · sequential-thinking · memory · weather) |
-| **Theming** | `grogu` paints **16 targets** a fixed thanatos crimson, in one shot |
+| **Theming** | `grogu` repaints **16 targets** from each wallpaper, in one shot |
 | **Editor** | Neovim — **102 plugins**, **34 LSPs**, **21 formatters**/linters, **4 DAP adapters** |
 | **Offsec** | HexStrike AI (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages) |
 | **Desktop** | Niri (or Hyprland, or KDE Plasma) + Noctalia v5, kitty, tmux, zsh + starship, fastfetch, a themed login |
@@ -99,7 +99,7 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 - **Quick-launch tools:** Wireshark, Metasploit, Burp Suite and nmap, which the Mod+Ctrl+W / M / B / N binds start (Burp Suite from BlackArch; each optional, a failure only warns). Also `zenity`, for the tracked `sudo-askpass` helper that lets teleia's agent (Mod+T) ask for the sudo password in a dialog. Mod+Ctrl+A's LM Studio is not installed: it is a proprietary AUR package, `lmstudio-bin`.
 - **Base desktop** (`pacman -S`): niri, fuzzel and kitty, Firefox and Thunar (the Mod+B and Mod+E binds), plus what `config.kdl` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, zsh, starship, pkgfile (with its daily database timer), the JetBrainsMono Nerd font, and the Qt 5/6 Wayland plugins `QT_QPA_PLATFORM` asks for.
 - **Tools:** tmux, fastfetch, neovim, lazygit, fwupd, `noctalia` (v5, from Arch `extra`), and what the configs call with no fallback: `git-delta`, `fzf`, `bat`, `btop`, `ripgrep`, `unzip`.
-- **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.3.18 (the floor the `thanatos` theme, the calm skip of the root-locked greeter and the btop theme need) is rebuilt.
+- **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.3.22 (the floor wallpaper-driven theming needs: the lightbar through z13ctl and a focus ring in the palette's accent) is rebuilt.
 - **For teleia:** clangd, rust-analyzer + `rust-src`, Node.js + npm for the `npx`-launched MCP servers, and GitHub's `github-mcp-server` (AUR).
 - **Text consoles:** a root oneshot unit (`thanatos-console-colors.service`) runs `setvtrgb /etc/thanatos/vtrgb` at boot, so Ctrl+Alt+F3 and friends get the thanatos crimson palette too.
 - **HexStrike AI:** cloned, its venv built, its server made to bind loopback and answer only loopback names.
@@ -166,7 +166,7 @@ Don't rely on systemd's `IPAddress*` directives here: a *user* manager cannot in
 
 [**teleia**](https://github.com/foolish-dev/teleia) (τέλεια — "perfect") is a single-binary TUI coding agent. `.config/teleia/config.toml` wires `context7`, `filesystem`, `github`, `fetch`, `hexstrike-ai`, `playwright`, `sequential-thinking`, `memory`, and `weather` — drop-in compatible with any other MCP client. Its `filesystem` server reaches the project folders, not all of `~`. `dotctl install` cargo-installs it from upstream.
 
-[**grogu**](https://github.com/foolish-dev/grogu) paints **16 targets** from one palette in one shot: niri, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, the keyboard backlight, fzf, starship, fuzzel, lazygit, bat/delta, the fastfetch logo and btop (this desktop ships kitty only, so its hooks pass `--no-ghostty`). This desktop pins everything to grogu's fixed **thanatos** crimson theme — the Noctalia hooks (and the KDE Plasma autostart) run `grogu apply --theme thanatos`, so the desktop **and the keyboard backlight** stay crimson whatever the wallpaper. grogu can still extract a palette from the wallpaper (`--extract`) if you prefer wallpaper-driven theming, or pin any other fixed accent with `grogu apply --color <hex>`. `dotctl install` cargo-installs it from upstream.
+[**grogu**](https://github.com/foolish-dev/grogu) paints **16 targets** from one palette in one shot: niri, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, the keyboard backlight, fzf, starship, fuzzel, lazygit, bat/delta, the fastfetch logo and btop (this desktop ships kitty only, so its hooks pass `--no-ghostty`). On this desktop everything follows the wallpaper — the Noctalia hooks run `grogu apply --extract` on every wallpaper change and at login, so the bar, GTK and Qt apps, niri's focus ring, the terminals and editors, the **keyboard backlight and the Flow Z13's lightbar** all take a palette extracted from the image. Three things stay the fixed **thanatos** crimson: KDE Plasma (it has no wallpaper hook, so its autostart runs `grogu apply --theme thanatos`), the login screen until you run `dotctl greeter track`, and the text consoles. To pin the desktop instead, change the two hooks in `.config/noctalia/config.toml` to `--theme thanatos`, or to any accent with `--color <hex>`. `dotctl install` cargo-installs it from upstream.
 
 **Neovim** — lazy.nvim + Mason, kitchen-sink config:
 

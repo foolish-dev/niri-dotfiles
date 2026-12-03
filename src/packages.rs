@@ -248,8 +248,8 @@ type Version = (u32, u32, u32);
 /// taking every other theme target down with it). 0.2.1 adds a busy_timeout on
 /// teleia's sqlite so a wallpaper repaint can't abort when teleia is mid-write.
 /// 0.3.11 adds the `thanatos` theme, which both the Noctalia hooks and the KDE
-/// Plasma autostart drive via `grogu apply --theme thanatos` to pin the desktop
-/// to the fixed crimson regardless of the wallpaper; an older binary would
+/// Plasma autostart drives via `grogu apply --theme thanatos` (Plasma has no
+/// wallpaper hook, so that session stays crimson); an older binary would
 /// error "unknown theme 'thanatos'" and leave it unthemed. 0.3.12 makes grogu
 /// skip a read-only greeter calmly: the Noctalia hooks run with no `--no-sddm`,
 /// so on the default pinned (root-locked) greeter grogu would otherwise nag
@@ -258,7 +258,10 @@ type Version = (u32, u32, u32);
 /// --only` for `dotctl greeter`, still present.) 0.3.18 adds the btop target:
 /// `dotctl deploy` seeds a btop.conf naming the `grogu` theme, which only a
 /// grogu that new writes -- an older one would leave btop on its default.
-pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 18);
+/// 0.3.22: the Noctalia hooks now run `apply --extract` with niri included, so
+/// everything follows the wallpaper; that needs the Flow Z13 lightbar through
+/// z13ctl (0.3.21) and a focus ring in the UI accent, not ANSI blue (0.3.22).
+pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 22);
 
 /// The version `<bin> --version` reports, or None when it will not say.
 fn installed_version(bin: &str) -> Option<Version> {
@@ -870,9 +873,9 @@ mod tests {
     #[test]
     fn needs_update_compares_numerically_and_distrusts_an_unreadable_version() {
         assert!(needs_update(Some((0, 1, 0)), GROGU_MIN_VERSION));
-        assert!(needs_update(Some((0, 3, 17)), GROGU_MIN_VERSION));
-        assert!(!needs_update(Some((0, 3, 18)), GROGU_MIN_VERSION));
-        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.18".
+        assert!(needs_update(Some((0, 3, 21)), GROGU_MIN_VERSION));
+        assert!(!needs_update(Some((0, 3, 22)), GROGU_MIN_VERSION));
+        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.22".
         assert!(!needs_update(Some((0, 10, 0)), GROGU_MIN_VERSION));
         assert!(needs_update(None, GROGU_MIN_VERSION));
     }
