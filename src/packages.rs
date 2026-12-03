@@ -249,11 +249,14 @@ type Version = (u32, u32, u32);
 /// teleia's sqlite so a wallpaper repaint can't abort when teleia is mid-write.
 /// 0.3.11 adds the `thanatos` theme, which the KDE Plasma autostart drives via
 /// `grogu apply --theme thanatos` to pin Plasma to the fixed crimson (the
-/// Noctalia hooks instead extract from the wallpaper); the floor is raised to
-/// it so dotctl force-rebuilds any older binary that would error "unknown theme
-/// 'thanatos'" and leave Plasma unthemed. (0.3.9 had added `apply --only` for
-/// `dotctl greeter`, still present.)
-pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 11);
+/// Noctalia hooks instead extract from the wallpaper); an older binary would
+/// error "unknown theme 'thanatos'" and leave Plasma unthemed. 0.3.12 makes
+/// grogu skip a read-only greeter calmly: the Noctalia hooks run `grogu apply
+/// --extract` with no `--no-sddm`, so on the default pinned (root-locked)
+/// greeter grogu would otherwise nag `sudo chmod 666 ...` on every wallpaper
+/// change -- the floor is raised to 0.3.12 so dotctl force-rebuilds any older
+/// binary. (0.3.9 had added `apply --only` for `dotctl greeter`, still present.)
+pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 12);
 
 /// The version `<bin> --version` reports, or None when it will not say.
 fn installed_version(bin: &str) -> Option<Version> {
@@ -865,9 +868,9 @@ mod tests {
     #[test]
     fn needs_update_compares_numerically_and_distrusts_an_unreadable_version() {
         assert!(needs_update(Some((0, 1, 0)), GROGU_MIN_VERSION));
-        assert!(needs_update(Some((0, 3, 10)), GROGU_MIN_VERSION));
-        assert!(!needs_update(Some((0, 3, 11)), GROGU_MIN_VERSION));
-        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.11".
+        assert!(needs_update(Some((0, 3, 11)), GROGU_MIN_VERSION));
+        assert!(!needs_update(Some((0, 3, 12)), GROGU_MIN_VERSION));
+        // Numeric, not lexical: as strings, "0.10.0" sorts before "0.3.12".
         assert!(!needs_update(Some((0, 10, 0)), GROGU_MIN_VERSION));
         assert!(needs_update(None, GROGU_MIN_VERSION));
     }

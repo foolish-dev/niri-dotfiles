@@ -98,7 +98,7 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 - **Repos:** BlackArch everywhere, plus Chaotic AUR on non-CachyOS hosts (both idempotent), and an AUR helper: `yay` from `[cachyos]` on CachyOS, from Chaotic AUR on Arch, or whichever of `yay`/`paru` is already present.
 - **Base desktop** (`pacman -S`): niri, fuzzel, ghostty and kitty, plus what `config.kdl` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, zsh, starship, pkgfile (with its daily database timer), the JetBrainsMono Nerd font, and the Qt 5/6 Wayland plugins `QT_QPA_PLATFORM` asks for.
 - **Tools:** tmux, fastfetch, neovim, lazygit, fwupd, `noctalia` (v5, from Arch `extra`), and what the configs call with no fallback: `git-delta`, `fzf`, `bat`, `btop`, `ripgrep`, `unzip`.
-- **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.3.11 (the first with the fixed `thanatos` crimson theme the hooks pin the desktop to) is rebuilt.
+- **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.3.12 (the floor the Plasma autostart's `thanatos` theme and the calm skip of the root-locked greeter need) is rebuilt.
 - **For teleia:** clangd, rust-analyzer + `rust-src`, Node.js + npm for the `npx`-launched MCP servers, and GitHub's `github-mcp-server` (AUR).
 - **HexStrike AI:** cloned, its venv built, its server made to bind loopback and answer only loopback names.
 - **AUR:** the Bibata cursor theme the configs name, `sddm-theme-noctalia-git`, and `noctalia-unofficial-auth-agent-git` (built from a locally patched PKGBUILD, GCC 16 fix).

@@ -72,18 +72,19 @@ path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
 
 [hooks]
 # Repaint the desktop -- and the keyboard backlight -- from each new wallpaper:
-# grogu (>= 0.3.11, which `dotctl install` ensures) extracts a palette from the
+# grogu (>= 0.3.12, which `dotctl install` ensures) extracts a palette from the
 # wallpaper and rewrites every file-based target, sets the ASUS keyboard LED to
 # the wallpaper's accent, and --reload repaints running kitty, tmux and teleia.
 # --no-niri leaves the focus-ring at its fixed crimson branding (config.kdl).
-# --no-sddm leaves the login screen alone: it is a root-locked, pinned crimson
-# greeter (see greeter.rs), which grogu cannot write anyway.
-wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --extract="$NOCTALIA_WALLPAPER_PATH" --no-niri --no-sddm --reload'
+# The login screen follows its lock state, which is grogu's own to honour: the
+# default pinned greeter is root-locked, so grogu skips it (calmly, >= 0.3.12);
+# `dotctl greeter track` unlocks it, so then these hooks retint it too.
+wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --extract="$NOCTALIA_WALLPAPER_PATH" --no-niri --reload'
 # Re-apply on every login. The file-based targets already hold the palette, but
 # the keyboard backlight is an asusd state that reverts to asusd's default
 # (rainbow) on boot -- so grogu must re-extract and re-set the LED each start.
 # --extract with no path asks this shell for the current wallpaper.
-started = '"$HOME/.cargo/bin/grogu" apply --extract --no-niri --no-sddm --reload'
+started = '"$HOME/.cargo/bin/grogu" apply --extract --no-niri --reload'
 
 [backdrop]
 # v4's blurred overview wallpaper, at v4's strengths. niri's layer rule for
