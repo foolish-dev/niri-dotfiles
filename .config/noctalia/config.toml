@@ -71,19 +71,19 @@ directory = "~/Pictures/Wallpapers"
 path = "~/Pictures/Wallpapers/thanatos-torch-wallpaper-4k-right.png"
 
 [hooks]
-# Pin the whole desktop to the fixed thanatos crimson, on every wallpaper
-# change: grogu (>= 0.3.11, which `dotctl install` ensures) applies its
-# `thanatos` theme -- a dark crimson palette -- to every file-based target
-# regardless of the wallpaper, and --reload repaints running kitty, tmux and
-# teleia. --no-niri leaves the focus-ring at its fixed crimson (config.kdl).
+# Repaint the desktop -- and the keyboard backlight -- from each new wallpaper:
+# grogu (>= 0.3.11, which `dotctl install` ensures) extracts a palette from the
+# wallpaper and rewrites every file-based target, sets the ASUS keyboard LED to
+# the wallpaper's accent, and --reload repaints running kitty, tmux and teleia.
+# --no-niri leaves the focus-ring at its fixed crimson branding (config.kdl).
 # --no-sddm leaves the login screen alone: it is a root-locked, pinned crimson
-# greeter (see greeter.rs), so grogu must not try to repaint it every change.
-wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --theme thanatos --no-niri --no-sddm --reload'
+# greeter (see greeter.rs), which grogu cannot write anyway.
+wallpaper_changed = '"$HOME/.cargo/bin/grogu" apply --extract="$NOCTALIA_WALLPAPER_PATH" --no-niri --no-sddm --reload'
 # Re-apply on every login. The file-based targets already hold the palette, but
 # the keyboard backlight is an asusd state that reverts to asusd's default
-# (rainbow) on boot -- so grogu must re-set its static thanatos colour each
-# start. `--theme thanatos` is wallpaper-independent, so this needs no path.
-started = '"$HOME/.cargo/bin/grogu" apply --theme thanatos --no-niri --no-sddm --reload'
+# (rainbow) on boot -- so grogu must re-extract and re-set the LED each start.
+# --extract with no path asks this shell for the current wallpaper.
+started = '"$HOME/.cargo/bin/grogu" apply --extract --no-niri --no-sddm --reload'
 
 [backdrop]
 # v4's blurred overview wallpaper, at v4's strengths. niri's layer rule for

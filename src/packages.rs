@@ -247,11 +247,12 @@ type Version = (u32, u32, u32);
 /// writes only v4's files, and its first step fails without v4's settings.json,
 /// taking every other theme target down with it). 0.2.1 adds a busy_timeout on
 /// teleia's sqlite so a wallpaper repaint can't abort when teleia is mid-write.
-/// 0.3.11 adds the `thanatos` theme, which the Noctalia hooks drive via
-/// `grogu apply --theme thanatos` to pin the desktop to the fixed crimson; the
-/// floor is raised to it so dotctl force-rebuilds any older binary that would
-/// error "unknown theme 'thanatos'" and leave the desktop unthemed. (0.3.9 had
-/// added `apply --only` for `dotctl greeter`, still present.)
+/// 0.3.11 adds the `thanatos` theme, which the KDE Plasma autostart drives via
+/// `grogu apply --theme thanatos` to pin Plasma to the fixed crimson (the
+/// Noctalia hooks instead extract from the wallpaper); the floor is raised to
+/// it so dotctl force-rebuilds any older binary that would error "unknown theme
+/// 'thanatos'" and leave Plasma unthemed. (0.3.9 had added `apply --only` for
+/// `dotctl greeter`, still present.)
 pub(crate) const GROGU_MIN_VERSION: Version = (0, 3, 11);
 
 /// The version `<bin> --version` reports, or None when it will not say.
