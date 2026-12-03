@@ -3,18 +3,23 @@
 # Plasma rewrites this file from System Settings, so dotctl writes it only when
 # it is absent and never again -- your in-session changes always win.
 #
-# This is Breeze Dark (its full [Colors:*] groups must be present for the dark
-# palette to actually apply on first login -- `ColorScheme=` alone only records
-# the scheme NAME; apps read the colours from these groups) with the thanatos
-# crimson #b01624 (176,22,36) set as the Plasma 6 accent colour, which recolours
-# selections, focus and highlights crimson over the dark base. The niri
-# focus-ring, the SDDM greeter and grogu all use the same crimson.
+# Breeze Dark's dark base (its full [Colors:*] groups must be present for the
+# dark palette to actually apply on first login -- `ColorScheme=` alone only
+# records the scheme NAME; apps read the colours from these groups), recoloured
+# thanatos crimson. The accent/highlight roles -- selection background, focus,
+# hover, active foreground and links -- are set to the crimson #b01624
+# (176,22,36) and a brighter #e03549 (224,53,73) for hover/text, so Plasma is
+# crimson whether or not Plasma 6's runtime accent-tinting is active, rather than
+# Breeze's blue. AccentColor pins the same crimson for anything that derives from
+# it. The semantic roles (negative/positive/neutral/visited) stay Breeze so
+# errors, success and warnings still read. The niri focus-ring, the SDDM greeter
+# and grogu all use the same crimson.
 #
-# The [Colors:*], [WM] and [ColorEffects:*] values are Breeze Dark, by the KDE
+# The dark base, [WM] and [ColorEffects:*] values are Breeze Dark, by the KDE
 # Breeze authors (Andrew Lake, Marco Martin, Nate Graham, Noah Davis, Neal
 # Gompa, David Redondo, Thomas Duckworth), reproduced under their licence:
 #   SPDX-License-Identifier: LGPL-2.0-or-later
-# dotctl adds only the accent, widget style and icon theme.
+# dotctl recolours the accent roles above and adds the widget style and icon theme.
 
 [ColorEffects:Disabled]
 Color=56,56,56
@@ -37,13 +42,13 @@ IntensityAmount=0
 IntensityEffect=0
 
 [Colors:Button]
-BackgroundAlternate=30,87,116
+BackgroundAlternate=92,16,26
 BackgroundNormal=41,44,48
-DecorationFocus=61,174,233
-DecorationHover=61,174,233
-ForegroundActive=61,174,233
+DecorationFocus=176,22,36
+DecorationHover=224,53,73
+ForegroundActive=224,53,73
 ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
+ForegroundLink=224,53,73
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
@@ -51,13 +56,13 @@ ForegroundPositive=39,174,96
 ForegroundVisited=155,89,182
 
 [Colors:Complementary]
-BackgroundAlternate=30,87,116
+BackgroundAlternate=92,16,26
 BackgroundNormal=32,35,38
-DecorationFocus=61,174,233
-DecorationHover=61,174,233
-ForegroundActive=61,174,233
+DecorationFocus=176,22,36
+DecorationHover=224,53,73
+ForegroundActive=224,53,73
 ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
+ForegroundLink=224,53,73
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
@@ -67,11 +72,11 @@ ForegroundVisited=155,89,182
 [Colors:Header]
 BackgroundAlternate=32,35,38
 BackgroundNormal=41,44,48
-DecorationFocus=61,174,233
-DecorationHover=61,174,233
-ForegroundActive=61,174,233
+DecorationFocus=176,22,36
+DecorationHover=224,53,73
+ForegroundActive=224,53,73
 ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
+ForegroundLink=224,53,73
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
@@ -81,11 +86,11 @@ ForegroundVisited=155,89,182
 [Colors:Header][Inactive]
 BackgroundAlternate=41,44,48
 BackgroundNormal=32,35,38
-DecorationFocus=61,174,233
-DecorationHover=61,174,233
-ForegroundActive=61,174,233
+DecorationFocus=176,22,36
+DecorationHover=224,53,73
+ForegroundActive=224,53,73
 ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
+ForegroundLink=224,53,73
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
@@ -93,10 +98,10 @@ ForegroundPositive=39,174,96
 ForegroundVisited=155,89,182
 
 [Colors:Selection]
-BackgroundAlternate=30,87,116
-BackgroundNormal=61,174,233
-DecorationFocus=61,174,233
-DecorationHover=61,174,233
+BackgroundAlternate=92,16,26
+BackgroundNormal=176,22,36
+DecorationFocus=176,22,36
+DecorationHover=224,53,73
 ForegroundActive=252,252,252
 ForegroundInactive=161,169,177
 ForegroundLink=253,188,75
@@ -109,11 +114,11 @@ ForegroundVisited=155,89,182
 [Colors:Tooltip]
 BackgroundAlternate=32,35,38
 BackgroundNormal=41,44,48
-DecorationFocus=61,174,233
-DecorationHover=61,174,233
-ForegroundActive=61,174,233
+DecorationFocus=176,22,36
+DecorationHover=224,53,73
+ForegroundActive=224,53,73
 ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
+ForegroundLink=224,53,73
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
@@ -123,11 +128,11 @@ ForegroundVisited=155,89,182
 [Colors:View]
 BackgroundAlternate=29,31,34
 BackgroundNormal=20,22,24
-DecorationFocus=61,174,233
-DecorationHover=61,174,233
-ForegroundActive=61,174,233
+DecorationFocus=176,22,36
+DecorationHover=224,53,73
+ForegroundActive=224,53,73
 ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
+ForegroundLink=224,53,73
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252
@@ -137,11 +142,11 @@ ForegroundVisited=155,89,182
 [Colors:Window]
 BackgroundAlternate=41,44,48
 BackgroundNormal=32,35,38
-DecorationFocus=61,174,233
-DecorationHover=61,174,233
-ForegroundActive=61,174,233
+DecorationFocus=176,22,36
+DecorationHover=224,53,73
+ForegroundActive=224,53,73
 ForegroundInactive=161,169,177
-ForegroundLink=29,153,243
+ForegroundLink=224,53,73
 ForegroundNegative=218,68,83
 ForegroundNeutral=246,116,0
 ForegroundNormal=252,252,252

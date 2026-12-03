@@ -1132,6 +1132,19 @@ mod tests {
             CRIMSON_KDEGLOBALS.contains("BackgroundNormal=20,22,24"),
             "the Breeze Dark [Colors:View] near-black must be embedded, not just the scheme name"
         );
+        // The accent/highlight roles are recoloured crimson in the groups
+        // themselves -- not left to Plasma's runtime accent-tinting -- so focus
+        // rings and selections are crimson, not Breeze blue. Catch any
+        // regression back to the Breeze blue (61,174,233 / 29,153,243).
+        assert!(
+            CRIMSON_KDEGLOBALS.contains("DecorationFocus=176,22,36"),
+            "focus decoration must be baked crimson, not Breeze blue"
+        );
+        assert!(
+            !CRIMSON_KDEGLOBALS.contains("61,174,233")
+                && !CRIMSON_KDEGLOBALS.contains("29,153,243"),
+            "no Breeze-blue accent value may remain"
+        );
     }
 
     // The Plasma grogu autostart carries the grogu invocation; nothing else
