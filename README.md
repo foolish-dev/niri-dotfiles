@@ -56,7 +56,7 @@ Both `install` and `deploy` are idempotent; `deploy` backs up anything it displa
 |---|---|
 | **Binary** | `dotctl` — one Rust crate (clap-derive + anyhow, no async), three subcommands |
 | **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · hexstrike-ai · playwright · sequential-thinking · memory · weather) |
-| **Theming** | `grogu` repaints **14 targets** from the current wallpaper, in one shot |
+| **Theming** | `grogu` repaints **15 targets** from the current wallpaper, in one shot |
 | **Editor** | Neovim — **102 plugins**, **34 LSPs**, **21 formatters**/linters, **4 DAP adapters** |
 | **Offsec** | HexStrike AI (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages) |
 | **Desktop** | Niri + Noctalia v5, ghostty & kitty, tmux, zsh + starship, fastfetch, a themed login |
@@ -160,7 +160,7 @@ Don't rely on systemd's `IPAddress*` directives here: a *user* manager cannot in
 
 [**teleia**](https://github.com/foolish-dev/teleia) (τέλεια — "perfect") is a single-binary TUI coding agent. `.config/teleia/config.toml` wires `context7`, `filesystem`, `github`, `fetch`, `hexstrike-ai`, `playwright`, `sequential-thinking`, `memory`, and `weather` — drop-in compatible with any other MCP client. Its `filesystem` server reaches the project folders, not all of `~`. `dotctl install` cargo-installs it from upstream.
 
-[**grogu**](https://github.com/foolish-dev/grogu) extracts a palette from the current wallpaper and writes themed fragments for **14 targets** in one shot: niri, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, the keyboard backlight, fzf, starship, fuzzel, lazygit and bat/delta. `dotctl install` cargo-installs it from upstream.
+[**grogu**](https://github.com/foolish-dev/grogu) extracts a palette from the current wallpaper and writes themed fragments for **15 targets** in one shot: niri, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, the keyboard backlight, fzf, starship, fuzzel, lazygit, bat/delta and the fastfetch logo. `dotctl install` cargo-installs it from upstream.
 
 **Neovim** — lazy.nvim + Mason, kitchen-sink config:
 
