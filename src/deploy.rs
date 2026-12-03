@@ -720,6 +720,33 @@ OnlyShowIn=KDE;
 /// the kdeglobals and greeter seeds: once present (or disabled by the user in
 /// System Settings, which rewrites it), dotctl leaves it alone. Best-effort:
 /// the Plasma session is optional, so a failure here must not fail the deploy.
+// Minimal btop.conf that selects grogu's theme. btop fills in the rest of its
+// defaults (and keeps color_theme) the first time it exits, so this only needs
+// the one setting plus theme_background so the themed surface colours show.
+const BTOP_CONF_SEED: &str =
+    "#? Config file for btop v. 1.x\ncolor_theme = \"grogu\"\ntheme_background = True\n";
+
+fn seed_btop_conf(home: &Path) {
+    if !command_exists("btop") {
+        return;
+    }
+    let conf = home.join(".config/btop/btop.conf");
+    if conf.exists() {
+        return;
+    }
+    if let Some(parent) = conf.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Err(e) = fs::write(&conf, BTOP_CONF_SEED) {
+        warn(&format!(
+            "could not seed btop.conf ({}): {e}",
+            conf.display()
+        ));
+    } else {
+        ok("btop.conf seeded to select grogu's theme (~/.config/btop/btop.conf)");
+    }
+}
+
 fn seed_plasma_grogu_autostart(home: &Path) {
     if !command_exists("plasmashell") {
         return;
@@ -889,6 +916,11 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
             Err(e) => warn(&format!("fastfetch logo seed failed: {e}")),
         }
     }
+
+    // grogu writes ~/.config/btop/themes/grogu.theme but only *selects* it when
+    // btop.conf already names it; a fresh box has no btop.conf, so seed a minimal
+    // one. One-time — btop rewrites it in full (keeping color_theme) on first exit.
+    seed_btop_conf(home);
 
     // Seed the branded crimson login (pinned by default). After
     // `ensure_wallpapers`, so the owner's clone is present to copy the crimson
@@ -1295,6 +1327,30 @@ mod tests {
         );
         // $HOME is expanded via a shell: autostart Exec does not do it reliably.
         assert!(PLASMA_GROGU_AUTOSTART.contains("sh -c"));
+    }
+
+    #[test]
+    fn the_btop_seed_selects_grogu() {
+        assert!(
+            BTOP_CONF_SEED.contains("color_theme = \"grogu\""),
+            "the seed exists only to point btop at grogu's theme"
+        );
+    }
+
+    #[test]
+    fn seed_btop_conf_leaves_an_existing_conf_alone() {
+        let tmp = TempDir::new().expect("tempdir");
+        let home = tmp.path();
+        let conf = home.join(".config/btop/btop.conf");
+        fs::create_dir_all(conf.parent().unwrap()).unwrap();
+        let theirs = "color_theme = \"mine\"\nupdate_ms = 500\n";
+        fs::write(&conf, theirs).unwrap();
+        seed_btop_conf(home);
+        assert_eq!(
+            fs::read_to_string(&conf).unwrap(),
+            theirs,
+            "a btop.conf that is already there must never be overwritten"
+        );
     }
 
     const SAMPLE_APPLETSRC: &str = "\

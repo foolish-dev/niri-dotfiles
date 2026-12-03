@@ -10,7 +10,7 @@
 # PNGs, then commit (or tell Claude to).
 #
 # Needs: grim + slurp (installed below if missing), a running niri session, and
-# the apps the shots show (ghostty, fastfetch, lazygit, nvim, tmux, btop, eza).
+# the apps the shots show (kitty, fastfetch, lazygit, nvim, tmux, btop, eza).
 # Usage: docs/gen-shots.sh
 # =============================================================================
 set -uo pipefail
@@ -39,7 +39,7 @@ capture_region() { # <name>
 spawn() { # <class> <cmd...>
   local class="$1"
   shift
-  ghostty "--class=$class" -e "$@" &
+  kitty "--class=$class" -e "$@" &
   SHOT_PID=$!
   sleep 1
 }
@@ -92,7 +92,7 @@ close_shot
 echo
 
 echo "[7/8] tmux -- btop + eza + git log split, with the crimson status + RAM bar"
-ghostty --class=shot-tmux -e sh -c "
+kitty --class=shot-tmux -e sh -c "
   cd '$REPO'
   tmux kill-session -t shots 2>/dev/null
   tmux new-session -d -s shots
