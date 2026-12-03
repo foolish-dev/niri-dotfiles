@@ -55,6 +55,13 @@ EOF
 } >"$FAKES/pacman"
 chmod +x "$FAKES/pacman"
 
+# A fake `plasmashell`, added to PATH only for the KDE case, so `command -v
+# plasmashell` makes the builder emit the Kickoff menu.
+KDEBIN="$WORK/kde"
+mkdir -p "$KDEBIN"
+printf '#!%s\nexit 0\n' "$BASH_BIN" >"$KDEBIN/plasmashell"
+chmod +x "$KDEBIN/plasmashell"
+
 # Fixtures. -Sg lists group names (blackarch* kept, the rest dropped); -Qg lists
 # "group package" for installed members; -Ql lists "package /path" per package.
 PAC_SG="$WORK/sg"
@@ -84,10 +91,11 @@ printf '%s\n' 'libghost /usr/lib/libghost.so' >"$PAC_QL_DIR/libghost" # no binar
 
 export PAC_SG PAC_QG PAC_QL_DIR
 
-# run_gen <xdg_data_home> [pac_sg_override] [nopacman]
+# run_gen <xdg_data_home> [pac_sg_override] [nopacman|kde]
 run_gen() {
-  local xdg="$1" sg="${2:-$PAC_SG}" path="$FAKES:$REAL"
-  [ "${3:-}" = "nopacman" ] && path="$REAL"
+  local xdg="$1" sg="${2:-$PAC_SG}" mode="${3:-}" path="$FAKES:$REAL"
+  [ "$mode" = "nopacman" ] && path="$REAL"
+  [ "$mode" = "kde" ] && path="$KDEBIN:$FAKES:$REAL"
   env -i PATH="$path" HOME="$WORK/home" XDG_DATA_HOME="$xdg" \
     PAC_SG="$sg" PAC_QG="$PAC_QG" PAC_QL_DIR="$PAC_QL_DIR" \
     "$BASH_BIN" "$GEN" --quiet
@@ -106,6 +114,10 @@ hasnt() { if [ ! -e "$1" ]; then good; else bad "unexpected: ${1##*/}"; fi; }
 line_has() { if grep -qxF -- "$2" "$1"; then good; else bad "cache line missing: $2"; fi; }
 line_hasnt() {
   if grep -qF -- "$2" "$1"; then bad "unexpected cache entry: $2"; else good; fi
+}
+# a file exists and contains a substring
+file_has() {
+  if [ -f "$1" ] && grep -qF -- "$2" "$1"; then good; else bad "missing in ${1##*/}: $2"; fi
 }
 
 TAB=$'\t'
@@ -157,6 +169,31 @@ mkdir -p "$X4/blackarch"
 touch "$X4/blackarch/tools.tsv"
 run_gen "$X4" "$PAC_SG" nopacman
 hasnt "$X4/blackarch"
+
+# ── Case 5: KDE Plasma host ⇒ an isolated, categorised Kickoff menu ──────────
+X5="$WORK/x5"
+MENU="$WORK/home/.config/menus/applications-merged/thanatos-blackarch.menu"
+run_gen "$X5" "$PAC_SG" kde
+# the menu file, the top directory, and a per-group directory
+has "$MENU"
+has "$X5/blackarch/desktop-directories/blackarch.directory"
+has "$X5/blackarch/desktop-directories/blackarch-scanner.directory"
+# one .desktop per tool, in the ISOLATED dir (not ~/.local/share/applications)
+has "$X5/blackarch/applications/nmap.desktop"
+hasnt "$X5/applications/blackarch"
+# the entry is tagged with its group's X-BlackArch category and run in a terminal
+file_has "$X5/blackarch/applications/nmap.desktop" "Categories=X-BlackArch-scanner;"
+file_has "$X5/blackarch/applications/nmap.desktop" "Exec=kitty --hold -e nmap"
+file_has "$X5/blackarch/applications/sqlmap.desktop" "X-BlackArch-webapp;"
+# the menu pulls the isolated AppDir in and includes the group by category
+file_has "$MENU" "<AppDir>$X5/blackarch/applications</AppDir>"
+file_has "$MENU" "<Category>X-BlackArch-scanner</Category>"
+
+# ── Case 6: Plasma gone ⇒ the KDE menu is cleaned, the cache stays ───────────
+run_gen "$X5"
+hasnt "$MENU"
+hasnt "$X5/blackarch/applications"
+has "$X5/blackarch/tools.tsv"
 
 # ── Report ──────────────────────────────────────────────────────────────────
 total=$((pass + fail))

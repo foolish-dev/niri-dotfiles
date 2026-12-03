@@ -12,6 +12,12 @@
 # tool's binary and skip GUI apps -- is done here so the launcher opens
 # instantly; the provider just reads the file.
 #
+# On a KDE Plasma host it ALSO builds a categorised Kickoff menu (a "BlackArch"
+# top-level with a submenu per group), because the /ba provider is Noctalia-only.
+# Those .desktop entries live in an isolated dir pulled in by a merged XDG menu
+# via <AppDir>, NOT in ~/.local/share/applications -- so the Noctalia launcher
+# (which scans only the standard dir) never shows them.
+#
 # Output, like grogu's palette: regenerated whole each run, so a tool
 # uninstalled or a group withdrawn drops out next run. `dotctl deploy` runs it
 # best-effort; rerun by hand (then reload Noctalia) after `pacman -S`ing tools.
@@ -30,12 +36,27 @@ apps="$data/applications"
 cache_dir="$data/blackarch"
 cache="$cache_dir/tools.tsv"
 
+# KDE Plasma menu outputs. The .desktop entries and their .directory files live
+# under the generator's own dir (isolated from ~/.local/share/applications); a
+# single merged XDG menu file pulls them into Kickoff via <AppDir>.
+bappdir="$cache_dir/applications"
+bdirdir="$cache_dir/desktop-directories"
+menudir="${XDG_CONFIG_HOME:-$HOME/.config}/menus/applications-merged"
+menufile="$menudir/thanatos-blackarch.menu"
+
 # Clear artefacts of earlier designs on every run, even off a BlackArch host:
 # the ~2600 scattered per-tool .desktop entries (first design) and the single
 # "BlackArch" .desktop that opened blackarch-menu (second design). Both are
 # superseded by the launcher provider, so neither should linger.
 rm -rf "$apps/blackarch"
 rm -f "$apps/blackarch.desktop"
+
+# Clear the KDE menu artefacts too, so a withdrawn tool/group -- or removing
+# Plasma or the whole BlackArch repo -- cleans up. The isolated dirs sit under
+# cache_dir (also wiped by the early exits below); the menu file is outside it,
+# so it must be removed here. Regenerated at the end on a Plasma host.
+rm -rf "$bappdir" "$bdirdir"
+rm -f "$menufile"
 
 if ! command -v pacman >/dev/null 2>&1; then
   log "pacman not found -- nothing to do"
@@ -101,3 +122,60 @@ done < <(
 sort -o "$cache" "$cache"
 
 log "blackarch-launchers: cached $tools tools -> $cache"
+
+# ── KDE Plasma: a categorised BlackArch menu for Kickoff ─────────────────────
+# Kickoff has no /ba provider (that is a Noctalia plugin), so build a real XDG
+# menu: a "BlackArch" top-level with a submenu per group, each listing that
+# group's installed tools (launched in a held kitty window). Entries live in an
+# isolated AppDir, so they appear in Kickoff but never in the Noctalia launcher.
+if command -v plasmashell >/dev/null 2>&1; then
+  mkdir -p "$bappdir" "$bdirdir" "$menudir"
+  printf '[Desktop Entry]\nType=Directory\nName=BlackArch\nIcon=thanatos-skull\n' \
+    >"$bdirdir/blackarch.directory"
+
+  # One .desktop per tool, tagged X-BlackArch-<group> for each of its groups.
+  declare -A seen_group=()
+  while IFS=$'\t' read -r tool grps bin; do
+    cats=""
+    IFS=',' read -ra ga <<<"$grps"
+    for g in "${ga[@]}"; do
+      [ -n "$g" ] || continue
+      cats="${cats}X-BlackArch-${g};"
+      seen_group[$g]=1
+    done
+    [ -n "$cats" ] || continue
+    printf '[Desktop Entry]\nType=Application\nName=%s\nComment=BlackArch %s\nExec=kitty --hold -e %s\nTerminal=false\nIcon=utilities-terminal\nCategories=%s\n' \
+      "$tool" "$grps" "$bin" "$cats" >"$bappdir/$tool.desktop"
+  done <"$cache"
+
+  # The menu tree, pulling the isolated AppDir in: BlackArch > <group>.
+  {
+    printf '%s\n' '<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">'
+    printf '%s\n' '<Menu>'
+    printf '  <Name>Applications</Name>\n'
+    printf '  <AppDir>%s</AppDir>\n' "$bappdir"
+    printf '  <DirectoryDir>%s</DirectoryDir>\n' "$bdirdir"
+    printf '  <Menu>\n'
+    printf '    <Name>BlackArch</Name>\n'
+    printf '    <Directory>blackarch.directory</Directory>\n'
+  } >"$menufile"
+  for g in $(printf '%s\n' "${!seen_group[@]}" | sort); do
+    printf '[Desktop Entry]\nType=Directory\nName=%s\nIcon=utilities-terminal\n' "${g^}" \
+      >"$bdirdir/blackarch-$g.directory"
+    {
+      printf '    <Menu>\n'
+      printf '      <Name>BlackArch-%s</Name>\n' "$g"
+      printf '      <Directory>blackarch-%s.directory</Directory>\n' "$g"
+      printf '      <Include><And><Category>X-BlackArch-%s</Category></And></Include>\n' "$g"
+      printf '    </Menu>\n'
+    } >>"$menufile"
+  done
+  {
+    printf '  </Menu>\n'
+    printf '%s\n' '</Menu>'
+  } >>"$menufile"
+
+  log "blackarch-launchers: KDE menu -> $tools tools in ${#seen_group[@]} groups"
+  # Rebuild Kickoff's menu cache on a live session so it shows at once.
+  command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true
+fi
