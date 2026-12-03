@@ -80,4 +80,5 @@ mkdir -p "$cache"
 ffmpeg -nostdin -v error -y -ss "$ts" -i "$video" -frames:v 1 "$frame"
 
 echo "live-wallpaper-theme: $(basename "$video") @ ${ts}s -> grogu apply --extract"
-exec "$grogu" apply --extract="$frame" --reload
+# --no-ghostty: this desktop ships kitty only.
+exec "$grogu" apply --extract="$frame" --no-ghostty --reload
