@@ -17,7 +17,7 @@ This repo is a complete desktop on top of an Arch or CachyOS base. You get a Nir
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/shots/fastfetch.png" alt="fastfetch showing the torch logo and Thanatos Linux system specs"><br><sub><b>fastfetch</b> — torch logo + system info</sub></td>
+    <td width="50%" valign="top"><img src="docs/shots/fastfetch.png" alt="fastfetch showing the reaper logo and Thanatos Linux system specs"><br><sub><b>fastfetch</b> — reaper logo + system info</sub></td>
     <td width="50%" valign="top"><img src="docs/shots/launcher.png" alt="Noctalia app launcher listing BlackArch tools over the thanatos wallpaper"><br><sub><b>launcher</b> — Noctalia launcher + BlackArch tools</sub></td>
   </tr>
   <tr>
