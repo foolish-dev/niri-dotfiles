@@ -114,6 +114,7 @@ hl.bind(mod .. " + Return",         hl.dsp.exec_cmd("kitty"))
 hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd("kitty --class=floating-term"))
 hl.bind(mod .. " + D",              hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind(mod .. " + Space",          hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
+hl.bind(mod .. " + SHIFT + O",      hl.dsp.exec_cmd("firefox http://localhost:7000")) -- odysseus
 hl.bind(mod .. " + Q",              hl.dsp.window.close())
 hl.bind(mod .. " + SHIFT + E",      hl.dsp.exit())
 hl.bind(mod .. " + SHIFT + C",      hl.dsp.exec_cmd("hyprctl reload"))

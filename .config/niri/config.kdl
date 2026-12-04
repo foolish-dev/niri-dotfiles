@@ -541,6 +541,7 @@ binds {
 
     // ── Applications ──────────────────────────────────────────────────
     Mod+B                { spawn "firefox"; }
+    Mod+Shift+O          { spawn "firefox" "http://localhost:7000"; }  // odysseus
     Mod+E                { spawn "thunar"; }
     Mod+N                { spawn "kitty" "-e" "nvim"; }
     // Telia (TUI coding agent) in a floating kitty. The `telia-float`
