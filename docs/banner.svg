@@ -1,40 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
 <defs>
   <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-    <stop offset="0" stop-color="#b01624" stop-opacity="0.38"/>
+    <stop offset="0" stop-color="#b01624" stop-opacity="0.42"/>
     <stop offset="1" stop-color="#b01624" stop-opacity="0"/>
   </radialGradient>
+  <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f4efe6"/>
+    <stop offset="1" stop-color="#d7d0c2"/>
+  </linearGradient>
   <filter id="grain" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
     <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0"/>
   </filter>
-  <filter id="eyeglow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="eyeglow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="7"/></filter>
 </defs>
 <clipPath id="card"><rect x="2" y="2" width="1196" height="356" rx="20"/></clipPath>
 <g clip-path="url(#card)">
 <rect x="2" y="2" width="1196" height="356" rx="20" fill="#0b0a0c"/>
-<ellipse cx="190" cy="180.0" rx="260" ry="220" fill="url(#glow)"/>
-<polygon points="1160,43.199999999999996 744.0,331.2 1160,331.2" fill="none" stroke="#d61f35" stroke-opacity="0.07" stroke-width="1.5"/>
-<g transform="translate(31.28,21.28) scale(0.62)"><g fill="none">
-  <circle cx="256" cy="256" r="211.7" stroke="#b01624" stroke-opacity="0.22" stroke-width="1.57"/>
-  <circle cx="256" cy="256" r="196.0" stroke="#d61f35" stroke-opacity="0.75" stroke-width="5.88" stroke-dasharray="2.35 11.76"/>
-  <polygon points="98.1,164.9 413.9,164.9 256.0,438.3" stroke="#d61f35" stroke-opacity="0.45" stroke-width="1.96"/>
-  <line x1="256" y1="20.8" x2="256" y2="491.2" stroke="#d61f35" stroke-opacity="0.35" stroke-width="1.57"/>
-</g><g stroke-linecap="round" stroke-linejoin="round">
-  <path d="M248 186 C196 164 140 122 104 70 C108 120 120 150 138 174 C116 172 98 166 80 156 C108 204 168 220 248 210 Z" fill="#ece6da"/>
-<path d="M240 190 C196 178 156 156 124 120 M240 200 C200 200 164 192 130 178" stroke="#141217" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(512,0) scale(-1,1)"><path d="M248 186 C196 164 140 122 104 70 C108 120 120 150 138 174 C116 172 98 166 80 156 C108 204 168 220 248 210 Z" fill="#ece6da"/>
-<path d="M240 190 C196 178 156 156 124 120 M240 200 C200 200 164 192 130 178" stroke="#141217" stroke-width="4" fill="none" stroke-linecap="round"/></g>
-  <path d="M256 150 L256 320" stroke="#ece6da" stroke-width="14"/>
-  <path d="M236 320 L276 320 L266 342 L246 342 Z" fill="#ece6da"/>
-  <path d="M256 418 C232 390 226 364 256 344 C286 364 280 390 256 418 Z" fill="#d61f35" filter="url(#eyeglow)"/>
-  <path d="M256 418 C232 390 226 364 256 344 C286 364 280 390 256 418 Z" fill="#d61f35"/>
-  <path d="M256 402 C246 388 244 374 256 362 C268 374 266 388 256 402 Z" fill="#ece6da"/>
-</g></g>
-<line x1="372" y1="70" x2="372" y2="290" stroke="#d61f35" stroke-opacity="0.6" stroke-width="1.5"/>
-<circle cx="372" cy="70" r="3" fill="#d61f35"/><circle cx="372" cy="290" r="3" fill="#d61f35"/>
+<ellipse cx="196" cy="180" rx="270" ry="230" fill="url(#glow)"/>
+<polygon points="1160,43 744,331 1160,331" fill="none" stroke="#d61f35" stroke-opacity="0.07" stroke-width="1.5"/>
+<line x1="372" y1="66" x2="372" y2="294" stroke="#d61f35" stroke-opacity="0.55" stroke-width="1.5"/>
+<circle cx="372" cy="66" r="3" fill="#d61f35"/><circle cx="372" cy="294" r="3" fill="#d61f35"/>
+
+<!-- ── emblem: winged inverted torch in a crimson halo ───────────────────── -->
+<g transform="translate(40,24) scale(0.61)">
+  <g fill="none">
+    <circle cx="256" cy="256" r="212" stroke="#b01624" stroke-opacity="0.22" stroke-width="1.6"/>
+    <circle cx="256" cy="256" r="196" stroke="#d61f35" stroke-opacity="0.75" stroke-width="5.9" stroke-dasharray="2.4 11.8"/>
+    <circle cx="256" cy="256" r="174" stroke="#b01624" stroke-opacity="0.16" stroke-width="1.2"/>
+  </g>
+
+  <!-- wings (left drawn, right mirrored) -->
+  <g fill="url(#bone)">
+    <path d="M256 172 C214 158 158 150 98 110 C120 150 142 172 168 188 C138 190 114 186 94 176 C118 210 160 226 212 224 C186 232 160 234 138 230 C174 256 220 258 256 244 Z"/>
+    <path d="M256 172 C298 158 354 150 414 110 C392 150 370 172 344 188 C374 190 398 186 418 176 C394 210 352 226 300 224 C326 232 352 234 374 230 C338 256 292 258 256 244 Z"/>
+  </g>
+  <g stroke="#141217" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-opacity="0.75">
+    <path d="M242 198 C198 188 152 174 112 142"/>
+    <path d="M234 216 C192 212 152 204 120 188"/>
+    <path d="M270 198 C314 188 360 174 400 142"/>
+    <path d="M278 216 C320 212 360 204 392 188"/>
+  </g>
+
+  <!-- torch shaft + crossguard -->
+  <rect x="249" y="196" width="14" height="138" rx="7" fill="url(#bone)"/>
+  <path d="M232 330 L280 330 L272 352 L240 352 Z" fill="url(#bone)"/>
+
+  <!-- inverted flame -->
+  <path d="M256 440 C224 404 216 372 256 346 C296 372 288 404 256 440 Z" fill="#d61f35" filter="url(#eyeglow)"/>
+  <path d="M256 440 C224 404 216 372 256 346 C296 372 288 404 256 440 Z" fill="#d61f35"/>
+  <path d="M256 418 C242 400 240 382 256 366 C272 382 270 400 256 418 Z" fill="#ff5a63"/>
+  <path d="M256 404 C249 395 248 385 256 378 C264 385 263 395 256 404 Z" fill="#f4efe6"/>
+</g>
+
+<!-- ── wordmark ───────────────────────────────────────────────────────────── -->
 <text xml:space="preserve" x="408" y="186" font-family="JetBrains Mono, JetBrainsMono Nerd Font, DejaVu Sans Mono, monospace" font-weight="800" font-size="64.5" letter-spacing="13.5" fill="#ece6da">THANATOS<tspan fill="#d61f35"> LINUX</tspan></text>
 <text x="412" y="238" font-family="JetBrains Mono, JetBrainsMono Nerd Font, DejaVu Sans Mono, monospace" font-size="22" letter-spacing="3" fill="#8d8a93">niri · noctalia · wallpaper themes · mcp agents</text>
 <text x="412" y="276" font-family="JetBrains Mono, JetBrainsMono Nerd Font, DejaVu Sans Mono, monospace" font-size="16" letter-spacing="4" fill="#5d5a63">ARCH  /  CACHYOS  /  ONE RUST BINARY</text>
+
 <rect x="2" y="2" width="1196" height="356" rx="20" filter="url(#grain)"/>
 </g>
 <rect x="2.75" y="2.75" width="1194.5" height="354.5" rx="19.25" fill="none" stroke="#b01624" stroke-opacity="0.35" stroke-width="1.5"/>

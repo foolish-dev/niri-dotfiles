@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- thanatos start button: original art (thanatos-linux sigil set), 256x256 tile for the Noctalia launcher.
+     Render:  rsvg-convert -w 256 -h 256 assets/thanatos-start.svg -o .config/noctalia/thanatos-start.png -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <radialGradient id="glow" cx="0.5" cy="0.52" r="0.5">
+    <stop offset="0" stop-color="#b01624" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#b01624" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f4efe6"/>
+    <stop offset="1" stop-color="#cfc8ba"/>
+  </linearGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0"/>
+  </filter>
+  <filter id="eyeglow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<clipPath id="tile"><rect x="6" y="6" width="244" height="244" rx="56"/></clipPath>
+<g clip-path="url(#tile)">
+  <rect x="6" y="6" width="244" height="244" rx="56" fill="#0b0a0c"/>
+  <circle cx="128" cy="134" r="120" fill="url(#glow)"/>
+  <g fill="none">
+    <circle cx="128" cy="128" r="104" stroke="#b01624" stroke-opacity="0.22" stroke-width="1.6"/>
+    <circle cx="128" cy="128" r="96" stroke="#d61f35" stroke-opacity="0.7" stroke-width="3.1" stroke-dasharray="1.6 7.6"/>
+  </g>
+
+  <!-- skull -->
+  <path fill="url(#bone)" d="M128 46 C174 46 212 80 212 122 C212 148 199 170 178 184 L178 198 C178 207 171 214 162 214 L94 214 C85 214 78 207 78 198 L78 184 C57 170 44 148 44 122 C44 80 82 46 128 46 Z"/>
+  <!-- features (recessed, dark) -->
+  <ellipse cx="101" cy="122" rx="22" ry="24" fill="#0b0a0c"/>
+  <ellipse cx="155" cy="122" rx="22" ry="24" fill="#0b0a0c"/>
+  <path d="M128 140 L117 166 L139 166 Z" fill="#0b0a0c"/>
+  <g fill="#0b0a0c"><rect x="110" y="196" width="5" height="20"/><rect x="125.5" y="196" width="5" height="20"/><rect x="141" y="196" width="5" height="20"/></g>
+  <!-- crimson eye -->
+  <circle cx="155" cy="122" r="9.5" fill="#d61f35" filter="url(#eyeglow)"/>
+  <circle cx="155" cy="122" r="7.5" fill="#d61f35"/>
+  <circle cx="152.5" cy="119.5" r="2.4" fill="#ff5a63"/>
+
+  <rect x="6" y="6" width="244" height="244" rx="56" filter="url(#grain)"/>
+</g>
+<rect x="6.75" y="6.75" width="242.5" height="242.5" rx="55.25" fill="none" stroke="#b01624" stroke-opacity="0.5" stroke-width="2.5"/>
+</svg>
