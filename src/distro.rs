@@ -1,7 +1,8 @@
 use crate::util::{cache_dir, command_exists, info, ok, run, run_in};
-use anyhow::{Context, Result};
+use anyhow::{anyhow, Context, Result};
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 // ── Distro detection ──────────────────────────────────────────────────────────
 
@@ -395,8 +396,21 @@ pub(crate) fn setup_blackarch() -> Result<()> {
     if !command_exists("pacman") {
         return Ok(());
     }
+    // Configured and synced are different states (see [`setup_chaotic_aur`]):
+    // the `[blackarch]` line can be in pacman.conf while its sync db was never
+    // written — an interrupted strap — and then `pacman -S` / `pacman -Sqg
+    // blackarch-*` resolve nothing, so `install_blackarch_categories` expands
+    // every group to empty and installs zero tools while reporting success.
+    // Repair that with one `pacman -Sy` rather than re-running the whole strap;
+    // the keyring and mirrorlist strap wrote are already in place.
     if has_pacman_repo("blackarch") {
-        ok("BlackArch repo already present");
+        if Path::new(&sync_db_path("blackarch")).exists() {
+            ok("BlackArch repo already present");
+        } else {
+            info("BlackArch configured but never synced — refreshing ...");
+            run("sudo", &["pacman", "-Sy"])?;
+            ok("BlackArch repo synced");
+        }
         return Ok(());
     }
     info("Adding BlackArch repository (via strap.sh) ...");
@@ -413,7 +427,27 @@ pub(crate) fn setup_blackarch() -> Result<()> {
         "curl",
         &["-fsSL", "-o", strap_str, "https://blackarch.org/strap.sh"],
     )?;
-    run("sudo", &["chmod", "+x", strap_str])?;
+    // strap.sh is the trust root for the whole BlackArch install and runs as
+    // root below, so verify it before `sudo` ever sees it: a corrupted or
+    // tampered download (compromised mirror/CDN, MITM, a bad cache) must not
+    // reach root. The hash is pinned, not fetched — BlackArch serves no signed
+    // or stable sha1sum URL, and a hash fetched from the same origin that served
+    // the script would prove nothing. When BlackArch rotates strap.sh this pin
+    // stops matching and setup fails safe (installs nothing) rather than running
+    // unverified code as root; re-verify at https://blackarch.org/downloads.html
+    // and update BLACKARCH_STRAP_SHA1.
+    let got = sha1_of(strap_str)?;
+    if !got.eq_ignore_ascii_case(BLACKARCH_STRAP_SHA1) {
+        let _ = fs::remove_file(&strap);
+        return Err(anyhow!(
+            "strap.sh SHA1 mismatch — refusing to run it as root. Expected \
+             {BLACKARCH_STRAP_SHA1}, got {got}. If BlackArch updated strap.sh, \
+             verify the new hash at https://blackarch.org/downloads.html and \
+             update BLACKARCH_STRAP_SHA1."
+        ));
+    }
+    // User-owned file in the user's own cache dir — `chmod +x` needs no root.
+    run("chmod", &["+x", strap_str])?;
     // strap.sh prompts for confirmation; pipe `yes` through so the install is
     // non-interactive. Pass the path as a positional arg ("$1") rather than
     // interpolating it into the script — same injection-safe shape as
