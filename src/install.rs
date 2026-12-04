@@ -8,8 +8,9 @@ use crate::hardware::{
 use crate::login::{setup_noctalia_login, CURSOR_THEME_PKG};
 use crate::packages::{
     aur_helper, ensure_aur_helper, ensure_aur_pkg, ensure_cargo_git, ensure_noctalia_auth_agent,
-    ensure_pacman, ensure_pacman_pkg, ensure_pkgfile_db, ensure_rust_analyzer, optional_pacman,
-    optional_pacman_pkg, GROGU_MIN_VERSION,
+    ensure_pacman, ensure_pacman_pkg, ensure_pkgfile_db, ensure_rust_analyzer,
+    install_blackarch_categories, optional_pacman, optional_pacman_pkg,
+    DEFAULT_BLACKARCH_CATEGORIES, GROGU_MIN_VERSION,
 };
 use crate::util::{command_exists, info, ok, run, sudo_write, warn};
 use anyhow::{anyhow, Result};
@@ -620,12 +621,17 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         );
     }
 
-    // BlackArch (2800+ offensive-security tools, paired with Scythe)
-    if let Err(e) = setup_blackarch() {
-        warn(&format!(
+    // BlackArch (offensive-security tools, paired with Scythe). Wire the repo,
+    // then pull the mainstream categories so a fresh box has the normal working
+    // set — no `blackarch-install-all` everything-or-nothing run needed. Both
+    // steps warn-and-continue; the category step is best-effort and never
+    // aborts the install (see `install_blackarch_categories`).
+    match setup_blackarch() {
+        Ok(()) => install_blackarch_categories(DEFAULT_BLACKARCH_CATEGORIES),
+        Err(e) => warn(&format!(
             "BlackArch repo setup failed: {e} — continuing; `pacman -S <tool>` will not reach \
              BlackArch until you rerun `dotctl install`"
-        ));
+        )),
     }
 
     // The three tools the "Cybersecurity Quick-Launch" binds start (Mod+Ctrl+W,

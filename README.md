@@ -58,7 +58,7 @@ Both `install` and `deploy` are idempotent; `deploy` backs up anything it displa
 | **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · scythe · playwright · sequential-thinking · memory · weather) |
 | **Theming** | `grogu` repaints **17 targets** from each wallpaper, in one shot |
 | **Editor** | Neovim — **102 plugins**, **34 LSPs**, **21 formatters**/linters, **4 DAP adapters** |
-| **Offsec** | Scythe (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages) |
+| **Offsec** | Scythe (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages), mainstream categories installed by default |
 | **Desktop** | Niri (or Hyprland, or KDE Plasma) + Noctalia v5, kitty, tmux, zsh + starship, fastfetch, a themed login |
 
 <details>
@@ -156,7 +156,7 @@ For GitHub, a fine-grained token limited to the repos the agent may touch is saf
 - **The bind, checked:** a flag or build could still drift the socket elsewhere, so a second, independent guard checks the property itself. `ExecStartPost=` runs `scythe-assert-loopback`, which asks `ss` what the main process actually bound and takes the unit down if the answer is anything but `127.0.0.1`/`[::1]`, or can't be established.
 - **Host:** a loopback bind doesn't keep out the browser on the same machine. A page that DNS-rebinds its hostname to `127.0.0.1` reaches the port same-origin, so `scythe-server` itself refuses any request whose `Host` is not a loopback name.
 
-Don't rely on systemd's `IPAddress*` directives here: a *user* manager cannot install a cgroup BPF firewall, and silently doesn't. The CLI tools live in [BlackArch](https://blackarch.org): `dotctl install` wires its repo via upstream `strap.sh`, so `pacman -S <tool>` reaches over 5,000 packages.
+Don't rely on systemd's `IPAddress*` directives here: a *user* manager cannot install a cgroup BPF firewall, and silently doesn't. The CLI tools live in [BlackArch](https://blackarch.org): `dotctl install` wires its repo via upstream `strap.sh`, so `pacman -S <tool>` reaches over 5,000 packages. It then pulls the mainstream categories (`scanner`, `recon`, `webapp`, `exploitation`, `fuzzer`, `cracker`, `networking` — edit `DEFAULT_BLACKARCH_CATEGORIES`), expanding each group and installing a package at a time so one breakage skips only that package; it never runs a full upgrade, and never aborts the install. `blackarch-install-all` is still the everything-including-the-long-tail escape hatch.
 
 </details>
 

@@ -107,6 +107,119 @@ pub(crate) fn optional_pacman_pkg(label: &str, pkg: &str, packages: &[&str], los
     }
 }
 
+/// The BlackArch tool categories `dotctl install` pulls in by default once the
+/// repo is wired. These are the mainstream offensive-security groups — the
+/// "normal" working set — deliberately leaving out the exotic long tail
+/// (`malware`, `honeypot`, `mobile`, `drone`, `voip`, `nfc`, `bluetooth`,
+/// `firmware`, `stego`, `social` …) that a general box doesn't want pulled in
+/// wholesale. Each entry `foo` names the `blackarch-foo` pacman group; edit
+/// this list to change what a fresh install gets. `blackarch-install-all`
+/// stays the "everything" escape hatch.
+pub(crate) const DEFAULT_BLACKARCH_CATEGORIES: &[&str] = &[
+    "scanner",
+    "recon",
+    "webapp",
+    "exploitation",
+    "fuzzer",
+    "cracker",
+    "networking",
+];
+
+/// `blackarch-<cat>` for each category. Pure, so the prefixing is unit-tested
+/// without pacman.
+fn blackarch_group_names(categories: &[&str]) -> Vec<String> {
+    categories
+        .iter()
+        .map(|c| format!("blackarch-{c}"))
+        .collect()
+}
+
+/// Merge the `pacman -Sqg` stdout of several groups into one de-duplicated,
+/// order-preserving package list. Pure (takes the raw stdout blocks), so the
+/// union/dedup is unit-tested without pacman. A tool that lives in more than
+/// one category must still be installed exactly once.
+fn merge_group_packages(group_outputs: &[String]) -> Vec<String> {
+    let mut pkgs = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for block in group_outputs {
+        for line in block.lines() {
+            let p = line.trim();
+            if !p.is_empty() && seen.insert(p.to_string()) {
+                pkgs.push(p.to_string());
+            }
+        }
+    }
+    pkgs
+}
+
+/// Install the mainstream BlackArch `categories`, resiliently.
+///
+/// `pacman -S blackarch-<cat>` installs a whole category as ONE transaction, so
+/// a single broken or conflicting package aborts the entire group. We expand
+/// the groups from the synced repo db and install each package on its own
+/// instead, so a failure skips only that one — the guarantee
+/// `blackarch-install-all` gives, applied to the curated default set.
+///
+/// Warn-and-continue throughout (like [`optional_pacman`]): this is a large,
+/// network-bound, best-effort step and must never `?`-abort `install()`.
+///
+/// Deliberately no `pacman -Syu` here: a full upgrade belongs in a real
+/// terminal, not dotctl's non-interactive flow. On a fresh box `strap.sh` has
+/// just synced the db, so targeted installs resolve; `--needed` skips what is
+/// present on a rerun, and the per-package skip absorbs the occasional stale-db
+/// 404. Running `blackarch-install-all` (which does upgrade first) remains the
+/// way to get the complete set.
+pub(crate) fn install_blackarch_categories(categories: &[&str]) {
+    if !command_exists("pacman") {
+        return;
+    }
+    let groups = blackarch_group_names(categories);
+    let mut group_outputs: Vec<String> = Vec::with_capacity(groups.len());
+    for g in &groups {
+        match Command::new("pacman").args(["-Sqg", g]).output() {
+            Ok(o) if o.status.success() => {
+                group_outputs.push(String::from_utf8_lossy(&o.stdout).into_owned())
+            }
+            _ => warn(&format!(
+                "BlackArch category {g} could not be listed — skipping it \
+                 (is the repo synced? `pacman -Sy`)"
+            )),
+        }
+    }
+    let pkgs = merge_group_packages(&group_outputs);
+    if pkgs.is_empty() {
+        warn(
+            "No BlackArch category packages to install — the repo may be \
+             unsynced; `pacman -S <tool>` still works once it is.",
+        );
+        return;
+    }
+    info(&format!(
+        "Installing {} BlackArch tools from {} categories (one at a time; a \
+         failure skips only that package) ...",
+        pkgs.len(),
+        groups.len()
+    ));
+    // One sudo wraps the whole loop: a single password prompt, and pacman's
+    // stdin stays free (`</dev/null` per call keeps it so). Packages are
+    // positional args (`"$@"`), never interpolated into the script, so a
+    // package name cannot break out of it.
+    let script = "ok=0; fail=0; for p in \"$@\"; do \
+         if pacman -S --needed --noconfirm \"$p\" </dev/null; then ok=$((ok+1)); \
+         else fail=$((fail+1)); fi; done; \
+         printf '==> %d installed/present, %d skipped\\n' \"$ok\" \"$fail\"";
+    let mut args: Vec<&str> = vec!["bash", "-c", script, "blackarch-categories"];
+    args.extend(pkgs.iter().map(String::as_str));
+    if let Err(e) = run("sudo", &args) {
+        warn(&format!(
+            "BlackArch category install did not complete: {e} — rerun \
+             `dotctl install`, or `blackarch-install-all` for the full set"
+        ));
+    } else {
+        ok("BlackArch categories installed");
+    }
+}
+
 /// AUR helpers dotctl knows how to drive, most preferred first. Both accept
 /// the identical `-S --needed --noconfirm` argument vector, so the choice is
 /// only about which binary to spawn. `yay` stays first because it is the one
@@ -618,6 +731,57 @@ mod tests {
     use crate::testutil::git;
     use std::time::Duration;
     use tempfile::TempDir;
+
+    #[test]
+    fn blackarch_group_names_prefix_each_category() {
+        assert_eq!(
+            blackarch_group_names(&["scanner", "webapp"]),
+            vec![
+                "blackarch-scanner".to_string(),
+                "blackarch-webapp".to_string()
+            ]
+        );
+    }
+
+    #[test]
+    fn default_blackarch_categories_are_stored_prefixless_and_nonempty() {
+        assert!(!DEFAULT_BLACKARCH_CATEGORIES.is_empty());
+        for c in DEFAULT_BLACKARCH_CATEGORIES {
+            // blackarch_group_names adds the prefix; a doubled prefix
+            // (`blackarch-blackarch-scanner`) would list nothing.
+            assert!(
+                !c.starts_with("blackarch-"),
+                "{c} must not already carry the blackarch- prefix"
+            );
+            assert!(!c.is_empty());
+        }
+    }
+
+    #[test]
+    fn merge_group_packages_dedups_across_groups_preserving_order() {
+        // `hydra` is in both groups; it must appear once, in first-seen order.
+        let a = "nmap\nmasscan\nhydra\n".to_string();
+        let b = "hydra\nsqlmap\n".to_string();
+        assert_eq!(
+            merge_group_packages(&[a, b]),
+            ["nmap", "masscan", "hydra", "sqlmap"]
+                .into_iter()
+                .map(String::from)
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn merge_group_packages_ignores_blank_lines() {
+        let a = "nmap\n\n  \nmasscan\n".to_string();
+        assert_eq!(
+            merge_group_packages(&[a]),
+            ["nmap", "masscan"]
+                .into_iter()
+                .map(String::from)
+                .collect::<Vec<_>>()
+        );
+    }
 
     #[test]
     fn pacman_pkg_installed_returns_false_for_missing_pkg() {
