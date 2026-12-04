@@ -392,6 +392,30 @@ pub(crate) fn setup_cachyos_repo() -> Result<()> {
     Ok(())
 }
 
+/// SHA1 of the BlackArch `strap.sh` this version trusts, as published at
+/// <https://blackarch.org/downloads.html>. Verified before the script runs as
+/// root (see [`setup_blackarch`]). Bump deliberately when BlackArch rotates
+/// strap.sh — until then a mismatch fails safe.
+const BLACKARCH_STRAP_SHA1: &str = "d338a4bb95d9e09f97508da68ac9e17d963b85f6";
+
+/// Hex SHA1 of the file at `path`, via coreutils `sha1sum` (always present, and
+/// the same tool BlackArch's own verify step uses). Shelling out keeps dotctl
+/// free of a hashing-crate dependency.
+fn sha1_of(path: &str) -> Result<String> {
+    let out = Command::new("sha1sum")
+        .arg(path)
+        .output()
+        .with_context(|| format!("run sha1sum on {path}"))?;
+    if !out.status.success() {
+        return Err(anyhow!("sha1sum failed for {path}"));
+    }
+    String::from_utf8_lossy(&out.stdout)
+        .split_whitespace()
+        .next()
+        .map(str::to_string)
+        .context("sha1sum produced no output")
+}
+
 pub(crate) fn setup_blackarch() -> Result<()> {
     if !command_exists("pacman") {
         return Ok(());
@@ -462,6 +486,20 @@ pub(crate) fn setup_blackarch() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sha1_of_matches_known_vector() {
+        // SHA1("abc") — the canonical test vector.
+        let dir = std::env::temp_dir().join(format!("dotctl_sha1_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("abc.txt");
+        std::fs::write(&f, "abc").unwrap();
+        assert_eq!(
+            sha1_of(f.to_str().unwrap()).unwrap(),
+            "a9993e364706816aba3e25717850c26c9cd0d89d"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     // ── Distro detection ─────────────────────────────────────────────────
     //
