@@ -161,7 +161,7 @@
       // Project folders, not all of ~ (see teleia's config.toml); the server
       // expands ~ itself and skips a folder that does not exist.
       "command": [
-        "npx", "-y", "@modelcontextprotocol/server-filesystem@2.4.0",
+        "npx", "-y", "@modelcontextprotocol/server-filesystem@2.4.1",
         "~/Projects", "~/thanatos-linux", "~/teleia", "~/reaper", "~/command-center",
         "~/led-board", "~/solar-system", "~/strix-halo-lib", "~/strix-halo-linux-setup"
       ]
@@ -199,7 +199,7 @@
     },
     "memory": {
       "type": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-memory@2.2.1"]
+      "command": ["npx", "-y", "@modelcontextprotocol/server-memory@2.2.2"]
     },
     // No "git" server. It named ~/.local/bin/mcp-server-git, which does not
     // exist and which nothing creates — and ~/.local/bin is where dotctl deploy
