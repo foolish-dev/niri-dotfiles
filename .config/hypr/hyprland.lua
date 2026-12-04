@@ -147,8 +147,8 @@ hl.bind(mod .. " + minus",         hl.dsp.window.resize({ x = -100, y = 0, relat
 hl.bind(mod .. " + equal",         hl.dsp.window.resize({ x = 100, y = 0, relative = true }))
 hl.bind(mod .. " + SHIFT + minus", hl.dsp.window.resize({ x = 0, y = -100, relative = true }))
 hl.bind(mod .. " + SHIFT + equal", hl.dsp.window.resize({ x = 0, y = 100, relative = true }))
-hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ mode = "maximized" }))
-hl.bind(mod .. " + SHIFT + F",     hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind(mod .. " + SHIFT + F",     hl.dsp.window.fullscreen({ mode = "maximized" }))
 
 -- Grouping (niri consume/expel ~ Hyprland groups)
 hl.bind(mod .. " + bracketleft",  hl.dsp.group.toggle())
