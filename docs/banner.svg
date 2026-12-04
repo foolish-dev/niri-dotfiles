@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<defs>
+  <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#b01624" stop-opacity="0.38"/>
+    <stop offset="1" stop-color="#b01624" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0"/>
+  </filter>
+  <filter id="eyeglow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<clipPath id="card"><rect x="2" y="2" width="1196" height="356" rx="20"/></clipPath>
+<g clip-path="url(#card)">
+<rect x="2" y="2" width="1196" height="356" rx="20" fill="#0b0a0c"/>
+<ellipse cx="190" cy="180.0" rx="260" ry="220" fill="url(#glow)"/>
+<polygon points="1160,43.199999999999996 744.0,331.2 1160,331.2" fill="none" stroke="#d61f35" stroke-opacity="0.07" stroke-width="1.5"/>
+<g transform="translate(31.28,21.28) scale(0.62)"><g fill="none">
+  <circle cx="256" cy="256" r="211.7" stroke="#b01624" stroke-opacity="0.22" stroke-width="1.57"/>
+  <circle cx="256" cy="256" r="196.0" stroke="#d61f35" stroke-opacity="0.75" stroke-width="5.88" stroke-dasharray="2.35 11.76"/>
+  <polygon points="98.1,164.9 413.9,164.9 256.0,438.3" stroke="#d61f35" stroke-opacity="0.45" stroke-width="1.96"/>
+  <line x1="256" y1="20.8" x2="256" y2="491.2" stroke="#d61f35" stroke-opacity="0.35" stroke-width="1.57"/>
+</g><g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M248 186 C196 164 140 122 104 70 C108 120 120 150 138 174 C116 172 98 166 80 156 C108 204 168 220 248 210 Z" fill="#ece6da"/>
+<path d="M240 190 C196 178 156 156 124 120 M240 200 C200 200 164 192 130 178" stroke="#141217" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(512,0) scale(-1,1)"><path d="M248 186 C196 164 140 122 104 70 C108 120 120 150 138 174 C116 172 98 166 80 156 C108 204 168 220 248 210 Z" fill="#ece6da"/>
+<path d="M240 190 C196 178 156 156 124 120 M240 200 C200 200 164 192 130 178" stroke="#141217" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <path d="M256 150 L256 320" stroke="#ece6da" stroke-width="14"/>
+  <path d="M236 320 L276 320 L266 342 L246 342 Z" fill="#ece6da"/>
+  <path d="M256 418 C232 390 226 364 256 344 C286 364 280 390 256 418 Z" fill="#d61f35" filter="url(#eyeglow)"/>
+  <path d="M256 418 C232 390 226 364 256 344 C286 364 280 390 256 418 Z" fill="#d61f35"/>
+  <path d="M256 402 C246 388 244 374 256 362 C268 374 266 388 256 402 Z" fill="#ece6da"/>
+</g></g>
+<line x1="372" y1="70" x2="372" y2="290" stroke="#d61f35" stroke-opacity="0.6" stroke-width="1.5"/>
+<circle cx="372" cy="70" r="3" fill="#d61f35"/><circle cx="372" cy="290" r="3" fill="#d61f35"/>
+<text xml:space="preserve" x="408" y="186" font-family="JetBrains Mono, JetBrainsMono Nerd Font, DejaVu Sans Mono, monospace" font-weight="800" font-size="64.5" letter-spacing="13.5" fill="#ece6da">THANATOS<tspan fill="#d61f35"> LINUX</tspan></text>
+<text x="412" y="238" font-family="JetBrains Mono, JetBrainsMono Nerd Font, DejaVu Sans Mono, monospace" font-size="22" letter-spacing="3" fill="#8d8a93">niri · noctalia · wallpaper themes · mcp agents</text>
+<text x="412" y="276" font-family="JetBrains Mono, JetBrainsMono Nerd Font, DejaVu Sans Mono, monospace" font-size="16" letter-spacing="4" fill="#5d5a63">ARCH  /  CACHYOS  /  ONE RUST BINARY</text>
+<rect x="2" y="2" width="1196" height="356" rx="20" filter="url(#grain)"/>
+</g>
+<rect x="2.75" y="2.75" width="1194.5" height="354.5" rx="19.25" fill="none" stroke="#b01624" stroke-opacity="0.35" stroke-width="1.5"/>
+</svg>
