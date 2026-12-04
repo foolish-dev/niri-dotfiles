@@ -5,7 +5,8 @@
 # sddm-theme writes the login screen's config through sudo; gclone, proj and
 # dev drive git, fzf and tmux; scythe-mcp is the stdio bridge two MCP
 # clients start; cheat documents keybinds that can drift from the configs;
-# colorblocks, colorbars and pipes paint the terminal.
+# colorblocks, colorbars and pipes paint the terminal; reaper starts the
+# reaper web UI behind Mod+Shift+O.
 #
 # Each runs for real, against stand-ins on a PATH that holds nothing else,
 # with a HOME, a working directory and a filesystem root made for the case.
@@ -64,6 +65,13 @@ fake() {  # fake <name> <body line>...
   fake tmux '[[ "$1" == has-session ]] && exit "${TMUX_HAS:-1}"' 'exit 0'
   fake tput 'case "$1" in cols) echo 120 ;; lines) echo 40 ;; esac'
   fake fake-shell 'echo "shell in $PWD" >>'"\"$CALLS\""
+  # The UI answers once a reaper session was started, or as $CURL_UP says.
+  fake curl \
+    'case "${CURL_UP:-}" in 1) exit 0 ;; 0) exit 7 ;; esac' \
+    "[[ \"\$(<\"$CALLS\")\" == *'tmux new-session -ds reaper'* ]] && exit 0" \
+    'exit 7'
+  fake notify-send 'exit 0'
+  fake firefox 'exit 0'
 }
 
 CASES=0
@@ -418,6 +426,50 @@ expect_rc 0
 expect_call "tput smcup"
 expect_call "tput rmcup"
 expect_call "tput cnorm"
+end_case
+
+# --- reaper ------------------------------------------------------------------
+start_case "reaper: already up just opens the browser"
+run reaper CURL_UP=1
+expect_rc 0
+expect_call "firefox http://127.0.0.1:7000"
+expect_no_call "tmux"
+end_case
+
+start_case "reaper: down starts it in tmux, waits, then opens it"
+mkdir -p "$FHOME/reaper/venv/bin"
+printf '#!/bin/sh\n' >"$FHOME/reaper/venv/bin/python"
+chmod +x "$FHOME/reaper/venv/bin/python"
+run reaper
+expect_rc 0
+expect_call "tmux new-session -ds reaper -c $FHOME/reaper"
+expect_call "uvicorn app:app --host 127.0.0.1 --port 7000"
+expect_call "firefox http://127.0.0.1:7000"
+[[ -d "$FHOME/reaper/logs" ]] || note "logs/ not created"
+end_case
+
+start_case "reaper: an existing session is reused, not doubled"
+mkdir -p "$FHOME/reaper/venv/bin"
+printf '#!/bin/sh\n' >"$FHOME/reaper/venv/bin/python"
+chmod +x "$FHOME/reaper/venv/bin/python"
+# It never answers here; a no-op sleep keeps the 90 s wait instant.
+mkdir -p "$WORK/nosleep.$CASES"
+printf '#!%s\nexit 0\n' "$BASH_BIN" >"$WORK/nosleep.$CASES/sleep"
+chmod +x "$WORK/nosleep.$CASES/sleep"
+CASE_PATH="$WORK/nosleep.$CASES:$CASE_PATH"
+run reaper TMUX_HAS=0 CURL_UP=0
+expect_rc 1
+expect_no_call "new-session"
+expect_call "notify-send reaper Not answering on http://127.0.0.1:7000"
+expect_no_call "firefox"
+end_case
+
+start_case "reaper: no venv is reported, nothing started"
+run reaper CURL_UP=0
+expect_rc 1
+expect_call "notify-send reaper No venv at $FHOME/reaper/venv"
+expect_no_call "tmux"
+expect_no_call "firefox"
 end_case
 
 printf '\n%s case(s), %s failed\n' "$CASES" "$FAILED"

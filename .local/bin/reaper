@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# =============================================================================
+# reaper -- start the reaper web UI if it is not up, then open it
+# Usage: reaper
+# Runs $REAPER_DIR (default ~/reaper) under uvicorn on 127.0.0.1:7000 in the
+# tmux session "reaper" (log: logs/uvicorn.log), waits for it to answer, then
+# opens it in Firefox. Mod+Shift+O runs this.
+# =============================================================================
+set -euo pipefail
+
+DIR="${REAPER_DIR:-$HOME/reaper}"
+URL="http://127.0.0.1:7000"
+
+# Any HTTP answer counts: the UI may redirect to its login page.
+up() { curl -s -o /dev/null --max-time 2 "$URL"; }
+
+if ! up; then
+  if [[ ! -x "$DIR/venv/bin/python" ]]; then
+    notify-send "reaper" "No venv at $DIR/venv"
+    exit 1
+  fi
+  if ! tmux has-session -t reaper 2>/dev/null; then
+    mkdir -p "$DIR/logs"
+    tmux new-session -ds reaper -c "$DIR" \
+      "./venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 7000 >>logs/uvicorn.log 2>&1"
+  fi
+  notify-send "reaper" "Starting…"
+  for ((i = 0; i < 90; i++)); do
+    up && break
+    sleep 1
+  done
+  if ! up; then
+    notify-send "reaper" "Not answering on $URL; see $DIR/logs/uvicorn.log"
+    exit 1
+  fi
+fi
+
+exec firefox "$URL"
