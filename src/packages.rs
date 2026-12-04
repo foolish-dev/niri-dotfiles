@@ -261,19 +261,23 @@ pub(crate) fn install_blackarch_categories(categories: &[&str]) {
         "Batch install hit a broken/conflicting package — retrying one at a \
          time so a single failure skips only itself ...",
     );
+    // Final `[ "$ok" -gt 0 ]` makes the script exit non-zero when *nothing*
+    // installed, so the success line below never fires on a total failure. The
+    // streamed `==> N installed/present, M skipped` carries the exact tally.
     let script = "ok=0; fail=0; for p in \"$@\"; do \
          if pacman -S --needed --noconfirm \"$p\" </dev/null; then ok=$((ok+1)); \
          else fail=$((fail+1)); fi; done; \
-         printf '==> %d installed/present, %d skipped\\n' \"$ok\" \"$fail\"";
+         printf '==> %d installed/present, %d skipped\\n' \"$ok\" \"$fail\"; \
+         [ \"$ok\" -gt 0 ]";
     let mut args: Vec<&str> = vec!["bash", "-c", script, "blackarch-categories"];
     args.extend(todo.iter().map(String::as_str));
     if let Err(e) = run("sudo", &args) {
         warn(&format!(
-            "BlackArch category install did not complete: {e} — rerun \
+            "No BlackArch category tools could be installed: {e} — rerun \
              `dotctl install`, or `blackarch-install-all` for the full set"
         ));
     } else {
-        ok("BlackArch categories installed (some packages skipped)");
+        ok("BlackArch categories installed (any skipped packages are listed above)");
     }
 }
 
