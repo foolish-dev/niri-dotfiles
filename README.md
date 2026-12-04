@@ -38,7 +38,7 @@ This repo is a complete desktop on top of an Arch or CachyOS base. You get a Nir
 - **Wallpaper-driven theming.** The Noctalia hooks run `grogu apply --extract` on every wallpaper change and at login. That repaints the shell palette, GTK/Qt, the Niri/Hyprland borders, the terminals, Neovim and the ASUS keyboard backlight. Video wallpapers are handled by a `live-wallpaper-theme.path` unit.
 - **Fixed crimson where there is no hook.** KDE Plasma, the SDDM login and the text consoles keep the `thanatos` crimson.
 - **Neovim.** lazy.nvim + Mason, with 34 LSPs, 21 formatters/linters and 4 DAP adapters auto-installed. tokyonight is the base, repainted by grogu.
-- **teleia agent** (Mod+T). Wired only to the Scythe MCP server, plus rust-analyzer and clangd as language servers.
+- **teleia agent** (Mod+T). Runs local models through ogre (`ogre.service`). Wired only to the Scythe MCP server, plus rust-analyzer and clangd as language servers.
 - **Scythe** offensive-security MCP server, run as a sandboxed systemd user unit that is pinned to loopback.
 - **BlackArch.** The repo is added and seven default tool categories are installed.
 - **Kernel and bootloader.** `dotctl kernel` installs an alternative kernel and adds it to the boot menu.
@@ -111,6 +111,7 @@ dotctl [--repo <path>] [--distro <arch|cachyos|derivative>] <command>
   - [grogu](https://github.com/foolish-dev/grogu). Rebuilt if older than 0.3.24.
   - [teleia](https://github.com/foolish-dev/teleia).
   - [scythe](https://github.com/foolish-dev/scythe).
+  - [ogre](https://github.com/foolish-dev/ogre), plus `llama-cpp` for its `llama-server`.
 - **For the agents.** clangd, rust-analyzer + `rust-src`, Node.js/npm (for `npx` MCP servers), `github-mcp-server-bin`, libsecret, and zenity for the `sudo-askpass` helper.
 - **Offsec.** The default BlackArch categories (`scanner`, `recon`, `webapp`, `exploitation`, `fuzzer`, `cracker`, `networking`). They are installed one package at a time, so a single broken package does not stop the rest. Also Wireshark, Metasploit, Burp Suite and nmap for the quick-launch binds.
 - **Login.**
@@ -133,6 +134,7 @@ Most steps are optional: a failure warns and the install continues. Only a missi
 - One-time seeds: the crimson SDDM greeter, a crimson Plasma `kdeglobals`, a Plasma autostart that runs `grogu apply --theme thanatos`, the skull Kickoff icon, a minimal `btop.conf`.
 - Enables these user units. Each one is skipped when its binary is missing:
   - `scythe-server.service`
+  - `ogre.service` (teleia's local model server on `127.0.0.1:11435`)
   - `bb-auth.service`
   - `fwupd-check.timer` (monthly, report-only)
   - `live-wallpaper-theme.path` (needs `mpvpaper`)

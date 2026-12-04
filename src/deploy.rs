@@ -966,6 +966,13 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
         &h.join(".cargo/bin/scythe-server"),
         "run `dotctl install` first to install scythe",
     );
+    // teleia's local model server. Loopback-only (OGRE_HOST in the unit);
+    // models load on first request and unload when idle.
+    enable_user_unit(
+        "ogre.service",
+        &h.join(".cargo/bin/ogre"),
+        "run `dotctl install` first to install ogre",
+    );
     enable_user_unit(
         "bb-auth.service",
         Path::new("/usr/libexec/bb-auth"),

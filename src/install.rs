@@ -689,6 +689,22 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         "Mod+T opens a kitty window that closes again until you rerun `dotctl install`",
         None,
     );
+    // teleia's default local backend: ogre on 127.0.0.1:11435, which serves
+    // GGUFs through llama.cpp's llama-server (OpenAI /v1/chat/completions with
+    // tool calling). `deploy()` enables ogre.service once the binary exists.
+    optional_pacman(
+        "llama.cpp",
+        "llama-server",
+        &["llama-cpp"],
+        "ogre has no inference backend, so teleia's local models cannot answer",
+    );
+    ensure_cargo_git(
+        "ogre (local LLM server for teleia)",
+        "ogre",
+        "https://github.com/foolish-dev/ogre",
+        "ogre.service stays unenabled and teleia has no local backend until you rerun `dotctl install`",
+        None,
+    );
     // The Mod+T bind starts teleia with SUDO_ASKPASS=~/.local/bin/sudo-askpass,
     // a tracked helper that asks for the password in a zenity dialog. Without
     // zenity the helper prints nothing and the agent's sudo fails.
