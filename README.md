@@ -55,7 +55,7 @@ Both `install` and `deploy` are idempotent; `deploy` backs up anything it displa
 | | |
 |---|---|
 | **Binary** | `dotctl` — one Rust crate (clap-derive + anyhow, no async), three subcommands |
-| **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · scythe · playwright · sequential-thinking · memory · weather) |
+| **Agent** | `teleia` wired to the **scythe** MCP server (loopback offensive-security tooling) |
 | **Theming** | `grogu` repaints **17 targets** from each wallpaper, in one shot |
 | **Editor** | Neovim — **102 plugins**, **34 LSPs**, **21 formatters**/linters, **4 DAP adapters** |
 | **Offsec** | Scythe (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages), mainstream categories installed by default |
@@ -165,7 +165,7 @@ Don't rely on systemd's `IPAddress*` directives here: a *user* manager cannot in
 
 **`dotctl`** is the in-tree Rust binary that replaced the old `install.sh` + `deploy.sh` pair. Clap-derive CLI, anyhow errors, no async runtime.
 
-[**teleia**](https://github.com/foolish-dev/teleia) (τέλεια — "perfect") is a single-binary TUI coding agent. `.config/teleia/config.toml` wires `context7`, `filesystem`, `github`, `fetch`, `scythe`, `playwright`, `sequential-thinking`, `memory`, and `weather` — drop-in compatible with any other MCP client. Its `filesystem` server reaches the project folders, not all of `~`. `dotctl install` cargo-installs it from upstream.
+[**teleia**](https://github.com/foolish-dev/teleia) (τέλεια — "perfect") is a single-binary TUI coding agent. `.config/teleia/config.toml` wires the `scythe` MCP server (the loopback offensive-security toolkit, via the `scythe-mcp` wrapper) — drop-in compatible with any other MCP client. `dotctl install` cargo-installs it from upstream.
 
 [**grogu**](https://github.com/foolish-dev/grogu) paints **17 targets** from one palette in one shot: niri, Hyprland, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, the keyboard backlight, fzf, starship, fuzzel, lazygit, bat/delta, the fastfetch logo and btop (this desktop ships kitty only, so its hooks pass `--no-ghostty`). On this desktop everything follows the wallpaper — the Noctalia hooks run `grogu apply --extract` on every wallpaper change and at login, so the bar, GTK and Qt apps, niri's focus ring, Hyprland's active border, the terminals and editors, the **keyboard backlight and the Flow Z13's lightbar** all take a palette extracted from the image. Three things stay the fixed **thanatos** crimson: KDE Plasma (it has no wallpaper hook, so its autostart runs `grogu apply --theme thanatos`), the login screen until you run `dotctl greeter track`, and the text consoles. To pin the desktop instead, change the two hooks in `.config/noctalia/config.toml` to `--theme thanatos`, or to any accent with `--color <hex>`. `dotctl install` cargo-installs it from upstream.
 
@@ -198,7 +198,7 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 ├── assets/                                  # the avatar, greetd/ReGreet + SDDM + Plasma kdeglobals + launcher skull + Scythe Host guard compiled into dotctl
 ├── wallpapers/                              # gitignored: dotctl all clones the private niri-wallpapers here
 ├── .config/
-│   ├── teleia/config.toml                   # 9 MCP servers
+│   ├── teleia/config.toml                   # scythe MCP server + LSPs
 │   ├── nvim/                                # lazy.nvim + Mason, 102 plugins, 34 LSPs
 │   ├── tmux/                                # tmux.conf, scripts/mem.sh
 │   ├── noctalia/                            # config.toml (v5), avatar.jpg → assets/; grogu writes palettes/Grogu.json

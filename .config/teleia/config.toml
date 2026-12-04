@@ -1,95 +1,22 @@
-# teleia config — MCP servers mirrored from ~/.config/opencode/opencode.json.
+# teleia config — the scythe MCP server, plus language servers.
 # Deployed via dotctl deploy -> ~/.config/teleia/config.toml.
 #
-# teleia speaks stdio JSON-RPC only; opencode's remote `context7` entry is
-# replaced with the npx-published stdio build. `{env:VAR}` placeholders from
-# opencode are dropped — teleia passes the parent env through to children, so
-# CONTEXT7_API_KEY / GITHUB_PERSONAL_ACCESS_TOKEN / etc. are picked up
-# automatically if exported in the shell.
+# teleia speaks stdio JSON-RPC only and passes the parent env through to its
+# children. Its credential scrub drops only LLM provider keys (it walks
+# teleia_llm::PROVIDERS — ANTHROPIC_API_KEY / OPENAI_API_KEY / … — and nothing
+# else), so GITHUB_PERSONAL_ACCESS_TOKEN and CONTEXT7_API_KEY are blanked below
+# to keep them out of a child that does not need them; `env` overrides the
+# parent for that child only. The limit, not overstated: a hostile child runs
+# as this same user and can read teleia's own /proc/<pid>/environ. This removes
+# the accident, not the attacker.
 #
-# Note: teleia does no `~` / `$HOME` expansion in command/args. The
-# filesystem server expands `~` in its own arguments, and scythe runs
-# through the scythe-mcp wrapper on PATH, so nothing here names a home.
-
-[mcps.context7]
-command = "npx"
-args    = ["-y", "@upstash/context7-mcp@4.8.0"]
-
-# teleia's credential scrub only drops LLM provider keys — it walks
-# teleia_llm::PROVIDERS (ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY / …)
-# and nothing else. GITHUB_PERSONAL_ACCESS_TOKEN and CONTEXT7_API_KEY are not on
-# that list, so as written every child inherited both — including `fetch`, an
-# arbitrary-URL HTTP client, and `playwright`, a live browser. Blank them per
-# server; `env` overrides the parent for that child only. [mcps.github] keeps the
-# PAT because it is the one server that needs it, and [mcps.context7] keeps its
-# own key for the same reason.
-#
-# The limit, not overstated: a hostile child runs as this same user and can read
-# teleia's own /proc/<pid>/environ. This removes the accident, not the attacker.
-[mcps.filesystem]
-command = "npx"
-# Project folders, not all of ~: ~/.ssh, the keyring and browser profiles stay
-# out of its reach. The server expands ~ itself and skips a folder that does
-# not exist, so the list holds on a machine that lacks some of these.
-args    = [
-    "-y", "@modelcontextprotocol/server-filesystem@2.4.0",
-    "~/Projects", "~/thanatos-linux", "~/teleia", "~/reaper", "~/command-center",
-    "~/led-board", "~/solar-system", "~/strix-halo-lib", "~/strix-halo-linux-setup",
-]
-    env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
-
-# GitHub's own MCP server; `dotctl install` gets it from the AUR as
-# github-mcp-server-bin. It replaced @modelcontextprotocol/server-github, which
-# upstream archived as unmaintained with "no security guarantees" -- and this
-# is the one server that holds the PAT.
-#
-# Started through ~/.local/bin/github-mcp, which reads the token from the
-# keyring at launch for this one process: nothing exported it, and Mod+T starts
-# teleia with no shell, so the environment was never a way to deliver it.
-# Store it once with
-#   secret-tool store --label='GitHub token (github-mcp-server)' service github-mcp-server
-[mcps.github]
-command = "github-mcp"
-
-[mcps.fetch]
-command = "npx"
-args    = ["-y", "@tokenizin/mcp-npx-fetch@1.0.0"]
-    env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
+# teleia does no `~` / `$HOME` expansion in command/args; scythe runs through
+# the scythe-mcp wrapper on PATH, so nothing here names a home.
 
 [mcps.scythe]
 # ~/.local/bin/scythe-mcp: execs the scythe-mcp binary, aimed at the loopback
 # server.
 command = "scythe-mcp"
-    env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
-
-[mcps.playwright]
-command = "npx"
-args    = ["-y", "@playwright/mcp@0.0.86"]
-    env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
-
-[mcps.sequential-thinking]
-command = "npx"
-args    = ["-y", "@modelcontextprotocol/server-sequential-thinking@2.2.0"]
-    env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
-
-[mcps.memory]
-command = "npx"
-args    = ["-y", "@modelcontextprotocol/server-memory@2.2.1"]
-    env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
-
-# No [mcps.git]. It named /home/fool/.local/bin/mcp-server-git, which does not
-# exist and which nothing in this repo or on this machine creates — unlike the
-# npx entries, whose command is a PATH lookup that installing node repairs.
-# The path is not merely dead: ~/.local/bin is a directory `dotctl deploy` and
-# every pip/npm --user install write into, so the entry stood as a reservation
-# on a name any of them could later fill — and whatever landed there would be
-# executed by an agent without anyone choosing it.
-
-# opencode runs this one through its own `opencode x`; teleia has no opencode
-# to lean on, so it goes through npx like the rest.
-[mcps.weather]
-command = "npx"
-args    = ["-y", "@h1deya/mcp-server-weather@0.1.3"]
     env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
 
 
