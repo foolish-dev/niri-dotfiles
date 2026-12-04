@@ -181,9 +181,11 @@ fn filter_installed(
 ///
 /// `pacman -S blackarch-<cat>` installs a whole category as ONE transaction, so
 /// a single broken or conflicting package aborts the entire group. We expand
-/// the groups from the synced repo db and install each package on its own
-/// instead, so a failure skips only that one — the guarantee
-/// `blackarch-install-all` gives, applied to the curated default set.
+/// the groups from the synced repo db and install the union in one transaction
+/// for speed — pacman's install hooks (man-db, icon/mime caches, `.install`
+/// scriptlets) then run once, not once per package. If that batch aborts on a
+/// broken package we retry one at a time, so a failure skips only that one —
+/// the guarantee `blackarch-install-all` gives, applied to the curated set.
 ///
 /// Warn-and-continue throughout (like [`optional_pacman`]): this is a large,
 /// network-bound, best-effort step and must never `?`-abort `install()`.
@@ -236,14 +238,29 @@ pub(crate) fn install_blackarch_categories(categories: &[&str]) {
     }
     info(&format!(
         "Installing {} of {total} BlackArch tools from {} categories (the rest \
-         are already present; one at a time, a failure skips only that package) ...",
+         are already present) ...",
         todo.len(),
         groups.len()
     ));
-    // One sudo wraps the whole loop: a single password prompt, and pacman's
-    // stdin stays free (`</dev/null` per call keeps it so). Packages are
-    // positional args (`"$@"`), never interpolated into the script, so a
-    // package name cannot break out of it.
+    // Fast path: install the whole set in ONE transaction so pacman's install
+    // hooks run once, not once per package — minutes instead of an hour on a
+    // fresh box's large `todo`.
+    let mut batch: Vec<&str> = vec!["pacman", "-S", "--needed", "--noconfirm"];
+    batch.extend(todo.iter().map(String::as_str));
+    if run("sudo", &batch).is_ok() {
+        ok("BlackArch categories installed");
+        return;
+    }
+    // The batch aborted on a broken/conflicting package. Retry one at a time so
+    // a single failure skips only itself (`--needed` skips whatever the batch
+    // already got in). One sudo wraps the whole loop: a single password prompt,
+    // and pacman's stdin stays free (`</dev/null` per call keeps it so).
+    // Packages are positional args (`"$@"`), never interpolated into the script,
+    // so a package name cannot break out of it.
+    warn(
+        "Batch install hit a broken/conflicting package — retrying one at a \
+         time so a single failure skips only itself ...",
+    );
     let script = "ok=0; fail=0; for p in \"$@\"; do \
          if pacman -S --needed --noconfirm \"$p\" </dev/null; then ok=$((ok+1)); \
          else fail=$((fail+1)); fi; done; \
@@ -256,7 +273,7 @@ pub(crate) fn install_blackarch_categories(categories: &[&str]) {
              `dotctl install`, or `blackarch-install-all` for the full set"
         ));
     } else {
-        ok("BlackArch categories installed");
+        ok("BlackArch categories installed (some packages skipped)");
     }
 }
 
