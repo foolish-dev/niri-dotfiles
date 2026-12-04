@@ -6,7 +6,7 @@
 # dev drive git, fzf and tmux; scythe-mcp is the stdio bridge two MCP
 # clients start; cheat documents keybinds that can drift from the configs;
 # colorblocks, colorbars and pipes paint the terminal; reaper starts the
-# reaper web UI behind Mod+Shift+R.
+# reaper web UI behind Mod+Shift+O.
 #
 # Each runs for real, against stand-ins on a PATH that holds nothing else,
 # with a HOME, a working directory and a filesystem root made for the case.
