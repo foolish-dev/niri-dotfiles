@@ -251,22 +251,34 @@ pub(crate) fn install_blackarch_categories(categories: &[&str]) {
         ok("BlackArch categories installed");
         return;
     }
-    // The batch aborted on a broken/conflicting package. Retry one at a time so
-    // a single failure skips only itself (`--needed` skips whatever the batch
-    // already got in). One sudo wraps the whole loop: a single password prompt,
-    // and pacman's stdin stays free (`</dev/null` per call keeps it so).
-    // Packages are positional args (`"$@"`), never interpolated into the script,
-    // so a package name cannot break out of it.
+    // The batch exited non-zero. That's usually a broken/conflicting package
+    // (pacman's transaction is atomic — it installed nothing), so retry one at
+    // a time: genuine breakage then skips only itself. But the batch also fails
+    // for systemic reasons that aren't package-level — the pacman db lock held,
+    // sudo declined, mirrors unreachable — where a per-package pass is pure
+    // waste; the loop bails after 10 straight failures with nothing installed
+    // rather than grinding all of `todo`. One sudo wraps the whole loop: a
+    // single password prompt, and pacman's stdin stays free (`</dev/null` per
+    // call keeps it so). Packages are positional args (`"$@"`), never
+    // interpolated into the script, so a package name cannot break out of it.
     warn(
-        "Batch install hit a broken/conflicting package — retrying one at a \
-         time so a single failure skips only itself ...",
+        "Batch install failed — retrying one at a time so genuine breakage \
+         skips only itself ...",
     );
-    // Final `[ "$ok" -gt 0 ]` makes the script exit non-zero when *nothing*
-    // installed, so the success line below never fires on a total failure. The
-    // streamed `==> N installed/present, M skipped` carries the exact tally.
-    let script = "ok=0; fail=0; for p in \"$@\"; do \
-         if pacman -S --needed --noconfirm \"$p\" </dev/null; then ok=$((ok+1)); \
-         else fail=$((fail+1)); fi; done; \
+    // `streak` counts consecutive failures; the moment anything installs it
+    // resets, so the systemic-bail can only fire while nothing has installed.
+    // The bail's `exit 1` and the final `[ "$ok" -gt 0 ]` both make the script
+    // exit non-zero when nothing installed, so the success line never fires on
+    // a total failure. The streamed `==> N installed/present, M skipped`
+    // carries the exact tally.
+    let script = "ok=0; fail=0; streak=0; for p in \"$@\"; do \
+         if pacman -S --needed --noconfirm \"$p\" </dev/null; then ok=$((ok+1)); streak=0; \
+         else fail=$((fail+1)); streak=$((streak+1)); \
+           if [ \"$ok\" -eq 0 ] && [ \"$streak\" -ge 10 ]; then \
+             printf '==> 10 straight failures, nothing installed — looks systemic (db lock / network / sudo); stopping\\n' >&2; \
+             exit 1; \
+           fi; \
+         fi; done; \
          printf '==> %d installed/present, %d skipped\\n' \"$ok\" \"$fail\"; \
          [ \"$ok\" -gt 0 ]";
     let mut args: Vec<&str> = vec!["bash", "-c", script, "blackarch-categories"];
