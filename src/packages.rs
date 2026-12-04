@@ -152,6 +152,31 @@ fn merge_group_packages(group_outputs: &[String]) -> Vec<String> {
     pkgs
 }
 
+/// Every package in pacman's local db (`pacman -Qq`), or an empty set if that
+/// can't be read. An empty set just means nothing is pre-filtered, so the
+/// per-package `--needed` loop still does the right thing — only slower.
+fn installed_pkgs() -> std::collections::HashSet<String> {
+    match Command::new("pacman").args(["-Qq"]).output() {
+        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout)
+            .lines()
+            .map(|l| l.trim().to_string())
+            .filter(|l| !l.is_empty())
+            .collect(),
+        _ => std::collections::HashSet::new(),
+    }
+}
+
+/// Drop packages already in the local db from `pkgs`, preserving order. Pure
+/// (the installed set is a parameter), so it is unit-tested without pacman.
+fn filter_installed(
+    pkgs: Vec<String>,
+    installed: &std::collections::HashSet<String>,
+) -> Vec<String> {
+    pkgs.into_iter()
+        .filter(|p| !installed.contains(p))
+        .collect()
+}
+
 /// Install the mainstream BlackArch `categories`, resiliently.
 ///
 /// `pacman -S blackarch-<cat>` installs a whole category as ONE transaction, so
@@ -163,12 +188,19 @@ fn merge_group_packages(group_outputs: &[String]) -> Vec<String> {
 /// Warn-and-continue throughout (like [`optional_pacman`]): this is a large,
 /// network-bound, best-effort step and must never `?`-abort `install()`.
 ///
+/// `install()` is the routine `dotctl install`/`dotctl all` command, so this
+/// runs on every config-update pass. The expanded list is filtered against
+/// pacman's local db ([`installed_pkgs`]) and only the genuinely-missing
+/// packages reach the loop — on a box that already has them, the whole step is
+/// one `pacman -Qq` and done, not ~2000 no-op `pacman -S --needed` spawns.
+///
 /// Deliberately no `pacman -Syu` here: a full upgrade belongs in a real
 /// terminal, not dotctl's non-interactive flow. On a fresh box `strap.sh` has
-/// just synced the db, so targeted installs resolve; `--needed` skips what is
-/// present on a rerun, and the per-package skip absorbs the occasional stale-db
-/// 404. Running `blackarch-install-all` (which does upgrade first) remains the
-/// way to get the complete set.
+/// just synced the db, so targeted installs resolve; `--needed` is still passed
+/// (a package may be installed between the query and the loop), and the
+/// per-package skip absorbs the occasional stale-db 404. Running
+/// `blackarch-install-all` (which upgrades first) remains the way to get the
+/// complete set.
 pub(crate) fn install_blackarch_categories(categories: &[&str]) {
     if !command_exists("pacman") {
         return;
@@ -194,10 +226,18 @@ pub(crate) fn install_blackarch_categories(categories: &[&str]) {
         );
         return;
     }
+    let total = pkgs.len();
+    let todo = filter_installed(pkgs, &installed_pkgs());
+    if todo.is_empty() {
+        ok(&format!(
+            "All {total} BlackArch category tools already installed"
+        ));
+        return;
+    }
     info(&format!(
-        "Installing {} BlackArch tools from {} categories (one at a time; a \
-         failure skips only that package) ...",
-        pkgs.len(),
+        "Installing {} of {total} BlackArch tools from {} categories (the rest \
+         are already present; one at a time, a failure skips only that package) ...",
+        todo.len(),
         groups.len()
     ));
     // One sudo wraps the whole loop: a single password prompt, and pacman's
@@ -209,7 +249,7 @@ pub(crate) fn install_blackarch_categories(categories: &[&str]) {
          else fail=$((fail+1)); fi; done; \
          printf '==> %d installed/present, %d skipped\\n' \"$ok\" \"$fail\"";
     let mut args: Vec<&str> = vec!["bash", "-c", script, "blackarch-categories"];
-    args.extend(pkgs.iter().map(String::as_str));
+    args.extend(todo.iter().map(String::as_str));
     if let Err(e) = run("sudo", &args) {
         warn(&format!(
             "BlackArch category install did not complete: {e} — rerun \
@@ -768,6 +808,34 @@ mod tests {
                 .into_iter()
                 .map(String::from)
                 .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn filter_installed_drops_present_preserving_order() {
+        let installed: std::collections::HashSet<String> =
+            ["masscan", "hydra"].into_iter().map(String::from).collect();
+        assert_eq!(
+            filter_installed(
+                ["nmap", "masscan", "hydra", "sqlmap"]
+                    .into_iter()
+                    .map(String::from)
+                    .collect(),
+                &installed
+            ),
+            ["nmap", "sqlmap"]
+                .into_iter()
+                .map(String::from)
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn filter_installed_empty_set_keeps_everything() {
+        let none = std::collections::HashSet::new();
+        assert_eq!(
+            filter_installed(vec!["nmap".to_string(), "sqlmap".to_string()], &none),
+            vec!["nmap".to_string(), "sqlmap".to_string()]
         );
     }
 
