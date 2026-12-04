@@ -468,7 +468,7 @@ binds {
     Mod+Shift+Up        { move-window-up; }
 
     // ── Column width ──────────────────────────────────────────────────
-    Mod+Shift+R         { switch-preset-column-width; }
+    Mod+Shift+O         { switch-preset-column-width; }
     Mod+Minus           { set-column-width "-10%"; }
     Mod+Equal           { set-column-width "+10%"; }
     Mod+Shift+Minus     { set-window-height "-10%"; }
@@ -541,7 +541,7 @@ binds {
 
     // ── Applications ──────────────────────────────────────────────────
     Mod+B                { spawn "firefox"; }
-    Mod+Shift+O          { spawn-sh "$HOME/.local/bin/reaper"; }  // start reaper + open it
+    Mod+Shift+R          { spawn-sh "$HOME/.local/bin/reaper"; }  // start reaper + open it
     Mod+E                { spawn "thunar"; }
     Mod+N                { spawn "kitty" "-e" "nvim"; }
     // Telia (TUI coding agent) in a floating kitty. The `telia-float`

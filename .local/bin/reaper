@@ -4,7 +4,7 @@
 # Usage: reaper
 # Runs $REAPER_DIR (default ~/reaper) under uvicorn on 127.0.0.1:7000 in the
 # tmux session "reaper" (log: logs/uvicorn.log), waits for it to answer, then
-# opens it in Firefox. Mod+Shift+O runs this.
+# opens it in Firefox. Mod+Shift+R runs this.
 # =============================================================================
 set -euo pipefail
 
