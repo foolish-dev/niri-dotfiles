@@ -162,7 +162,7 @@
       // expands ~ itself and skips a folder that does not exist.
       "command": [
         "npx", "-y", "@modelcontextprotocol/server-filesystem@2.4.0",
-        "~/Projects", "~/thanatos-linux", "~/teleia", "~/odysseus", "~/command-center",
+        "~/Projects", "~/thanatos-linux", "~/teleia", "~/reaper", "~/command-center",
         "~/led-board", "~/solar-system", "~/strix-halo-lib", "~/strix-halo-linux-setup"
       ]
     },
