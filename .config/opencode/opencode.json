@@ -178,11 +178,10 @@
       "type": "local",
       "command": ["npx", "-y", "@tokenizin/mcp-npx-fetch@1.0.0"]
     },
-    "hexstrike-ai": {
+    "scythe": {
       "type": "local",
       "command": [
-        "{env:HOME}/tools/hexstrike-ai/hexstrike-env/bin/python",
-        "{env:HOME}/tools/hexstrike-ai/hexstrike_mcp.py",
+        "{env:HOME}/.cargo/bin/scythe-mcp",
         "--server",
         "http://127.0.0.1:8888"
       ],
@@ -217,22 +216,22 @@
   // Agent keys are the identifier used after `@` in chat (e.g. `@build`).
   // Don't prefix keys with `@` — opencode adds it when you invoke.
   "agent": {
-    // Security research — requires hexstrike_server.py running at 127.0.0.1:8888.
+    // Security research — requires scythe-server running at 127.0.0.1:8888.
     // Commands surfaced (documentation):
-    //   /hexstrike analyze TARGET      — comprehensive security analysis
-    //   /hexstrike nmap -t TARGET_IP   — full Nmap service detection
-    //   /hexstrike rustscan -r TARGET  — fast port enumeration
-    //   /hexstrike nikto -h URL        — web vuln assessment
-    //   /hexstrike nuclei -u URL       — CVE-based scanning
-    //   /hexstrike sqlmap -u URL       — SQL injection testing
-    //   /hexstrike ffuf / gobuster / dirsearch — fuzzing & discovery
-    //   /hexstrike wafw00f TARGET      — WAF fingerprinting
-    "hexstrike-analyst-context7": {
-      "description": "Security research assistant with HexStrike tools + Context7 library analysis for CVE references and dependency scanning",
+    //   /scythe analyze TARGET      — comprehensive security analysis
+    //   /scythe nmap -t TARGET_IP   — full Nmap service detection
+    //   /scythe rustscan -r TARGET  — fast port enumeration
+    //   /scythe nikto -h URL        — web vuln assessment
+    //   /scythe nuclei -u URL       — CVE-based scanning
+    //   /scythe sqlmap -u URL       — SQL injection testing
+    //   /scythe ffuf / gobuster / dirsearch — fuzzing & discovery
+    //   /scythe wafw00f TARGET      — WAF fingerprinting
+    "scythe-analyst-context7": {
+      "description": "Security research assistant with Scythe tools + Context7 library analysis for CVE references and dependency scanning",
       "mode": "primary",
-      "prompt": "You have access to 150+ security tools via the HexStrike AI server at http://127.0.0.1:8888.\nAlways verify authorization before running any scan or exploit against a target.\nUse this agent for CTF challenges, authorized pentesting engagements, and educational exercises only.\nYou also have access to Context7 MCP for library documentation search — use it when encountering unfamiliar dependencies in security codebases.",
+      "prompt": "You have access to 150+ security tools via the Scythe server at http://127.0.0.1:8888.\nAlways verify authorization before running any scan or exploit against a target.\nUse this agent for CTF challenges, authorized pentesting engagements, and educational exercises only.\nYou also have access to Context7 MCP for library documentation search — use it when encountering unfamiliar dependencies in security codebases.",
       "tools": {
-        "hexstrike-ai": true,
+        "scythe": true,
         "context7": true
       }
     },
@@ -257,7 +256,7 @@
       "description": "Specializes in understanding build systems, CI/CD pipelines, and infrastructure code",
       "mode": "primary",
       "tools": {
-        "hexstrike-ai": true,
+        "scythe": true,
         "context7": true
       }
     },
@@ -266,7 +265,7 @@
       "description": "Security-focused analysis of codebases for vulnerabilities and security issues",
       "mode": "primary",
       "tools": {
-        "hexstrike-ai": true,
+        "scythe": true,
         "context7": true
       }
     }

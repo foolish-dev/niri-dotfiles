@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# scythe-mcp -- MCP stdio bridge to the Scythe server
+# Used by teleia, OpenCode and other MCP clients as the local command entry
+# point. Forwards to the loopback API; requires scythe-server.service running
+# on localhost:8888. Execs the installed binary by absolute path so it is found
+# regardless of whether ~/.cargo/bin is on the caller's PATH.
+exec "$HOME/.cargo/bin/scythe-mcp" --server http://127.0.0.1:8888 "$@"

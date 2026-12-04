@@ -176,7 +176,7 @@ pub(crate) fn ensure_aur_helper(distro: Distro) -> Option<&'static str> {
 /// Best-effort: an AUR build failure (e.g. an upstream PKGBUILD broken against
 /// the current toolchain) warns and returns Ok(()). AUR packages are optional
 /// add-ons; a single broken one shouldn't take down the rest of
-/// `dotctl install` (HexStrike clone, venv, pip install) or the downstream
+/// `dotctl install` (the scythe cargo install, for one) or the downstream
 /// `deploy` step when running `dotctl all`.
 fn aur_install(helper: &str, label: &str, packages: &[&str]) -> Result<()> {
     info(&format!("Installing {label} (AUR, via {helper}) ..."));

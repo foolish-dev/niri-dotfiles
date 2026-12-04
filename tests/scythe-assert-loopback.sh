@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
-# tests/hexstrike-assert-loopback.sh -- exercise the ExecStartPost= guard
+# tests/scythe-assert-loopback.sh -- exercise the ExecStartPost= guard
 #
-# The subject is .local/bin/hexstrike-assert-loopback, which decides whether an
+# The subject is .local/bin/scythe-assert-loopback, which decides whether an
 # UNAUTHENTICATED API whose /api/command runs arbitrary shell is allowed to
 # keep running. `exit 0` from it means "verified: the socket attributed to
 # $MAINPID is loopback-only", so every case below is really asking the same
@@ -10,7 +10,7 @@
 #
 # Hermetic by construction. A fake `ss` goes first on PATH for every address
 # case, so nothing here needs iproute2, opens a socket, or can see -- let alone
-# disturb -- the real hexstrike-server.service. The guard is invoked as
+# disturb -- the real scythe-server.service. The guard is invoked as
 # `bash "$copy"` rather than by its shebang, so the cases that strip PATH down
 # to nothing still start.
 #
@@ -23,8 +23,8 @@
 # constants drift, the rewrite silently stops applying; those cases are what
 # turns that into a failure instead of a suite that quietly tests nothing.
 #
-# Usage: tests/hexstrike-assert-loopback.sh [path-to-guard]
-#        HEXSTRIKE_GUARD=... HEXSTRIKE_UNIT=... tests/hexstrike-assert-loopback.sh
+# Usage: tests/scythe-assert-loopback.sh [path-to-guard]
+#        SCYTHE_GUARD=... SCYTHE_UNIT=... tests/scythe-assert-loopback.sh
 # =============================================================================
 set -euo pipefail
 
@@ -33,8 +33,8 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 SUITE_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
 REPO_ROOT="$(cd -- "$SUITE_DIR/.." && pwd)"
-GUARD="${1:-${HEXSTRIKE_GUARD:-$REPO_ROOT/.local/bin/hexstrike-assert-loopback}}"
-UNIT="${HEXSTRIKE_UNIT:-$REPO_ROOT/.config/systemd/user/hexstrike-server.service}"
+GUARD="${1:-${SCYTHE_GUARD:-$REPO_ROOT/.local/bin/scythe-assert-loopback}}"
+UNIT="${SCYTHE_UNIT:-$REPO_ROOT/.config/systemd/user/scythe-server.service}"
 
 if [[ ! -r "$GUARD" ]]; then
   printf 'cannot read guard: %s\n' "$GUARD" >&2
@@ -60,7 +60,7 @@ unset _t _p
 # ---------------------------------------------------------------------------
 # Scratch space. Cleaned on every exit path, including a failing one.
 # ---------------------------------------------------------------------------
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/hexstrike-guard-test.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/scythe-guard-test.XXXXXX")"
 VICTIMS=()
 # shellcheck disable=SC2329  # invoked from the trap below
 cleanup() {
@@ -297,8 +297,8 @@ else
   # The `+` is what lets ss read /proc/<MAINPID>/fd. Without it every ss line
   # arrives with no users:(...) field, the pid filter matches nothing, and a
   # healthy service is taken down -- see the unattributable-socket case below.
-  if [[ "$(<"$UNIT")" != *"ExecStartPost=+%h/.local/bin/hexstrike-assert-loopback"* ]]; then
-    note "$UNIT no longer runs %h/.local/bin/hexstrike-assert-loopback as ExecStartPost=+"
+  if [[ "$(<"$UNIT")" != *"ExecStartPost=+%h/.local/bin/scythe-assert-loopback"* ]]; then
+    note "$UNIT no longer runs %h/.local/bin/scythe-assert-loopback as ExecStartPost=+"
   fi
 fi
 end_case
@@ -337,7 +337,7 @@ unset _wait _tmo _line
 # drifted guard still runs every case below it and the drift is reported by a
 # named case instead of by the suite refusing to start.
 # ---------------------------------------------------------------------------
-COPY="$WORK/hexstrike-assert-loopback"
+COPY="$WORK/scythe-assert-loopback"
 # WAIT in the copy, in seconds. Cases 10 and 14 assert against this.
 COPY_WAIT=2
 {
@@ -358,14 +358,14 @@ unset _line
 start_case "a_loopback_ipv4_socket_owned_by_mainpid_is_verified"
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$$")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_rc 0
 end_case
 
 start_case "a_loopback_ipv6_socket_owned_by_mainpid_is_verified"
 bin_fixture
 ss_fixture "$(listen_line "[::1]:8888" "$$")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_rc 0
 end_case
 
@@ -373,7 +373,7 @@ start_case "both_loopback_families_on_one_port_are_verified_together"
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$$")
 $(listen_line "[::1]:8888" "$$")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_rc 0
 end_case
 
@@ -388,7 +388,7 @@ for _pair in "a_wildcard_ipv4_bind_owned_by_mainpid_is_refused|0.0.0.0:8888" \
   start_case "${_pair%%|*}"
   bin_fixture
   ss_fixture "$(listen_line "${_pair#*|}" "$$")"
-  run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+  run_guard MAINPID="$$" SCYTHE_PORT=8888
   expect_refused
   expect_err "not loopback"
   expect_err "${_pair#*|}"
@@ -398,7 +398,7 @@ unset _pair
 
 # =============================================================================
 # 2b. Loopback addresses that are nonetheless not the pinned one. The guard
-#     refuses these too -- `dotctl install` and HEXSTRIKE_HOST pin 127.0.0.1,
+#     refuses these too -- `dotctl install` and SCYTHE_HOST pin 127.0.0.1,
 #     so anything else is drift, and noticing drift is why this second check
 #     exists at all. What must NOT happen is the guard calling them "not
 #     loopback": that is false, and it sends whoever reads the journal looking
@@ -409,7 +409,7 @@ for _pair in "a_loopback_address_other_than_the_pinned_one_is_refused_as_drift|1
   start_case "${_pair%%|*}"
   bin_fixture
   ss_fixture "$(listen_line "${_pair#*|}" "$$")"
-  run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+  run_guard MAINPID="$$" SCYTHE_PORT=8888
   expect_refused
   expect_err "loopback, but not the"
   expect_err "${_pair#*|}"
@@ -427,7 +427,7 @@ start_case "an_exposed_socket_is_refused_even_when_a_loopback_socket_is_listed_f
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$$")
 $(listen_line "0.0.0.0:8888" "$$")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_refused
 expect_err "not loopback"
 end_case
@@ -436,7 +436,7 @@ start_case "an_exposed_socket_is_refused_even_when_it_is_listed_before_the_loopb
 bin_fixture
 ss_fixture "$(listen_line "0.0.0.0:8888" "$$")
 $(listen_line "127.0.0.1:8888" "$$")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_refused
 expect_err "not loopback"
 end_case
@@ -450,7 +450,7 @@ bin_fixture
 # Loopback on purpose: "something loopback-ish holds the port" is the weaker
 # question, and answering it would be a pass here.
 ss_fixture "$(listen_line "127.0.0.1:8888" "999999")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_refused
 expect_err "That port is held by something else:"
 expect_err "pid=999999"
@@ -460,7 +460,7 @@ start_case "a_foreign_listener_beside_our_own_loopback_socket_does_not_fail_the_
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "999999")
 $(listen_line "127.0.0.1:8888" "$$")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_rc 0
 end_case
 
@@ -475,7 +475,7 @@ end_case
 start_case "a_mainpid_that_is_a_digit_prefix_of_another_pid_does_not_match_that_pids_socket"
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$(($$ * 10))")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_refused
 expect_err "is not listening on port 8888"
 end_case
@@ -495,7 +495,7 @@ end_case
 start_case "an_unattributable_socket_blames_the_units_missing_execstartpost_plus_not_a_squatter"
 bin_fixture
 ss_fixture "$(bare_line "127.0.0.1:8888")"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_refused
 expect_err "could not be attributed"
 expect_err "ExecStartPost="
@@ -511,7 +511,7 @@ start_case "a_probe_killed_by_its_timeout_does_not_erase_what_earlier_probes_saw
 bin_fixture
 ss_fixture "$(bare_line "127.0.0.1:8888")"
 printf '3\n' >"$SSDIR/hang_after"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_refused
 expect_err "could not be attributed"
 expect_no_err "Check that ExecStart's --port"
@@ -525,7 +525,7 @@ start_case "every_ss_probe_failing_is_reported_as_such_rather_than_blamed_on_the
 bin_fixture
 ss_fixture ""
 printf '1\n' >"$SSDIR/rc"
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 expect_refused
 expect_err "Every \`ss\` probe failed or timed out"
 expect_no_err "--port matches"
@@ -539,35 +539,35 @@ end_case
 start_case "an_unset_mainpid_is_refused"
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$$")"
-run_guard HEXSTRIKE_PORT=8888
+run_guard SCYTHE_PORT=8888
 expect_refused
 end_case
 
 start_case "an_empty_mainpid_is_refused"
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$$")"
-run_guard MAINPID="" HEXSTRIKE_PORT=8888
+run_guard MAINPID="" SCYTHE_PORT=8888
 expect_refused
 end_case
 
 start_case "a_mainpid_of_zero_is_refused"
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$$")"
-run_guard MAINPID=0 HEXSTRIKE_PORT=8888
+run_guard MAINPID=0 SCYTHE_PORT=8888
 expect_refused
 end_case
 
 start_case "a_non_numeric_mainpid_is_refused"
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$$")"
-run_guard MAINPID=abc HEXSTRIKE_PORT=8888
+run_guard MAINPID=abc SCYTHE_PORT=8888
 expect_refused
 end_case
 
 start_case "a_negative_mainpid_is_refused"
 bin_fixture
 ss_fixture "$(listen_line "127.0.0.1:8888" "$$")"
-run_guard MAINPID=-1 HEXSTRIKE_PORT=8888
+run_guard MAINPID=-1 SCYTHE_PORT=8888
 expect_refused
 end_case
 
@@ -579,7 +579,7 @@ end_case
 #     which answers "already gone" for a pid that was never alive in the first
 #     place. Under PrivatePIDs=yes systemd handed the guard exactly that -- the
 #     pid of a short-lived setup fork, dead before ExecStartPost ran -- and the
-#     guard rubber-stamped the unit in 23ms while Flask bound 627ms later. The
+#     guard rubber-stamped the unit in 23ms while the server bound 627ms later. The
 #     seen_alive gate now requires a pid this run watched be alive via /proc,
 #     so a pid above pid_max has to fall through to the deadline. The timing is
 #     half the guarantee: a fast exit is the regression even when the rc is
@@ -589,7 +589,7 @@ start_case "a_mainpid_that_never_existed_waits_out_the_deadline_instead_of_passi
 bin_fixture
 ss_fixture ""
 _t0=$SECONDS
-run_guard MAINPID="$GHOST_PID" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$GHOST_PID" SCYTHE_PORT=8888
 _elapsed=$((SECONDS - _t0))
 expect_refused
 expect_err "is not listening on port 8888"
@@ -611,7 +611,7 @@ ss_fixture "" ""
 spawn_victim
 printf '%s\n' "$VICTIM" >"$SSDIR/victim"
 printf '1\n' >"$SSDIR/kill_after"
-run_guard MAINPID="$VICTIM" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$VICTIM" SCYTHE_PORT=8888
 expect_rc 0
 expect_err "exited before binding"
 expect_err "nothing to verify"
@@ -623,7 +623,7 @@ ss_fixture "" "$(bare_line "0.0.0.0:8888")"
 spawn_victim
 printf '%s\n' "$VICTIM" >"$SSDIR/victim"
 printf '1\n' >"$SSDIR/kill_after"
-run_guard MAINPID="$VICTIM" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$VICTIM" SCYTHE_PORT=8888
 expect_refused
 expect_err "still holds"
 expect_err "cannot attribute"
@@ -637,7 +637,7 @@ for _tool in ss timeout awk sleep; do
   start_case "a_missing_${_tool}_is_named_and_fails_closed"
   bin_fixture "$_tool"
   ss_fixture "$(listen_line "127.0.0.1:8888" "$$")"
-  run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+  run_guard MAINPID="$$" SCYTHE_PORT=8888
   expect_refused
   expect_err "$_tool not found"
   expect_err "Refusing to leave an unauthenticated /api/command up unverified."
@@ -658,7 +658,7 @@ bin_fixture
 ss_fixture ""
 printf '30\n' >"$SSDIR/hang"
 _t0=$SECONDS
-run_guard MAINPID="$$" HEXSTRIKE_PORT=8888
+run_guard MAINPID="$$" SCYTHE_PORT=8888
 _elapsed=$((SECONDS - _t0))
 expect_refused
 expect_err "Every \`ss\` probe failed or timed out"
@@ -669,10 +669,10 @@ end_case
 unset _t0 _elapsed
 
 # =============================================================================
-# 15. HEXSTRIKE_PORT comes from the unit's Environment= and lands inside the ss
+# 15. SCYTHE_PORT comes from the unit's Environment= and lands inside the ss
 #     filter expression. It must travel as data.
 # =============================================================================
-start_case "shell_metacharacters_in_hexstrike_port_are_passed_as_data_and_never_executed"
+start_case "shell_metacharacters_in_scythe_port_are_passed_as_data_and_never_executed"
 bin_fixture
 ss_fixture ""
 _canary="$WORK/injected-$CASES"
@@ -680,7 +680,7 @@ _canary="$WORK/injected-$CASES"
 # `:` builtin alone. `touch` is not on the PATH the guard is handed, so a
 # payload that shelled out could not fail this case even if it were executed.
 _payload="8888; : >$_canary \$(: >$_canary) \`: >$_canary\` && : >$_canary"
-run_guard MAINPID="$$" HEXSTRIKE_PORT="$_payload"
+run_guard MAINPID="$$" SCYTHE_PORT="$_payload"
 expect_refused
 if [[ -e "$_canary" ]]; then
   note "injection succeeded: $_canary was created"

@@ -5,7 +5,6 @@ use crate::hardware::{
     amdxdna_memlock_conf, asus_pack, is_flow_z13, memlock_user, npu_pack, pci_devices,
     platform_devices, AsusPack, NpuPack,
 };
-use crate::hexstrike::setup_hexstrike;
 use crate::login::{setup_noctalia_login, CURSOR_THEME_PKG};
 use crate::packages::{
     aur_helper, ensure_aur_helper, ensure_aur_pkg, ensure_cargo_git, ensure_noctalia_auth_agent,
@@ -150,28 +149,20 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     //
     // Only `git` is fatal, and it is fatal here rather than at its uses so the
     // run dies at step two with nothing half-done: every source install below
-    // (grogu, teleia, the HexStrike clone, the auth agent's makepkg) shells out
-    // to it, and so does dotctl's own update path. That path is also why the
+    // (grogu, teleia, scythe's `cargo install --git`, the auth agent's makepkg)
+    // shells out to it, and so does dotctl's own update path. That path is also why the
     // older "git → ensure_repo" note here was backwards: `main` runs
     // `ensure_repo(&repo)?` BEFORE `install()`, so a `dotctl all` on a box with
     // no git dies spawning `git clone` long before this line could install it.
     // This line covers `dotctl install` on its own.
     //   curl   → setup_blackarch fetches strap.sh (itself warn-and-continue).
     //            Never actually fires on a pacman host: pacman depends on curl.
-    //   python → the HexStrike venv only (the Arch-family package is `python`,
-    //            the binary is `python3`), and that whole step now warns.
     ensure_pacman("git", "git", &["git"])?;
     optional_pacman(
         "curl",
         "curl",
         &["curl"],
         "the BlackArch repo step will be skipped",
-    );
-    optional_pacman(
-        "Python 3",
-        "python3",
-        &["python"],
-        "HexStrike AI cannot create its venv",
     );
 
     // If the base is CachyOS but the box has no CachyOS repo — a stock Arch
@@ -531,7 +522,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     // already degrades gracefully without one), while nothing in `install()`
     // pulls a single package out of blackarch. A five-second keyserver hiccup
     // used to abort the whole run here — after niri/kitty/fuzzel but before
-    // grogu, nvim, noctalia, the greeter and HexStrike — and under
+    // grogu, nvim, noctalia, the greeter and scythe — and under
     // `dotctl all` the `install(...)?` in `main` meant `deploy()` never ran
     // either, so the user was left with a half-installed desktop and no
     // configs at all. Every other optional component in this function already
@@ -629,7 +620,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
         );
     }
 
-    // BlackArch (2800+ offensive-security tools, paired with HexStrike AI)
+    // BlackArch (2800+ offensive-security tools, paired with Scythe)
     if let Err(e) = setup_blackarch() {
         warn(&format!(
             "BlackArch repo setup failed: {e} — continuing; `pacman -S <tool>` will not reach \
@@ -714,7 +705,7 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     ensure_rust_analyzer();
     // Most of the MCP servers in the tracked teleia and opencode configs launch
     // through `npx`, and nothing installed node: on this machine every one of
-    // them failed to start, leaving teleia with HexStrike as its only server.
+    // them failed to start, leaving teleia with scythe as its only server.
     // `npm` ships npx; `nodejs` is its runtime.
     optional_pacman(
         "Node.js + npm (npx runs teleia's MCP servers)",
@@ -986,28 +977,24 @@ pub(crate) fn install(distro: Distro, no_aur_helper: bool) -> Result<()> {
     brand_os_release();
     setup_console_palette();
 
-    // HexStrike AI. Warn-and-continue, and the widest failure surface in this
-    // function by a distance: a GitHub clone, a Python venv and a `pip install
-    // -r` against PyPI, re-run on every invocation. It is also LAST, so a `?`
-    // here threw the deploy away after every other step had already succeeded.
-    // Nothing below reads it, and `deploy()` already handles its absence on its
-    // own — `enable_user_unit` checks for the venv python before enabling the
-    // unit.
+    // Scythe — the offensive-security MCP backend (our Rust rewrite of a lean
+    // HexStrike AI rebrand). Installs scythe-server + scythe-mcp from the repo,
+    // the same source-install shape as grogu/teleia above. Last and
+    // warn-and-continue: nothing below reads it, and `deploy()` enables
+    // scythe-server.service only once the binary exists.
     //
-    // That is also why the loopback refusals inside can be warnings without
-    // loosening anything. This rewrite is not the control that confines the
-    // API, and hexstrike-server.service says so in as many words: `deploy()`
-    // re-derives `BindState` from the file and refuses to enable the service
-    // unless it is `AlreadySafe`, and the unit's
-    // `ExecStartPost=hexstrike-assert-loopback` then checks the socket the
-    // process actually bound. Both fail closed on the state a warn leaves
-    // behind, so the service simply never starts.
-    if let Err(e) = setup_hexstrike() {
-        warn(&format!(
-            "HexStrike AI setup failed: {e} — continuing; hexstrike-server.service stays \
-             unenabled until you rerun `dotctl install`"
-        ));
-    }
+    // Unlike the Python it replaces, scythe needs no install-time patching to
+    // stay off the network. It honours SCYTHE_HOST (the unit pins loopback) and
+    // the server itself refuses any non-loopback Host header, so the old bind
+    // rewrite and Flask-guard injection are gone; the unit's
+    // `ExecStartPost=scythe-assert-loopback` still verifies the bound socket.
+    ensure_cargo_git(
+        "scythe (offensive-security MCP server + client)",
+        "scythe-server",
+        "https://github.com/foolish-dev/scythe",
+        "scythe-server.service stays unenabled until you rerun `dotctl install`",
+        None,
+    );
 
     Ok(())
 }

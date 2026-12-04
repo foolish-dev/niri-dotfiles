@@ -1,5 +1,5 @@
 [Unit]
-Description=HexStrike AI - Security Tools API Server
+Description=Scythe - Offensive Security Tools API Server
 After=network.target
 # ExecStartPost below refuses a non-loopback bind. Without a start limit,
 # Restart=on-failure would retry that refusal every 5s forever; three strikes
@@ -9,12 +9,12 @@ StartLimitBurst=3
 
 [Service]
 Type=simple
-WorkingDirectory=%h/tools/hexstrike-ai
-ExecStart=%h/tools/hexstrike-ai/hexstrike-env/bin/python3 %h/tools/hexstrike-ai/hexstrike_server.py --port 8888
+WorkingDirectory=%h
+ExecStart=%h/.cargo/bin/scythe-server --host 127.0.0.1 --port 8888
 # Verify what the socket actually bound to, and stop the service if it is not
 # loopback -- or if the bind cannot be observed at all within the guard's 15s
 # deadline, since "unverified" and "safe" are not the same answer. See the NOTE
-# at the bottom for why this exists alongside the install-time source rewrite.
+# at the bottom for why this exists alongside scythe's own confinement.
 #
 # The `+` is load-bearing: it runs the guard outside this unit's sandbox. The
 # guard asks ss which pid owns the listening socket, and ss needs to read
@@ -24,7 +24,7 @@ ExecStart=%h/tools/hexstrike-ai/hexstrike-env/bin/python3 %h/tools/hexstrike-ai/
 # healthy service down. Without `+`, the guard can only ask the weaker "is
 # anything at all on loopback:8888". Nothing is escalated: a user unit has no
 # privileges to regain, and the guard reads sockets and exits.
-ExecStartPost=+%h/.local/bin/hexstrike-assert-loopback
+ExecStartPost=+%h/.local/bin/scythe-assert-loopback
 # Pinned, not inherited. The guard's deadline is only meaningful if it expires
 # before systemd's: this user manager's DefaultTimeoutStartUSec is 15s, which
 # is the same as the guard's own wait, so the start job was being killed at
@@ -34,8 +34,8 @@ ExecStartPost=+%h/.local/bin/hexstrike-assert-loopback
 TimeoutStartSec=45
 Restart=on-failure
 RestartSec=5
-Environment=HEXSTRIKE_HOST=127.0.0.1
-Environment=HEXSTRIKE_PORT=8888
+Environment=SCYTHE_HOST=127.0.0.1
+Environment=SCYTHE_PORT=8888
 
 # Resource limits -- the backend can get heavy when agents fan out across
 # 150+ security tools. Tune these up if you hit ceilings.
@@ -46,17 +46,17 @@ TasksMax=512
 
 # Hardening for a loopback-only service
 ProtectSystem=strict
-# read-only rather than tmpfs: hexstrike is meant to read targets and wordlists
+# read-only rather than tmpfs: scythe is meant to read targets and wordlists
 # out of $HOME. The mask below is what keeps that from meaning "and every
-# credential too".
+# credential too". Scythe writes its own scratch (e.g. generated analysis
+# scripts) only under /tmp, which PrivateTmp= already makes private + writable.
 ProtectHome=read-only
-ReadWritePaths=%h/tools/hexstrike-ai
 # The threat this unit exists to contain is a file-read primitive first:
 # /api/command is unauthenticated and runs arbitrary shell as this same UID, so
-# 0600 modes stop nothing. This used to mask .ssh and .gnupg only, which left a
-# live OAuth token in ~/.claude/.credentials.json and the login keyring one
-# `cat` away. The leading `-` makes a not-yet-existing path a no-op, so the
-# entries for tools that aren't installed here cost nothing and mean the list
+# 0600 modes stop nothing. This masks the live secrets an exfil would reach for:
+# SSH and GnuPG keys, the Claude OAuth token, the login keyring, cloud and
+# container credentials. The leading `-` makes a not-yet-existing path a no-op,
+# so entries for tools that aren't installed here cost nothing and mean the list
 # doesn't have to be revisited the day one is.
 InaccessiblePaths=-%h/.ssh -%h/.gnupg -%h/.claude -%h/.local/share/keyrings -%h/.aws -%h/.config/gh -%h/.config/gcloud -%h/.netrc -%h/.docker -%h/.kube
 # PrivatePIDs=yes is deliberately NOT here, though the obvious bypass of the
@@ -68,12 +68,11 @@ InaccessiblePaths=-%h/.ssh -%h/.gnupg -%h/.claude -%h/.local/share/keyrings -%h/
 # in here is EACCES with these settings and succeeds without them. And it is
 # actively harmful. It was tried here: under PrivatePIDs the $MAINPID systemd
 # exports to ExecStartPost= names the short-lived intermediate fork that sets
-# the namespace up, which is dead by the time the guard runs. The guard passed
-# in 23ms while Flask bound 627ms later -- a rubber stamp on the one check
-# that inspects the property that matters. It breaks the guard's pid-scoped
-# socket lookup for the same reason. Both of those fail closed now rather than
-# passing silently, but a setting that buys nothing here and costs that much
-# does not belong in the file.
+# the namespace up, which is dead by the time the guard runs -- a rubber stamp
+# on the one check that inspects the property that matters, and it breaks the
+# guard's pid-scoped socket lookup for the same reason. Both of those fail
+# closed now rather than passing silently, but a setting that buys nothing here
+# and costs that much does not belong in the file.
 PrivateTmp=true
 NoNewPrivileges=true
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
@@ -82,15 +81,15 @@ RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 # anything. systemd's IP firewall is a cgroup BPF feature the *user* manager
 # cannot install, and it logs exactly that on every start:
 #   "unit configures an IP firewall, but not running as root"
-# Confinement to loopback is enforced where it actually works, in two places.
-# `dotctl install` rewrites hexstrike_server.py's hardcoded
-# `app.run(host="0.0.0.0")` to honour API_HOST, which the HEXSTRIKE_HOST above
-# sets — but that is a Rust program pattern-matching one line in a 17k-line
-# upstream file, so it can only fail closed on drift it recognises.
-# ExecStartPost= then checks the socket itself, which is the property actually
-# worth guaranteeing rather than a proxy for it, and takes the service down if
-# it bound anywhere else. This API is UNAUTHENTICATED and /api/command executes
-# arbitrary shell — never expose it off loopback.
+# Confinement to loopback is enforced where it actually works, in three places
+# that fail closed. scythe-server honours the SCYTHE_HOST above and binds it
+# (unlike the Python backend this replaced, which ignored its own env var), so
+# the ExecStart pins 127.0.0.1 outright. The server also refuses any request
+# whose Host header is not a loopback name, so a browser that DNS-rebinds its
+# name to 127.0.0.1 is turned away same-origin. And ExecStartPost= then checks
+# the socket itself and takes the service down if it bound anywhere else. This
+# API is UNAUTHENTICATED and /api/command executes arbitrary shell -- never
+# expose it off loopback.
 
 [Install]
 WantedBy=default.target

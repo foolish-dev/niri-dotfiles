@@ -82,12 +82,12 @@ jobs:
           tar -xJf "$RUNNER_TEMP/shellcheck.tar.xz" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/shellcheck-$SHELLCHECK_VERSION" >> "$GITHUB_PATH"
       - run: shellcheck --version && shellcheck install.sh .local/bin/* tests/*.sh .config/tmux/scripts/*.sh docs/*.sh
-      # `hexstrike-assert-loopback` is the one script whose failure mode is an
+      # `scythe-assert-loopback` is the one script whose failure mode is an
       # unauthenticated command API left reachable, so its behaviour is pinned
       # rather than only linted. The suite is hermetic — a fake `ss` first on
       # PATH — so it needs no iproute2, opens no socket and never reaches
       # systemd.
-      - run: tests/hexstrike-assert-loopback.sh
+      - run: tests/scythe-assert-loopback.sh
       # mkproj scaffolds into a directory the user names, and its failure mode
       # is deleting one they meant to keep. Hermetic: every case runs with
       # PROJ_DIR inside a mktemp -d, and the suite refuses to start otherwise.
@@ -100,7 +100,7 @@ jobs:
       # server. The shipped notify() against a fake notify-send.
       - run: tests/fwupd-check.sh
       # The small .local/bin helpers: sddm-theme writes the login screen's config
-      # through sudo, gclone/proj/dev drive git, fzf and tmux, hexstrike-mcp is
+      # through sudo, gclone/proj/dev drive git, fzf and tmux, scythe-mcp is
       # the bridge two MCP clients start, cheat documents keybinds that can drift.
       # Stand-ins for every tool; nothing reaches /etc, tmux or the network.
       - run: tests/bin-helpers.sh
@@ -120,13 +120,6 @@ jobs:
       # The tests/ layout block in the README says "all run in CI"; this fails
       # if that listing and the actual tests/*.{sh,py} files drift apart.
       - run: tests/readme-tree.sh
-      # The HexStrike Host guard against a real Flask, the version HexStrike's
-      # venv runs. A venv because ubuntu's system Python is externally managed;
-      # REQUIRE_FLASK so a failed install fails the step instead of skipping it.
-      - run: |
-          python3 -m venv "$RUNNER_TEMP/guard-venv"
-          "$RUNNER_TEMP/guard-venv/bin/pip" install --quiet flask==3.0.3
-          REQUIRE_FLASK=1 "$RUNNER_TEMP/guard-venv/bin/python" tests/hexstrike-host-guard.py
 
   configs:
     # The tracked configs ARE the live desktop — ~/.config/* symlinks into this

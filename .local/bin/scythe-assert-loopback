@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# hexstrike-assert-loopback -- fail the unit if the API bound off loopback
+# scythe-assert-loopback -- fail the unit if the API bound off loopback
 #
-# The bind is *meant* to be pinned by `dotctl install` rewriting
-# hexstrike_server.py's `app.run(host=...)`. But that is a Rust program
-# pattern-matching one line inside a 17k-line upstream file it does not own:
-# it fails closed on drift it recognises, and cannot see drift it does not.
+# The bind is *meant* to be loopback already: the unit's ExecStart pins
+# --host 127.0.0.1, SCYTHE_HOST reinforces it, and scythe-server also refuses
+# any non-loopback Host header. But those all trust the process to have bound
+# where it was told; a build or flag drift could still land the socket
+# elsewhere.
 #
 # This checks the thing that actually matters rather than a proxy for it --
 # what the socket is bound to. Wired as ExecStartPost=, so a non-zero exit
@@ -14,7 +15,7 @@
 # =============================================================================
 set -euo pipefail
 
-PORT="${HEXSTRIKE_PORT:-8888}"
+PORT="${SCYTHE_PORT:-8888}"
 # How long to wait for the bind. Measured here at ~530-660ms on a warm restart
 # (fork -> "Running on http://127.0.0.1:8888"), so 15s is ~25x the observed
 # time. It has to stay under the unit's TimeoutStartSec= or the deadline
@@ -34,18 +35,18 @@ DEADLINE=$((SECONDS + WAIT))
 # per poll into the journal before doing the same.
 for cmd in ss timeout awk sleep; do
   command -v "$cmd" >/dev/null 2>&1 || {
-    echo "$cmd not found: cannot verify what hexstrike-server bound to." >&2
+    echo "$cmd not found: cannot verify what scythe-server bound to." >&2
     echo "Refusing to leave an unauthenticated /api/command up unverified." >&2
     exit 1
   }
 done
 
-# Flask binds a moment after the process starts; poll rather than race it.
+# scythe-server binds a moment after the process starts; poll rather than race it.
 #
 # Scoped to MAINPID's own socket, not merely to the port. "Something on this
 # box holds loopback:$PORT" is a weaker question that a stale listener
 # squatting the port -- or an ExecStart `--port` that has drifted from
-# HEXSTRIKE_PORT -- answers just as well, while hexstrike itself is bound
+# SCYTHE_PORT -- answers just as well, while scythe itself is bound
 # 0.0.0.0 somewhere else.
 #
 # This is why the unit spells ExecStartPost with a `+`. Without it the guard
@@ -95,14 +96,14 @@ while :; do
     # 0.0.0.0 -- while the pid this branch watches disappears. So sweep the
     # port one last time, unattributed, before taking the exit-0 door.
     if [[ -n "$(timeout 5 ss -ltnH "sport = :$PORT" 2>/dev/null)" ]]; then
-      echo "hexstrike-server (PID $MAINPID) is gone, but something still holds" >&2
+      echo "scythe-server (PID $MAINPID) is gone, but something still holds" >&2
       echo "port $PORT. Refusing to pass a bind this check cannot attribute." >&2
       exit 1
     fi
     # Say so rather than exiting silently: this is the one path that returns
     # success without verifying a bind, and a silent pass is indistinguishable
     # in the journal from a real one.
-    echo "hexstrike-server (PID $MAINPID) exited before binding; nothing is" >&2
+    echo "scythe-server (PID $MAINPID) exited before binding; nothing is" >&2
     echo "listening on port $PORT, so there is nothing to verify." >&2
     exit 0
   fi
@@ -119,7 +120,7 @@ done
 # been checked. An unverified unauthenticated /api/command must not be left
 # running.
 if [[ -z "$addrs" ]]; then
-  echo "hexstrike-server (PID ${MAINPID:-?}) is not listening on port $PORT" >&2
+  echo "scythe-server (PID ${MAINPID:-?}) is not listening on port $PORT" >&2
   echo "after ${WAIT}s, so its bind could not be verified." >&2
   echo "It is being stopped rather than left running unchecked." >&2
   if ((probed == 0)); then
@@ -136,12 +137,12 @@ if [[ -z "$addrs" ]]; then
     fi
     echo "$listeners" >&2
   else
-    echo "Check that ExecStart's --port matches HEXSTRIKE_PORT ($PORT)." >&2
+    echo "Check that ExecStart's --port matches SCYTHE_PORT ($PORT)." >&2
   fi
   exit 1
 fi
 
-# The accepted set is exactly what `dotctl install` and HEXSTRIKE_HOST pin,
+# The accepted set is exactly what the unit's --host and SCYTHE_HOST pin,
 # not everything that happens to be unreachable off-box. 127.0.0.53 (the
 # resolved stub), a %lo scope suffix and the v4-mapped [::ffff:127.0.0.1] are
 # all loopback, and a reachability-only test would take them -- but this guard
@@ -157,16 +158,16 @@ while read -r addr; do
     127.0.0.1:* | '[::1]':*) ;;
     *)
       if [[ "$addr" == 127.* || "$addr" == '[::1]'* || "$addr" == '[::ffff:127.'* ]]; then
-        echo "hexstrike-server is listening on $addr -- loopback, but not the" >&2
+        echo "scythe-server is listening on $addr -- loopback, but not the" >&2
         echo "127.0.0.1 / [::1] this guard pins, so the bind has drifted from" >&2
-        echo "what \`dotctl install\` set. Stopping rather than accepting a form" >&2
+        echo "what the unit sets. Stopping rather than accepting a form" >&2
         echo "nobody chose." >&2
       else
-        echo "hexstrike-server is listening on $addr, not loopback." >&2
+        echo "scythe-server is listening on $addr, not loopback." >&2
         echo "This API is unauthenticated and /api/command runs arbitrary shell," >&2
         echo "so it is being stopped rather than left reachable." >&2
       fi
-      echo "Run \`dotctl install\` to re-pin the bind, then start it again." >&2
+      echo "Check the unit's --host / SCYTHE_HOST, then start it again." >&2
       exit 1
       ;;
   esac

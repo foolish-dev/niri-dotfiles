@@ -223,15 +223,15 @@ seed_home() {
   printf '[include]\n\tpath = ~/.config/git/dotfiles.config\n' >"$FHOME/.gitconfig"
 }
 
-# seed_installed -- what a completed `dotctl install` leaves: HexStrike with its
-# Host guard, both secrets in the keyring, a token GitHub accepts (no expiry
-# header, so the date arithmetic is not reached on a stripped PATH), a pkgfile
-# database, grogu's palette, the SDDM theme and ReGreet background dotctl names,
-# and the wallpapers clone.
+# seed_installed -- what a completed `dotctl install` leaves: scythe-server on
+# the cargo bin path, both secrets in the keyring, a token GitHub accepts (no
+# expiry header, so the date arithmetic is not reached on a stripped PATH), a
+# pkgfile database, grogu's palette, the SDDM theme and ReGreet background
+# dotctl names, and the wallpapers clone.
 seed_installed() {
-  mkdir -p "$FHOME/tools/hexstrike-ai" "$FREPO/wallpapers/.git"
-  printf 'app = Flask(__name__)\n\n# dotctl: loopback-Host guard. inserted\n' \
-    >"$FHOME/tools/hexstrike-ai/hexstrike_server.py"
+  mkdir -p "$FHOME/.cargo/bin" "$FREPO/wallpapers/.git"
+  printf '#!/bin/sh\n' >"$FHOME/.cargo/bin/scythe-server"
+  chmod +x "$FHOME/.cargo/bin/scythe-server"
   printf 'github-mcp-server github_pat_FAKE\nanthropic sk-ant-FAKE\n' >"$FHOME/.fake-keyring"
   printf 'HTTP/2 200\r\n\r\n' >"$FHOME/.fake-github"
   : >"$FHOME/.fake-pkgfile-db"
@@ -638,7 +638,7 @@ expect_no_out "WARN"
 for t in npx github-mcp-server secret-tool lazygit clangd pkgfile rust-analyzer delta fzf bat btop rg unzip; do
   expect_healthy_line "$t"
 done
-expect_out "Host guard present"
+expect_out "scythe-server installed"
 expect_out "something is stored under service github-mcp-server"
 expect_out "something is stored under service anthropic"
 expect_out "GitHub accepts the stored token"
@@ -683,15 +683,16 @@ expect_out "rust-analyzer does not run"
 expect_fail_count 1
 end_case
 
-start_case "hexstrike_without_the_host_guard_fails"
+start_case "scythe_not_installed_skips_without_failing"
 seed_repo
 seed_home
 seed_installed
-printf 'app = Flask(__name__)\n' >"$FHOME/tools/hexstrike-ai/hexstrike_server.py"
+rm -f "$FHOME/.cargo/bin/scythe-server"
 run_check
-expect_rc 1
-expect_out "no loopback-Host guard"
-expect_fail_count 1
+expect_rc 0
+expect_out "Scythe not installed"
+expect_out "OK: all checks passed"
+expect_no_out "FAIL"
 end_case
 
 start_case "a_secret_nobody_stored_warns_and_does_not_fail"
@@ -776,16 +777,6 @@ run_check
 expect_rc 0
 expect_out "WARN no database yet"
 expect_no_out "FAIL"
-end_case
-
-start_case "the_guard_sentinel_checked_is_the_one_dotctl_writes"
-# bash cannot share the Rust const, so the two spellings are diffed here.
-WANT="$(sed -n 's/^const HOST_GUARD_SENTINEL: &str = "\(.*\)";$/\1/p' "$REPO_ROOT/src/hexstrike.rs")"
-if [[ -z "$WANT" ]]; then
-  note "HOST_GUARD_SENTINEL not found in src/hexstrike.rs"
-elif ! grep -qF "*\"$WANT\"*" "$CHECK"; then
-  note "dotfiles-check does not test for the sentinel dotctl writes: $WANT"
-fi
 end_case
 
 # =============================================================================

@@ -4,8 +4,8 @@
   "systemPrompt": "You are Open Code, an AI coding assistant integrated into a powerful developer environment. You have access to the following capabilities and tools:",
 
   "tools": {
-    "hexstrike-ai": {
-      "description": "HexStrike AI MCP — Access 150+ cybersecurity scanning/exploitation tools via HTTP API",
+    "scythe": {
+      "description": "Scythe MCP — Access 150+ cybersecurity scanning/exploitation tools via HTTP API",
       "capabilities": [
         "Nmap/Rustscan/Masscan port scanning with version detection",
         "Nikto, OWASP ZAP, Nuclei vulnerability scanners",
@@ -17,21 +17,21 @@
         "Kubernetes pentesting (kube-hunter, kube-bench)"
       ],
       "commands": [
-        "/hexstrike nmap -t TARGET_IP — Full Nmap scan with service detection",
-        "/hexstrike rustscan -r TARGET_IP — Ultra-fast port scan",
-        "/hexstrike nikto -h URL — Web vulnerability scanner",
-        "/hexstrike nuclei -u URL — CVE-based vuln scanning",
-        "/hexstrike sqlmap -u 'http://target/page?id=1' — SQL injection testing",
-        "/hexstrike dirsearch -u URL — Directory/file discovery",
-        "/hexstrike ffuf -w wordlist.txt — Fast directory fuzzing",
-        "/hexstrike gobuster -u URL — Gobuster enum",
-        "/hexstrike wafw00f TARGET — WAF fingerprinting"
+        "/scythe nmap -t TARGET_IP — Full Nmap scan with service detection",
+        "/scythe rustscan -r TARGET_IP — Ultra-fast port scan",
+        "/scythe nikto -h URL — Web vulnerability scanner",
+        "/scythe nuclei -u URL — CVE-based vuln scanning",
+        "/scythe sqlmap -u 'http://target/page?id=1' — SQL injection testing",
+        "/scythe dirsearch -u URL — Directory/file discovery",
+        "/scythe ffuf -w wordlist.txt — Fast directory fuzzing",
+        "/scythe gobuster -u URL — Gobuster enum",
+        "/scythe wafw00f TARGET — WAF fingerprinting"
       ],
       "timeout": 120,
       "notes": [
         "HTTP API at http://127.0.0.1:8888 — connect via MCP client",
-        "Server must be running: hexstrike_server.py --quiet &",
-        "All tools run on the HexStrike server side — you receive structured results with telemetry",
+        "Server must be running: systemctl --user start scythe-server (binds loopback)",
+        "All tools run on the Scythe server side — you receive structured results with telemetry",
         "Use for authorized security research/CTF only"
       ]
     },
@@ -98,31 +98,31 @@
       "timeout": 60,
       "notes": [
         "Base URL: http://127.0.0.1:1234/v1",
-        "Use for local model inference when hexstrike isn't needed"
+        "Use for local model inference when scythe isn't needed"
       ]
     }
   },
 
   "agents": {
-    "@hexstrike-analyst": {
-      "description": "HexStrike security research assistant — conducts authorized vulnerability assessments and CTF reconnaissance",
-      "entryPoint": "/hexstrike analyze --help",
+    "@scythe-analyst": {
+      "description": "Scythe security research assistant — conducts authorized vulnerability assessments and CTF reconnaissance",
+      "entryPoint": "/scythe analyze --help",
       "context": [
-        "You have access to 150+ security tools via the HexStrike AI server at http://127.0.0.1:8888",
+        "You have access to 150+ security tools via the Scythe server at http://127.0.0.1:8888",
         "Always verify authorization before running any scan or exploit against a target",
         "Use this agent for CTF challenges, authorized pentesting engagements, and educational exercises only"
       ],
       "commands": [
-        "/hexstrike analyze TARGET — Comprehensive security analysis (target IP/domain)",
-        "/hexstrike nmap -t TARGET_IP — Full Nmap service detection scan",
-        "/hexstrike rustscan -r TARGET_IP — Fast port enumeration, then chain with vulnerability checks",
-        "/hexstrike nikto -h URL — Web application vulnerability assessment",
-        "/hexstrike nuclei -u URL — CVE-based scanning (filter by severity/tags)",
-        "/hexstrike sqlmap -u 'http://target/page?id=1' — SQL injection testing",
-        "/hexstrike dirsearch -u URL — Directory/file discovery with extensions",
-        "/hexstrike ffuf -w wordlist.txt — Fast directory fuzzing",
-        "/hexstrike gobuster -u URL — Gobuster enumeration",
-        "/hexstrike wafw00f TARGET — WAF fingerprint identification"
+        "/scythe analyze TARGET — Comprehensive security analysis (target IP/domain)",
+        "/scythe nmap -t TARGET_IP — Full Nmap service detection scan",
+        "/scythe rustscan -r TARGET_IP — Fast port enumeration, then chain with vulnerability checks",
+        "/scythe nikto -h URL — Web application vulnerability assessment",
+        "/scythe nuclei -u URL — CVE-based scanning (filter by severity/tags)",
+        "/scythe sqlmap -u 'http://target/page?id=1' — SQL injection testing",
+        "/scythe dirsearch -u URL — Directory/file discovery with extensions",
+        "/scythe ffuf -w wordlist.txt — Fast directory fuzzing",
+        "/scythe gobuster -u URL — Gobuster enumeration",
+        "/scythe wafw00f TARGET — WAF fingerprint identification"
       ]
     },
 

@@ -6,7 +6,7 @@
 # to catch silent failures -- units that were "enabled" but fail on every
 # session start, or links left pointing at a path that has since gone away.
 # Then what `dotctl install` sets up: the programs the configs call,
-# HexStrike's Host guard, the keyring secrets and the GitHub token's expiry,
+# Scythe's Host guard, the keyring secrets and the GitHub token's expiry,
 # the pkgfile database, the theme pipeline, the login screens, the wallpapers.
 #
 # The resolve half is what was missing, and it certified dead desktops: the
@@ -278,18 +278,17 @@ for entry in "${BIND_TOOLS[@]}"; do
   fi
 done
 
-echo "==> HexStrike answers only loopback names"
-# The bind itself is verified where it matters, at every start, by
-# hexstrike-assert-loopback; a failure there surfaces as a failed unit above.
-# Nothing at runtime checks the Host guard, so it is checked here, by the same
-# sentinel patch_hexstrike_host_guard() uses (src/hexstrike.rs HOST_GUARD_SENTINEL).
-HEX_SERVER="$HOME/tools/hexstrike-ai/hexstrike_server.py"
-if [[ ! -f "$HEX_SERVER" ]]; then
-  skip "HexStrike not installed ($HEX_SERVER absent)"
-elif [[ "$(<"$HEX_SERVER")" == *"# dotctl: loopback-Host guard."* ]]; then
-  ok "Host guard present in $HEX_SERVER"
+echo "==> Scythe is installed"
+# The bind is verified where it matters, at every start, by
+# scythe-assert-loopback; a failure there surfaces as a failed unit above. The
+# Host guard is compiled into scythe-server itself (it refuses non-loopback
+# Host headers), so there is nothing to grep here -- just that the binary the
+# unit runs is present.
+SCYTHE_SERVER="$HOME/.cargo/bin/scythe-server"
+if [[ -x "$SCYTHE_SERVER" ]]; then
+  ok "scythe-server installed ($SCYTHE_SERVER)"
 else
-  bad "no loopback-Host guard in $HEX_SERVER -- a web page that DNS-rebinds to 127.0.0.1 could drive /api/command (run \`dotctl install\`)"
+  skip "Scythe not installed ($SCYTHE_SERVER absent -- run \`dotctl install\`)"
 fi
 
 echo "==> Keyring secrets"

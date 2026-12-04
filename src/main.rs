@@ -12,7 +12,6 @@ mod deploy;
 mod distro;
 mod greeter;
 mod hardware;
-mod hexstrike;
 mod install;
 mod kernel;
 mod login;
@@ -44,7 +43,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Install tools: grogu, HexStrike AI, Neovim, tmux, fastfetch, Noctalia (shell + qs + SDDM noctalia login, greetd/ReGreet fallback + auth agent)
+    /// Install tools: grogu, Scythe, Neovim, tmux, fastfetch, Noctalia (shell + qs + SDDM noctalia login, greetd/ReGreet fallback + auth agent)
     Install {
         /// Never install an AUR helper, even when one is available from a
         /// configured repo. AUR-only add-ons are then skipped with a warning.
@@ -122,17 +121,15 @@ fn main() -> Result<()> {
 /// repo root: the source, the manifest and lockfile, and each asset compiled
 /// in with `include_str!`. `BUILT_FROM` hashes the same files in the same
 /// order; a test holds the two lists together.
-const SELF_SOURCE: [&str; 21] = [
+const SELF_SOURCE: [&str; 19] = [
     "src/main.rs",
     "Cargo.toml",
     "Cargo.lock",
     "assets/greetd/regreet.toml",
     "assets/greetd/regreet.css",
-    "assets/hexstrike-host-guard.py",
     "src/deploy.rs",
     "src/distro.rs",
     "src/hardware.rs",
-    "src/hexstrike.rs",
     "src/install.rs",
     "src/login.rs",
     "src/packages.rs",

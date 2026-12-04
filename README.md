@@ -55,10 +55,10 @@ Both `install` and `deploy` are idempotent; `deploy` backs up anything it displa
 | | |
 |---|---|
 | **Binary** | `dotctl` — one Rust crate (clap-derive + anyhow, no async), three subcommands |
-| **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · hexstrike-ai · playwright · sequential-thinking · memory · weather) |
+| **Agent** | `teleia` wired to **9 MCP servers** (context7 · filesystem · github · fetch · scythe · playwright · sequential-thinking · memory · weather) |
 | **Theming** | `grogu` repaints **17 targets** from each wallpaper, in one shot |
 | **Editor** | Neovim — **102 plugins**, **34 LSPs**, **21 formatters**/linters, **4 DAP adapters** |
-| **Offsec** | HexStrike AI (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages) |
+| **Offsec** | Scythe (150+ tools) on a loopback-pinned sandboxed unit + BlackArch repo (5,000+ packages) |
 | **Desktop** | Niri (or Hyprland, or KDE Plasma) + Noctalia v5, kitty, tmux, zsh + starship, fastfetch, a themed login |
 
 <details>
@@ -99,10 +99,10 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 - **Quick-launch tools:** Wireshark, Metasploit, Burp Suite and nmap, which the Mod+Ctrl+W / M / B / N binds start (Burp Suite from BlackArch; each optional, a failure only warns). Also `zenity`, for the tracked `sudo-askpass` helper that lets teleia's agent (Mod+T) ask for the sudo password in a dialog. Mod+Ctrl+A's LM Studio is not installed: it is a proprietary AUR package, `lmstudio-bin`.
 - **Base desktop** (`pacman -S`): niri, fuzzel and kitty, Firefox and Thunar (the Mod+B and Mod+E binds), plus what `config.kdl` and `.zshrc` call: wl-clipboard, wl-clip-persist, cliphist, xwayland-satellite, wireplumber, brightnessctl, zsh, starship, pkgfile (with its daily database timer), the JetBrainsMono Nerd font, and the Qt 5/6 Wayland plugins `QT_QPA_PLATFORM` asks for.
 - **Tools:** tmux, fastfetch, neovim, lazygit, fwupd, `noctalia` (v5, from Arch `extra`), and what the configs call with no fallback: `git-delta`, `fzf`, `bat`, `btop`, `ripgrep`, `unzip`.
-- **Our crates** (`cargo install --git`): grogu and teleia. A grogu older than 0.3.24 (the floor wallpaper-driven theming needs: the lightbar through z13ctl, the Hyprland border, and an accent and keyboard colour taken from the wallpaper itself) is rebuilt.
+- **Our crates** (`cargo install --git`): grogu, teleia and scythe. A grogu older than 0.3.24 (the floor wallpaper-driven theming needs: the lightbar through z13ctl, the Hyprland border, and an accent and keyboard colour taken from the wallpaper itself) is rebuilt.
 - **For teleia:** clangd, rust-analyzer + `rust-src`, Node.js + npm for the `npx`-launched MCP servers, and GitHub's `github-mcp-server` (AUR).
 - **Text consoles:** a root oneshot unit (`thanatos-console-colors.service`) runs `setvtrgb /etc/thanatos/vtrgb` at boot, so Ctrl+Alt+F3 and friends get the thanatos crimson palette too.
-- **HexStrike AI:** cloned, its venv built, its server made to bind loopback and answer only loopback names.
+- **Scythe:** the offensive-security MCP backend — `scythe-server` plus the `scythe-mcp` stdio bridge — run by `scythe-server.service` pinned to loopback (see Security).
 - **ASUS laptops:** `rog-control-center` and the `asusctl` daemon, only where the ASUS notebook WMI device is present. On a **ROG Flow Z13** also `z13ctl-bin` (AUR) and [`armoury-crate`](https://github.com/foolish-dev/armoury-crate-linux) (`cargo install --git`), a terminal panel for power profiles, battery limit, fans and lighting. The **Armoury Crate key** opens it in a floating kitty window and closes it again (`rog-control-center` where it is not installed), and z13ctl is how grogu reaches the lightbar.
 - **AUR:** the Bibata cursor theme the configs name, `sddm-theme-noctalia-git`, and `noctalia-unofficial-auth-agent-git` (built from a locally patched PKGBUILD, GCC 16 fix).
 - **Login:** the noctalia SDDM theme via `/etc/sddm.conf.d/` with `sddm.service` enabled (never overriding a third-party display manager), seeded a **pinned crimson** by default and switchable with `dotctl greeter <crimson|cyber-blue|toxic-green|void-purple>` — which retints *only* the login from that reaper wallpaper (via `grogu apply --only sddm`) and pins it — or `dotctl greeter track` to let grogu follow the desktop wallpaper again, `dotctl greeter status` to inspect; `greetd` + `greetd-regreet` + `cage` with a noctalia-themed ReGreet config, kept as a disabled fallback.
@@ -113,7 +113,7 @@ On a terminal the installer offers a kernel pick — `linux`, `linux-lts`, `linu
 - Rebuilds bat's theme cache, so delta (git's pager) finds the grogu theme `.gitconfig` names.
 - Copies `wallpapers/` into `~/Pictures/Wallpapers` as real files, so a stray `cp` (the greeter's background sync) cannot write back into the repo.
 - Deploys the tracked `.gitconfig` through an untracked `~/.gitconfig` include-stub and seeds the `~/.gitconfig.local` identity.
-- Links the user systemd units, runs `daemon-reload`, and enables hexstrike-server, `bb-auth.service` and `fwupd-check.timer` — each skipped with a hint when its binary is absent.
+- Links the user systemd units, runs `daemon-reload`, and enables scythe-server, `bb-auth.service` and `fwupd-check.timer` — each skipped with a hint when its binary is absent.
 
 ### `dotctl all`
 
@@ -147,14 +147,14 @@ For GitHub, a fine-grained token limited to the repos the agent may touch is saf
 </details>
 
 <details>
-<summary><b>Security</b> — HexStrike's unauthenticated API, pinned to loopback</summary>
+<summary><b>Security</b> — Scythe's unauthenticated API, pinned to loopback</summary>
 
-[**HexStrike AI**](https://github.com/0x4m4/hexstrike-ai) is a Flask MCP backend exposing 150+ offensive-security tools, shipped as a systemd user unit plus the `hexstrike-mcp` stdio bridge MCP clients call. **The API is unauthenticated — `/api/command` executes arbitrary shell as your user — so it must never be reachable off loopback.** The layers, each failing closed:
+[**Scythe**](https://github.com/foolish-dev/scythe) is a Rust MCP backend exposing 150+ offensive-security tools, shipped as a systemd user unit plus the `scythe-mcp` stdio bridge MCP clients call. **The API is unauthenticated — `/api/command` executes arbitrary shell as your user — so it must never be reachable off loopback.** The layers, each failing closed:
 
 - **Sandbox:** the unit runs with `ProtectSystem=strict`, `ProtectHome=read-only`, `PrivateTmp`, `NoNewPrivileges`, and an `InaccessiblePaths=` mask over the credential stores a file-read primitive goes for first — `.ssh`, `.gnupg`, `.claude`, the login keyring, the cloud CLI configs.
-- **Bind:** upstream hardcodes `app.run(host="0.0.0.0")`, ignoring its own `HEXSTRIKE_HOST`; `dotctl install` rewrites that to honour it, on every run.
-- **The bind, checked:** that rewrite is one pattern match against one line of a 17k-line file dotctl doesn't own, so a second, independent guard checks the property itself. `ExecStartPost=` runs `hexstrike-assert-loopback`, which asks `ss` what the main process actually bound and takes the unit down if the answer is anything but `127.0.0.1`/`[::1]`, or can't be established.
-- **Host:** a loopback bind doesn't keep out the browser on the same machine. A page that DNS-rebinds its hostname to `127.0.0.1` reaches the port same-origin, so `dotctl install` inserts a guard (`assets/hexstrike-host-guard.py`) that answers only requests whose `Host` is a loopback name, and `dotctl deploy` won't enable the unit without it.
+- **Bind:** `scythe-server` honours `SCYTHE_HOST`, and the unit pins it to loopback both ways — `ExecStart … --host 127.0.0.1` and `SCYTHE_HOST=127.0.0.1` — so it binds `127.0.0.1` outright.
+- **The bind, checked:** a flag or build could still drift the socket elsewhere, so a second, independent guard checks the property itself. `ExecStartPost=` runs `scythe-assert-loopback`, which asks `ss` what the main process actually bound and takes the unit down if the answer is anything but `127.0.0.1`/`[::1]`, or can't be established.
+- **Host:** a loopback bind doesn't keep out the browser on the same machine. A page that DNS-rebinds its hostname to `127.0.0.1` reaches the port same-origin, so `scythe-server` itself refuses any request whose `Host` is not a loopback name.
 
 Don't rely on systemd's `IPAddress*` directives here: a *user* manager cannot install a cgroup BPF firewall, and silently doesn't. The CLI tools live in [BlackArch](https://blackarch.org): `dotctl install` wires its repo via upstream `strap.sh`, so `pacman -S <tool>` reaches over 5,000 packages.
 
@@ -165,7 +165,7 @@ Don't rely on systemd's `IPAddress*` directives here: a *user* manager cannot in
 
 **`dotctl`** is the in-tree Rust binary that replaced the old `install.sh` + `deploy.sh` pair. Clap-derive CLI, anyhow errors, no async runtime.
 
-[**teleia**](https://github.com/foolish-dev/teleia) (τέλεια — "perfect") is a single-binary TUI coding agent. `.config/teleia/config.toml` wires `context7`, `filesystem`, `github`, `fetch`, `hexstrike-ai`, `playwright`, `sequential-thinking`, `memory`, and `weather` — drop-in compatible with any other MCP client. Its `filesystem` server reaches the project folders, not all of `~`. `dotctl install` cargo-installs it from upstream.
+[**teleia**](https://github.com/foolish-dev/teleia) (τέλεια — "perfect") is a single-binary TUI coding agent. `.config/teleia/config.toml` wires `context7`, `filesystem`, `github`, `fetch`, `scythe`, `playwright`, `sequential-thinking`, `memory`, and `weather` — drop-in compatible with any other MCP client. Its `filesystem` server reaches the project folders, not all of `~`. `dotctl install` cargo-installs it from upstream.
 
 [**grogu**](https://github.com/foolish-dev/grogu) paints **17 targets** from one palette in one shot: niri, Hyprland, kitty, ghostty, tmux, Neovim, teleia, Noctalia, the SDDM greeter background, the keyboard backlight, fzf, starship, fuzzel, lazygit, bat/delta, the fastfetch logo and btop (this desktop ships kitty only, so its hooks pass `--no-ghostty`). On this desktop everything follows the wallpaper — the Noctalia hooks run `grogu apply --extract` on every wallpaper change and at login, so the bar, GTK and Qt apps, niri's focus ring, Hyprland's active border, the terminals and editors, the **keyboard backlight and the Flow Z13's lightbar** all take a palette extracted from the image. Three things stay the fixed **thanatos** crimson: KDE Plasma (it has no wallpaper hook, so its autostart runs `grogu apply --theme thanatos`), the login screen until you run `dotctl greeter track`, and the text consoles. To pin the desktop instead, change the two hooks in `.config/noctalia/config.toml` to `--theme thanatos`, or to any accent with `--color <hex>`. `dotctl install` cargo-installs it from upstream.
 
@@ -195,7 +195,7 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 
 ```
 .
-├── assets/                                  # the avatar, greetd/ReGreet + SDDM + Plasma kdeglobals + launcher skull + HexStrike Host guard compiled into dotctl
+├── assets/                                  # the avatar, greetd/ReGreet + SDDM + Plasma kdeglobals + launcher skull + Scythe Host guard compiled into dotctl
 ├── wallpapers/                              # gitignored: dotctl all clones the private niri-wallpapers here
 ├── .config/
 │   ├── teleia/config.toml                   # 9 MCP servers
@@ -205,13 +205,13 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 │   ├── fastfetch/config.jsonc               # terminal banner
 │   ├── bat/themes/                          # delta's syntax theme: grogu writes grogu.tmTheme live; thanatos_night fallback (tokyonight.nvim, Apache-2.0)
 │   └── systemd/user/                        # deployed as a REAL dir; units symlinked one by one
-│       ├── hexstrike-server.service         # :8888, loopback-pinned at install
+│       ├── scythe-server.service         # :8888, loopback-pinned at install
 │       ├── fwupd-check.service              # report-only LVFS check, no sudo
 │       └── fwupd-check.timer                # monthly, armed by dotctl deploy
 ├── .local/bin/
-│   ├── hexstrike-mcp                        # stdio bridge for MCP clients
+│   ├── scythe-mcp                        # stdio bridge for MCP clients
 │   ├── github-mcp                           # GitHub's MCP server, token from the keyring
-│   ├── hexstrike-assert-loopback            # ExecStartPost= bind check, fails closed
+│   ├── scythe-assert-loopback            # ExecStartPost= bind check, fails closed
 │   └── dotfiles-check                       # health check: links, units, the shell, and what dotctl install set up
 ├── src/                                     # dotctl — Rust installer/deployer
 │   ├── main.rs                              # CLI, main(), SELF_SOURCE (the files the self-rebuild fingerprints)
@@ -221,12 +221,11 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 │   ├── packages.rs                          # pacman, AUR and cargo install --git helpers; AUR helper choice
 │   ├── distro.rs                            # os-release → Distro; pacman.conf, chaotic-aur and BlackArch repos
 │   ├── login.rs                             # SDDM theme + cursor, greetd/ReGreet fallback, display-manager guard
-│   ├── hexstrike.rs                         # HexStrike clone + venv; loopback-bind and Host-guard patches
 │   ├── hardware.rs                          # AMD XDNA NPU and ASUS ROG detection, NPU memlock drop-in
 │   ├── util.rs                              # info/ok/warn, run, command_exists, sudo_write
 │   └── testutil.rs                          # test-only git() helper the unit tests share
-├── tests/                                   # hermetic suites (bash, one Python), all run in CI
-│   ├── hexstrike-assert-loopback.sh         # cases over the bind check
+├── tests/                                   # hermetic suites (bash), all run in CI
+│   ├── scythe-assert-loopback.sh         # cases over the bind check
 │   ├── mkproj.sh                            # cases over the scaffolder
 │   ├── config-syntax.sh                     # parses every tracked config
 │   ├── readme-counts.sh                     # README's LSP/formatter/DAP tallies still match the config
@@ -237,7 +236,6 @@ tokyonight base, repainted to thanatos live by `grogu` via `colors/grogu.vim` (g
 │   ├── bin-helpers.sh                       # sddm-theme, gclone, proj, dev, cheat and the rest
 │   ├── blackarch-launchers.sh               # the /ba tool-index builder's edges (groups, binaries, cleanup)
 │   ├── blackarch-install-all.sh             # the resilient BlackArch bulk installer's loop + guards
-│   ├── hexstrike-host-guard.py              # the Host guard against a real Flask
 │   └── dotctl-selfupdate.sh                 # dotctl's self-rebuild, on the built binary
 ├── .github/workflows/ci.yml                 # rust; shell (shellcheck + the suites); configs (every parser, in Arch)
 ├── .github/workflows/mcp-pins.yml           # weekly: is every pinned MCP server still npm's latest?

@@ -359,7 +359,7 @@ echo "==> TOML"
 while IFS= read -r -d '' f; do check toml "$f"; done < <(git ls-files -z '*.toml')
 
 # Python that dotctl compiles in and pastes into a live server: a syntax error
-# there would take the HexStrike API down on the next `dotctl install`.
+# there would take the Scythe API down on the next `dotctl install`.
 echo
 echo "==> Python"
 while IFS= read -r -d '' f; do check python "$f"; done < <(git ls-files -z '*.py')

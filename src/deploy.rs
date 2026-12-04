@@ -1,6 +1,3 @@
-use crate::hexstrike::{
-    patch_hexstrike_bind, patch_hexstrike_host_guard, BindState, HostGuardState,
-};
 use crate::update::git_has_conflicts;
 use crate::util::{command_exists, info, ok, run, run_in, sudo_write, warn};
 use anyhow::{anyhow, Context, Result};
@@ -957,43 +954,18 @@ pub(crate) fn deploy(repo: &Path, home: &Path) -> Result<()> {
     if let Err(e) = run("systemctl", &["--user", "daemon-reload"]) {
         warn(&format!("systemctl --user daemon-reload failed: {e}"));
     }
-    // install() is what pins the bind, but `dotctl deploy` is reachable on its
-    // own — and `enable --now` here would START the API with whatever bind the
-    // checkout currently holds. A hand-run `git pull` in that checkout is
-    // exactly the drift the install-time rewrite exists to undo, so re-verify
-    // instead of trusting it. An unreadable/absent server.py means there is no
-    // server to expose; enable_user_unit's own prereq check reports that case.
-    let hex_server_py = h.join("tools/hexstrike-ai/hexstrike_server.py");
-    // Same re-verification for the Host guard: without it any web page that
-    // DNS-rebinds its name to 127.0.0.1 can drive the API.
-    let (bind_safe, host_guarded) = match fs::read_to_string(&hex_server_py) {
-        Ok(src) => (
-            patch_hexstrike_bind(&src) == BindState::AlreadySafe,
-            patch_hexstrike_host_guard(&src) == HostGuardState::Present,
-        ),
-        Err(_) => (true, true),
-    };
-    if !bind_safe {
-        warn(&format!(
-            "hexstrike-server.service NOT enabled — {} is not bound to loopback. \
-             Starting it would put an unauthenticated command API on every interface. \
-             Run `dotctl install` to re-pin the bind.",
-            hex_server_py.display()
-        ));
-    } else if !host_guarded {
-        warn(&format!(
-            "hexstrike-server.service NOT enabled — {} lacks the loopback-Host guard, so \
-             any web page that DNS-rebinds its name to 127.0.0.1 could run commands \
-             through it. Run `dotctl install` to insert the guard.",
-            hex_server_py.display()
-        ));
-    } else {
-        enable_user_unit(
-            "hexstrike-server.service",
-            &h.join("tools/hexstrike-ai/hexstrike-env/bin/python3"),
-            "run `dotctl install` first to clone + venv hexstrike-ai",
-        );
-    }
+    // install() installs scythe, but `dotctl deploy` is reachable on its own,
+    // and `enable --now` here would START the API. Unlike the Python backend it
+    // replaces there is no source bind to re-verify: scythe honours SCYTHE_HOST
+    // (the unit pins loopback) and the server itself refuses any non-loopback
+    // Host header, and the unit's ExecStartPost=scythe-assert-loopback checks
+    // the socket the process actually bound. Enable only once the binary
+    // exists; enable_user_unit's own prereq check reports its absence.
+    enable_user_unit(
+        "scythe-server.service",
+        &h.join(".cargo/bin/scythe-server"),
+        "run `dotctl install` first to install scythe",
+    );
     enable_user_unit(
         "bb-auth.service",
         Path::new("/usr/libexec/bb-auth"),

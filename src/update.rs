@@ -126,36 +126,30 @@ const BUILT_FROM: u64 = {
         SELF_SOURCE[4],
         include_bytes!("../assets/greetd/regreet.css"),
     );
+    let h = fingerprint_file(h, SELF_SOURCE[5], include_bytes!("deploy.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[6], include_bytes!("distro.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[7], include_bytes!("hardware.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[8], include_bytes!("install.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[9], include_bytes!("login.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[10], include_bytes!("packages.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[11], include_bytes!("testutil.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[12], include_bytes!("update.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[13], include_bytes!("util.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[14], include_bytes!("kernel.rs"));
     let h = fingerprint_file(
         h,
-        SELF_SOURCE[5],
-        include_bytes!("../assets/hexstrike-host-guard.py"),
-    );
-    let h = fingerprint_file(h, SELF_SOURCE[6], include_bytes!("deploy.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[7], include_bytes!("distro.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[8], include_bytes!("hardware.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[9], include_bytes!("hexstrike.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[10], include_bytes!("install.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[11], include_bytes!("login.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[12], include_bytes!("packages.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[13], include_bytes!("testutil.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[14], include_bytes!("update.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[15], include_bytes!("util.rs"));
-    let h = fingerprint_file(h, SELF_SOURCE[16], include_bytes!("kernel.rs"));
-    let h = fingerprint_file(
-        h,
-        SELF_SOURCE[17],
+        SELF_SOURCE[15],
         include_bytes!("../assets/sddm/theme.conf"),
     );
     let h = fingerprint_file(
         h,
-        SELF_SOURCE[18],
+        SELF_SOURCE[16],
         include_bytes!("../assets/plasma/kdeglobals"),
     );
-    let h = fingerprint_file(h, SELF_SOURCE[19], include_bytes!("greeter.rs"));
+    let h = fingerprint_file(h, SELF_SOURCE[17], include_bytes!("greeter.rs"));
     fingerprint_file(
         h,
-        SELF_SOURCE[20],
+        SELF_SOURCE[18],
         include_bytes!("../assets/thanatos-skull.svg"),
     )
 };

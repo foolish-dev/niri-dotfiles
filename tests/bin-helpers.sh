@@ -3,7 +3,7 @@
 # tests/bin-helpers.sh -- the small .local/bin helpers no other suite covers
 #
 # sddm-theme writes the login screen's config through sudo; gclone, proj and
-# dev drive git, fzf and tmux; hexstrike-mcp is the stdio bridge two MCP
+# dev drive git, fzf and tmux; scythe-mcp is the stdio bridge two MCP
 # clients start; cheat documents keybinds that can drift from the configs;
 # colorblocks, colorbars and pipes paint the terminal.
 #
@@ -314,20 +314,20 @@ expect_call "tmux new-session -d -s ${SESSION_NAME//./_} -c $CWD"
 end_case
 
 # =============================================================================
-# hexstrike-mcp
+# scythe-mcp
 # =============================================================================
-start_case "hexstrike_mcp_runs_the_venv_bridge_against_loopback_only"
-mkdir -p "$FHOME/tools/hexstrike-ai/hexstrike-env/bin"
+start_case "scythe_mcp_bridges_to_the_cargo_binary_against_loopback_only"
+mkdir -p "$FHOME/.cargo/bin"
 # shellcheck disable=SC2016  # expands when the stand-in runs
-printf '#!%s\necho "python3 $*" >>"%s"\ncat >"%s/py-stdin"\n' "$BASH_BIN" "$CALLS" "$WORK" \
-  >"$FHOME/tools/hexstrike-ai/hexstrike-env/bin/python3"
-chmod +x "$FHOME/tools/hexstrike-ai/hexstrike-env/bin/python3"
+printf '#!%s\necho "scythe-mcp $*" >>"%s"\ncat >"%s/mcp-stdin"\n' "$BASH_BIN" "$CALLS" "$WORK" \
+  >"$FHOME/.cargo/bin/scythe-mcp"
+chmod +x "$FHOME/.cargo/bin/scythe-mcp"
 RC=0
 OUT="$(printf '{"jsonrpc":"2.0"}\n' | env -i HOME="$FHOME" PATH="$CASE_PATH" \
-  "$BASH_BIN" "$BIN/hexstrike-mcp" --debug 2>&1)" || RC=$?
+  "$BASH_BIN" "$BIN/scythe-mcp" --debug 2>&1)" || RC=$?
 expect_rc 0
-expect_call "python3 $FHOME/tools/hexstrike-ai/hexstrike_mcp.py --server http://127.0.0.1:8888 --debug"
-[[ "$(cat "$WORK/py-stdin")" == '{"jsonrpc":"2.0"}' ]] || note "the MCP client's stdin did not reach the bridge"
+expect_call "scythe-mcp --server http://127.0.0.1:8888 --debug"
+[[ "$(cat "$WORK/mcp-stdin")" == '{"jsonrpc":"2.0"}' ]] || note "the MCP client's stdin did not reach the bridge"
 end_case
 
 # =============================================================================

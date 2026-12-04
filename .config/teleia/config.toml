@@ -8,8 +8,8 @@
 # automatically if exported in the shell.
 #
 # Note: teleia does no `~` / `$HOME` expansion in command/args. The
-# filesystem server expands `~` in its own arguments, and hexstrike-ai runs
-# through the hexstrike-mcp wrapper on PATH, so nothing here names a home.
+# filesystem server expands `~` in its own arguments, and scythe runs
+# through the scythe-mcp wrapper on PATH, so nothing here names a home.
 
 [mcps.context7]
 command = "npx"
@@ -56,10 +56,10 @@ command = "npx"
 args    = ["-y", "@tokenizin/mcp-npx-fetch@1.0.0"]
     env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
 
-[mcps.hexstrike-ai]
-# ~/.local/bin/hexstrike-mcp: the venv's python on hexstrike_mcp.py, aimed at
-# the loopback server.
-command = "hexstrike-mcp"
+[mcps.scythe]
+# ~/.local/bin/scythe-mcp: execs the scythe-mcp binary, aimed at the loopback
+# server.
+command = "scythe-mcp"
     env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
 
 [mcps.playwright]

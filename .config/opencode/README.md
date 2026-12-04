@@ -36,7 +36,7 @@ Commented-out stubs for `anthropic` and `google` exist in `opencode.json` for wh
 
 | Server | Type | Notes |
 |---|---|---|
-| `hexstrike-ai` | local stdio | Bridges to the Flask backend on `127.0.0.1:8888` (managed by `hexstrike-server.service`) |
+| `scythe` | local stdio | Bridges to the scythe-server backend on `127.0.0.1:8888` (managed by `scythe-server.service`) |
 | `context7` | remote (streamable HTTP) | Library docs & code samples — `https://mcp.context7.com/mcp` (bearer auth via `CONTEXT7_API_KEY`, anonymous also works) |
 | `filesystem` | local stdio | `@modelcontextprotocol/server-filesystem`, rooted at `$HOME` |
 | `github` | local stdio | GitHub's `github-mcp-server stdio` (AUR `github-mcp-server-bin`, installed by `dotctl install`), started by `~/.local/bin/github-mcp` with its token from the keyring — see the main README's Secrets section |
@@ -50,18 +50,18 @@ Commented-out stubs for `anthropic` and `google` exist in `opencode.json` for wh
 
 | Key | Mode | Tools | Purpose |
 |---|---|---|---|
-| `hexstrike-analyst-context7` | primary | hexstrike-ai, context7 | Authorized pentest / CTF recon with HexStrike + docs lookup |
+| `scythe-analyst-context7` | primary | scythe, context7 | Authorized pentest / CTF recon with Scythe + docs lookup |
 | `superclaude-architect-context7` | primary | context7 | Codebase architect with Context7 library research |
-| `build` | primary | hexstrike-ai, context7 | Build systems, CI/CD, infrastructure code |
-| `analyze` | primary | hexstrike-ai, context7 | Security-focused code review |
+| `build` | primary | scythe, context7 | Build systems, CI/CD, infrastructure code |
+| `analyze` | primary | scythe, context7 | Security-focused code review |
 | `docs` | subagent | — | Documentation writer (from heimdall_opencode) |
 | `git-committer` | subagent | — | Conventional commits + push helper (from heimdall_opencode) |
 
 Invoke from chat with `@<key>` (e.g. `@build`, `@git-committer`). Don't prefix the key with `@` in `opencode.json`.
 
-## HexStrike Quick Reference
+## Scythe Quick Reference
 
-Once the `hexstrike-server.service` is running, the `hexstrike-analyst-context7` agent can drive 150+ security tools. A few common commands the agent has at its disposal:
+Once the `scythe-server.service` is running, the `scythe-analyst-context7` agent can drive 150+ security tools. A few common commands the agent has at its disposal:
 
 | Tool | Example |
 |---|---|
@@ -76,9 +76,9 @@ Once the `hexstrike-server.service` is running, the `hexstrike-analyst-context7`
 ## Troubleshooting
 
 ```bash
-# HexStrike backend
-systemctl --user status hexstrike-server
-systemctl --user restart hexstrike-server
+# Scythe backend
+systemctl --user status scythe-server
+systemctl --user restart scythe-server
 curl -s http://127.0.0.1:8888/health | jq '.'
 
 # LM Studio
