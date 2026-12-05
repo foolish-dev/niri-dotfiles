@@ -2,6 +2,10 @@
   <img src="docs/banner.png" alt="Thanatos Linux — Niri + Noctalia desktop, installed and deployed by dotctl" width="820">
 </p>
 
+<p align="center">
+  <a href="https://buymeacoffee.com/cardoffoolm"><img src="https://raw.githubusercontent.com/foolish-dev/foolish-dev/main/assets/coffee.svg" alt="Buy me a coffee — support foolish-dev" width="260"></a>
+</p>
+
 # Thanatos Linux
 
 Arch and CachyOS desktop dotfiles, installed and deployed by one Rust binary.
