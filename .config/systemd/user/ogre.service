@@ -11,9 +11,13 @@ ExecStart=%h/.cargo/bin/ogre serve
 Environment=OGRE_HOST=127.0.0.1
 Environment=OGRE_PORT=11435
 # ogre's built-in 4096 is too small for teleia's system prompt + tool schemas.
-# 32768 costs ~2 GiB of KV cache on top of the weights for the Qwen-based
-# Thanatos-27B (16 full-attention layers x 4 KV heads x 256 dims, f16).
-Environment=OGRE_CTX=32768
+# 262144 is the models' full native window. KV cost is f16 and model-dependent:
+# the Janus-35B MoE is cheap (~0.625 GiB / 32K -> ~5 GiB at 262144, fits beside
+# its ~19.8 GiB weights on this 27 GiB box). WARNING: Thanatos-27B's KV is
+# ~2 GiB / 32K (~16 GiB at 262144) and will NOT fit beside its ~15.4 GiB weights
+# here -- lower OGRE_CTX before switching teleia back to Thanatos-27B (ogre also
+# accepts a per-request num_ctx override via its API).
+Environment=OGRE_CTX=262144
 Restart=on-failure
 RestartSec=5
 Nice=5
