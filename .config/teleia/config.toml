@@ -1,4 +1,4 @@
-# teleia config — the scythe MCP server, plus language servers.
+# teleia config — the scythe and upstream HexStrike MCP servers, plus language servers.
 # Deployed via dotctl deploy -> ~/.config/teleia/config.toml.
 #
 # teleia speaks stdio JSON-RPC only and passes the parent env through to its
@@ -17,6 +17,16 @@
 # ~/.local/bin/scythe-mcp: execs the scythe-mcp binary, aimed at the loopback
 # server.
 command = "scythe-mcp"
+    env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
+
+[mcps.hexstrike]
+# ~/.local/bin/hexstrike-mcp: execs the upstream HexStrike-AI FastMCP client
+# from its own Python venv (~/tools/hexstrike-ai/.venv; mcp<2 for the v1
+# FastMCP API). Like scythe it aims at the loopback API and needs a
+# HexStrike-compatible server on :8888 for tool execution — the MCP itself
+# registers either way. Blank the same tokens scythe does; this child does
+# not need them.
+command = "hexstrike-mcp"
     env     = { GITHUB_PERSONAL_ACCESS_TOKEN = "", CONTEXT7_API_KEY = "" }
 
 

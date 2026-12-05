@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# hexstrike-mcp -- MCP stdio bridge to the upstream HexStrike AI server
+# Used by teleia and other MCP clients as the local command entry point.
+# Forwards to the loopback API; requires a HexStrike-API server on
+# localhost:8888 (upstream hexstrike_server.py, or Scythe's server -- same
+# :8888 surface) for tool execution; the MCP itself registers either way.
+# Execs the project's own Python venv by absolute path so it works regardless
+# of the caller's PATH or any active venv.
+exec "$HOME/tools/hexstrike-ai/.venv/bin/python" \
+     "$HOME/tools/hexstrike-ai/hexstrike_mcp.py" \
+     --server http://127.0.0.1:8888 "$@"
