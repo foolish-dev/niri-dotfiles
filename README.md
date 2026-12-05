@@ -275,6 +275,10 @@ REQUIRE_PARSERS=1 tests/config-syntax.sh
 
 `tests/readme-counts.sh` and `tests/readme-tree.sh` check this README. Update it when you change the Neovim LSP/tool lists or add a test suite.
 
+## Support
+
+Thanatos Linux is a one-person project — the dotfiles, `dotctl`, grogu, teleia, ogre and the HERETIC models all come from the same desk. If it saved you a weekend of ricing, you can [buy me a coffee](https://buymeacoffee.com/cardoffoolm). Optional, always; the repo stays free and MIT either way.
+
 ## License
 
 [MIT](LICENSE).
